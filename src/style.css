@@ -25,7 +25,7 @@ canvas{display:block}
 .inner{position:relative;min-height:100dvh;will-change:transform}
 
 nav{position:absolute;z-index:2;inset:0 0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:64px;margin-top:max(8px,20 * var(--u));padding:0 var(--edge)}
-.logo{display:flex;align-items:center;gap:11px;width:fit-content;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.logo{display:flex;align-items:center;gap:9px;width:fit-content;height:44px;font-size:17px;font-weight:600;letter-spacing:-.02em}
 .links{display:flex;gap:4px;font-size:15px;font-weight:500;color:var(--grey)}
 .links a{display:block;padding:12px 14px;border-radius:99px;transition:color .2s}
 .links a:hover,.links a:focus-visible{color:var(--pale)}
