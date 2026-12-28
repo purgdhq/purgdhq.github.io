@@ -1,27 +1,33 @@
 // Getting from screen to screen. The button, a turn of the wheel, a swipe on a touchpad and one with a finger all glide
 // to the next screen at the same speed. A page that is left between two screens settles on one of them.
 const LONG = 1300, NUDGE = 40;
-// Moves at once, is fastest early on, and takes most of the time to settle.
-const soft = (t: number) => 1 - (1 - t) ** 3 * (1 + 2 * t);
+// Takes most of the time to settle. `push` is how fast it starts: 1 for a page that stood still.
+const soft = (t: number, push: number) => 1 - (1 - t) ** 3 * (1 + (3 - push) * t);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const screens = [...document.querySelectorAll<HTMLElement>('.screen')];
 let going = 0, held = false, down = true, was = scrollY, later = 0;
+/** Pixels in a millisecond while it glides, so that a turn on the way doesn't jolt. */
+let speed = 0;
 
 function stop(): void {
   cancelAnimationFrame(going);
-  going = 0;
+  going = speed = 0;
 }
 
-function glideTo(top: number): void {
+function glideTo(top: number, start = speed): void {
   const from = scrollY, way = top - from, long = LONG * Math.max(0.5, Math.min(1, Math.abs(way) / innerHeight));
-  let began = 0;
+  const push = start && way ? Math.max(-1.5, Math.min(4, start * long / way)) : 1;
+  const began = performance.now();
+  let before = 0, last = began;
   stop();
   down = way > 0;
   const step = (now: number) => {
-    began ||= now;
-    const t = Math.min(1, (now - began) / long);
-    scrollTo({ top: from + way * soft(t), behavior: 'instant' });
-    going = t < 1 ? requestAnimationFrame(step) : 0;
+    const t = Math.max(0, Math.min(1, (now - began) / long)), done = soft(t, push);
+    if (t) speed = way * (done - before) / Math.max(1, now - last);
+    last = now;
+    before = done;
+    scrollTo({ top: from + way * done, behavior: 'instant' });
+    if (t < 1) going = requestAnimationFrame(step); else stop();
   };
   going = requestAnimationFrame(step);
 }
@@ -79,36 +85,50 @@ function wheel(e: WheelEvent): void {
   glideTo(goal);
 }
 
-/** The page follows the finger, and glides on from there when it is lifted. */
+/** The page follows the finger, also while it glides, and glides on from there when it is lifted. */
 function touch(): void {
-  let x = 0, y = 0, base = 0, place = here(), mine: boolean | null = null, way = 0;
+  let x = 0, y = 0, base = 0, place = here(), mine: boolean | null = null, way = 0, flick = 0, at = 0;
   addEventListener('touchstart', (e) => {
     held = true;
     mine = e.touches.length > 1 || calm.matches || zoomed() ? false : null;
     ({ clientX: x, clientY: y } = e.touches[0]);
-    base = scrollY;
-    place = here();
-    way = 0;
+    way = flick = 0;
   }, { passive: true });
   addEventListener('touchmove', (e) => {
     const { clientX, clientY } = e.touches[0];
-    if (mine === false) return;
-    way = y - clientY;
     if (mine === null) {
-      if (Math.max(Math.abs(way), Math.abs(clientX - x)) < 3) return;
+      const by = y - clientY;
+      if (!by && x === clientX) return;
+      place = here();
       // Sideways, inside a tall screen, and past the first and last screen the browser does what it always does.
-      mine = Math.abs(way) > Math.abs(clientX - x) && !inside(place, way) && (way > 0 ? place.next : place.up) !== undefined;
+      // The first move decides: after that a browser no longer lets go.
+      mine = e.cancelable && Math.abs(by) >= Math.abs(clientX - x) && !inside(place, by) && (by > 0 ? place.next : place.up) !== undefined;
       if (!mine) return;
+      stop();
+      base = scrollY;
+      at = e.timeStamp;
+      y = clientY;
     }
-    if (e.cancelable) e.preventDefault();
+    if (!mine) return;
+    e.preventDefault();
+    const now = y - clientY, long = e.timeStamp - at;
+    if (long > 0) flick = flick * 0.4 + (now - way) / long * 0.6;
+    way = now;
+    at = e.timeStamp;
     scrollTo({ top: Math.max(place.up ?? place.from, Math.min(place.next ?? place.to, base + way)), behavior: 'instant' });
   }, { passive: false });
   for (const kind of ['touchend', 'touchcancel'] as const) addEventListener(kind, (e) => {
     held = e.touches.length > 0;
-    if (held || !mine || Math.abs(way) <= NUDGE) return wait();
+    if (held || !mine) return wait();
     mine = false;
-    const goal = way > 0 ? place.next : place.up;
-    if (goal !== undefined) glideTo(goal);
+    // Lifted after holding still, only the way it went counts. Otherwise the last movement does.
+    if (e.timeStamp - at > 80 || Math.abs(flick) < 0.2) flick = 0;
+    const { to, next } = here(), between = next !== undefined && scrollY > to + 1 && scrollY < next - 1;
+    down = (flick || way) > 0;
+    if (!between) return;
+    // A nudge on a screen that stood still slides back.
+    const caught = base > to + 1 && base < next - 1, back = !caught && Math.abs(way) <= NUDGE;
+    glideTo(down === back ? to : next, back ? 0 : flick);
   }, { passive: true });
 }
 
@@ -119,7 +139,7 @@ export function snap(): void {
     wait();
   }, { passive: true });
   addEventListener('wheel', wheel, { passive: false });
-  for (const kind of ['touchstart', 'pointerdown', 'keydown']) addEventListener(kind, () => { stop(); wait(); }, { passive: true });
+  addEventListener('keydown', () => { stop(); wait(); });
   touch();
 }
 
