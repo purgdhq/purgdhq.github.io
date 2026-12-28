@@ -1,7 +1,7 @@
 // Getting from screen to screen. The button glides to the next one, and a page that is left between two screens
 // settles on one of them. The visitor's own scrolling always wins.
 const LONG = 1300, NUDGE = 40;
-const AFTER = 1900; // slower after a mouse wheel or touchpad
+const AFTER = 1900; // slower for a mouse wheel or touchpad
 // Moves at once, is fastest early on, and takes most of the time to settle.
 const soft = (t: number) => 1 - (1 - t) ** 3 * (1 + 2 * t);
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), finger = matchMedia('(hover: none) and (pointer: coarse)');
@@ -51,6 +51,35 @@ function settle(): void {
   const end = all[i].to, next = all[i + 1].from;
   glideTo((down ? scrollY - end > NUDGE : next - scrollY <= NUDGE) ? next : end, AFTER);
 }
+/** One swipe on a touchpad, or one turn of the wheel, is one screen at a steady pace, however hard it was. */
+let last = 0, size = 0, sum = 0, used = false, moved = false;
+function wheel(e: WheelEvent): void {
+  if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  if (finger.matches || calm.matches) { if (going) stop(); return; }
+  const by = e.deltaMode ? e.deltaY * 16 : e.deltaY, now = performance.now();
+  // A touchpad rolls on after the swipe. A pause, a turn or a sudden push is a new one.
+  if (now - last > 150 || by * sum < 0 || Math.abs(by) > size * 2 + 20) { sum = 0; used = moved = false; }
+  last = now;
+  size = Math.abs(by);
+  sum += by;
+  const all = places(), i = Math.max(0, all.filter(({ from }) => scrollY >= from - 1).length - 1), { from, to } = all[i];
+  // Inside a screen that is taller than the window it scrolls as usual, but one swipe doesn't run out of it.
+  if (!going && !moved && (by > 0 ? scrollY < to - 1 : scrollY > from + 1 && scrollY <= to + 1)) {
+    used = true;
+    const edge = by > 0 ? to : from;
+    if (Math.abs(by) < Math.abs(edge - scrollY)) return;
+    e.preventDefault();
+    return scrollTo({ top: edge, behavior: 'instant' });
+  }
+  e.preventDefault();
+  if (used || Math.abs(sum) <= NUDGE || (going && by > 0 === down)) return;
+  used = true;
+  const goal = by > 0 ? all[i + 1]?.from : scrollY > to + 1 ? to : all[i - 1]?.to;
+  if (goal === undefined) return;
+  down = by > 0;
+  moved = true;
+  glideTo(goal, AFTER);
+}
 const wait = () => { clearTimeout(later); later = setTimeout(settle, 120); };
 
 export function snap(): void {
@@ -69,7 +98,8 @@ export function snap(): void {
     if (held && finger.matches) lean();
     wait();
   }, { passive: true });
-  for (const kind of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(kind, () => {
+  addEventListener('wheel', wheel, { passive: false });
+  for (const kind of ['touchstart', 'pointerdown', 'keydown']) addEventListener(kind, () => {
     if (going) stop();
     wait();
   }, { passive: true });
@@ -115,6 +145,7 @@ export function glide(link: HTMLAnchorElement, spin: () => void): void {
     e.preventDefault();
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
     next.focus({ preventScroll: true });
+    down = true;
     glideTo(scrollY + next.getBoundingClientRect().top);
   });
 }
