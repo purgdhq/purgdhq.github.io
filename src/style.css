@@ -14,12 +14,18 @@ a{color:inherit;text-decoration:none}
 h1,h2,p{margin:0}
 h1,h2{font-weight:500;letter-spacing:-.035em;line-height:1.02}
 canvas{display:block}
+/* With a finger the browser itself stops at every screen, as part of the swipe. The stops are set in glide.ts. */
+main{position:relative}
+.stop{position:absolute;left:0;width:1px;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}
+@media (hover:none) and (pointer:coarse) and (prefers-reduced-motion:no-preference){
+  html{scroll-snap-type:y mandatory}
+  html.gliding{scroll-snap-type:none}
+}
 :focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 
 /* Every screen stays put while the next one slides over it. --top is set for screens taller than the window.
    The background is a hair short of solid: behind a solid one, Chromium cuts WebGL pictures off at the wrong end. */
 .screen{position:sticky;top:var(--top,0px);min-height:100lvh;overflow:clip;background:#0b0d0ffe}
-.screen:not(:last-child){margin-bottom:22svh}
 .screen:focus{outline:none}
 .inner{position:relative;min-height:100svh;will-change:transform}
 

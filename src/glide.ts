@@ -1,54 +1,93 @@
 // Getting from screen to screen. The button glides to the next one, and a page that is left between two screens
 // settles on one of them. The visitor's own scrolling always wins.
 const LONG = 1300, NUDGE = 40;
-// After a mouse wheel or touchpad it goes slower: there the page has not been moving with a finger.
-const AFTER = matchMedia('(hover: hover)').matches ? 1900 : LONG;
+const AFTER = 1900; // slower after a mouse wheel or touchpad
 // Moves at once, is fastest early on, and takes most of the time to settle.
 const soft = (t: number) => 1 - (1 - t) ** 3 * (1 + 2 * t);
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), finger = matchMedia('(hover: none) and (pointer: coarse)');
+const root = document.documentElement;
 const screens = [...document.querySelectorAll<HTMLElement>('.screen')];
+const stops = screens.map(() => Object.assign(document.createElement('div'), { className: 'stop' }));
+const allStops = () => stops.forEach((stop) => { stop.style.scrollSnapAlign = ''; });
 let going = 0, held = false, down = true, was = scrollY, later = 0;
+
+function stop(): void {
+  cancelAnimationFrame(going);
+  going = 0;
+  root.classList.remove('gliding');
+}
 
 function glideTo(top: number, most = LONG): void {
   const from = scrollY, way = top - from, long = most * Math.max(0.5, Math.min(1, Math.abs(way) / innerHeight));
   let began = 0;
-  cancelAnimationFrame(going);
+  stop();
+  root.classList.add('gliding'); // or the stops would hold on to it
   const step = (now: number) => {
     began ||= now;
     const t = Math.min(1, (now - began) / long);
     scrollTo({ top: from + way * soft(t), behavior: 'instant' });
-    going = t < 1 ? requestAnimationFrame(step) : 0;
+    if (t < 1) going = requestAnimationFrame(step); else stop();
   };
   going = requestAnimationFrame(step);
 }
 
+/** Where each screen begins, and until where it can be read. They stick to the window, so only their heights tell. */
+function places(): { from: number; to: number }[] {
+  let from = 0;
+  return screens.map((screen) => {
+    const place = { from, to: from + Math.max(0, screen.querySelector<HTMLElement>('.inner')!.offsetHeight - innerHeight) };
+    from += screen.offsetHeight;
+    return place;
+  });
+}
+
 /** Between two screens, goes on the way the visitor was going. After only a nudge it goes back. */
 function settle(): void {
-  if (going || held || calm.matches || (visualViewport?.scale ?? 1) > 1.01) return;
-  // Screens stick to the window, so only their heights tell where each one begins.
-  let start = 0;
-  for (const screen of screens) {
-    const end = start + Math.max(0, screen.querySelector<HTMLElement>('.inner')!.offsetHeight - innerHeight);
-    const next = start + screen.offsetHeight + parseFloat(getComputedStyle(screen).marginBottom);
-    if (screen !== screens.at(-1) && scrollY > end + 1 && scrollY < next - 1) {
-      return glideTo((down ? scrollY - end > NUDGE : next - scrollY <= NUDGE) ? next : end, AFTER);
-    }
-    start = next;
-  }
+  if (going || held) return;
+  allStops();
+  if (finger.matches || calm.matches || (visualViewport?.scale ?? 1) > 1.01) return;
+  const all = places(), i = all.findIndex((_, k) => k + 1 < all.length && scrollY > all[k].to + 1 && scrollY < all[k + 1].from - 1);
+  if (i < 0) return;
+  const end = all[i].to, next = all[i + 1].from;
+  glideTo((down ? scrollY - end > NUDGE : next - scrollY <= NUDGE) ? next : end, AFTER);
 }
 const wait = () => { clearTimeout(later); later = setTimeout(settle, 120); };
 
 export function snap(): void {
+  const lay = () => places().forEach(({ from }, i) => {
+    stops[i].style.top = `${from}px`;
+    // One that is taller than the window lets you scroll through it.
+    stops[i].style.height = `${screens[i].querySelector<HTMLElement>('.inner')!.offsetHeight}px`;
+  });
+  lay(); // before they are in the page: the browser holds on to the first stop it finds
+  screens[0].parentElement!.append(...stops);
+  const sizes = new ResizeObserver(lay);
+  screens.forEach((screen) => { sizes.observe(screen); sizes.observe(screen.querySelector('.inner')!); });
   addEventListener('scroll', () => {
     if (!going && scrollY !== was) down = scrollY > was;
     was = scrollY;
+    if (held && finger.matches) lean();
     wait();
   }, { passive: true });
   for (const kind of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(kind, () => {
-    if (going) { cancelAnimationFrame(going); going = 0; }
+    if (going) stop();
     wait();
   }, { passive: true });
-  addEventListener('touchstart', () => { held = true; }, { passive: true });
+  // By itself the browser goes to the nearest stop, so a small swipe would slide back. Once the finger has clearly left a
+  // screen, its stop is taken away until the page rests.
+  let touched = 0;
+  const lean = () => {
+    const all = places(), y = scrollY;
+    all.forEach(({ from, to }, i) => {
+      const below = y > touched && y - to > NUDGE && y < (all[i + 1]?.from ?? 0), above = y < touched && from - y > NUDGE && y > (all[i - 1]?.to ?? from);
+      stops[i].style.scrollSnapAlign = below || above ? 'none' : '';
+    });
+  };
+  addEventListener('touchstart', () => {
+    held = true;
+    touched = scrollY;
+    allStops();
+  }, { passive: true });
   for (const kind of ['touchend', 'touchcancel']) addEventListener(kind, (e) => { held = (e as TouchEvent).touches.length > 0; wait(); }, { passive: true });
 }
 
