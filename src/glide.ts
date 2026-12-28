@@ -1,14 +1,16 @@
 // Getting from screen to screen. The button glides to the next one, and a page that is left between two screens
 // settles on one of them. The visitor's own scrolling always wins.
 const LONG = 1300, NUDGE = 40;
+// After a mouse wheel or touchpad it goes slower: there the page has not been moving with a finger.
+const AFTER = matchMedia('(hover: hover)').matches ? 1900 : LONG;
 // Moves at once, is fastest early on, and takes most of the time to settle.
 const soft = (t: number) => 1 - (1 - t) ** 3 * (1 + 2 * t);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const screens = [...document.querySelectorAll<HTMLElement>('.screen')];
 let going = 0, held = false, down = true, was = scrollY, later = 0;
 
-function glideTo(top: number): void {
-  const from = scrollY, way = top - from, long = LONG * Math.max(0.5, Math.min(1, Math.abs(way) / innerHeight));
+function glideTo(top: number, most = LONG): void {
+  const from = scrollY, way = top - from, long = most * Math.max(0.5, Math.min(1, Math.abs(way) / innerHeight));
   let began = 0;
   cancelAnimationFrame(going);
   const step = (now: number) => {
@@ -29,7 +31,7 @@ function settle(): void {
     const end = start + Math.max(0, screen.querySelector<HTMLElement>('.inner')!.offsetHeight - innerHeight);
     const next = start + screen.offsetHeight + parseFloat(getComputedStyle(screen).marginBottom);
     if (screen !== screens.at(-1) && scrollY > end + 1 && scrollY < next - 1) {
-      return glideTo((down ? scrollY - end > NUDGE : next - scrollY <= NUDGE) ? next : end);
+      return glideTo((down ? scrollY - end > NUDGE : next - scrollY <= NUDGE) ? next : end, AFTER);
     }
     start = next;
   }
