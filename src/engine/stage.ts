@@ -1,7 +1,7 @@
 import { reducedMotion } from './css';
 import { coverage, screens } from './screens';
 
-/** A picture starts once its top is above this part of the window. */
+/** A picture starts once its top is above this part of the window, or its screen has arrived. */
 const START_LINE = 0.85;
 /** Milliseconds between two pictures while nothing moves fast. */
 const CALM_INTERVAL = 30;
@@ -59,7 +59,9 @@ class Actor {
   private hasStarted(now: number): boolean {
     if (this.startedAt !== null) return true;
     if (this.picture.isVisible?.() === false) return false;
-    if (this.picture.canvas.getBoundingClientRect().top > innerHeight * START_LINE) return false;
+    const hasArrived = screens[this.screen].element.getBoundingClientRect().top < 1;
+    const { top } = this.picture.canvas.getBoundingClientRect();
+    if (!hasArrived && top > innerHeight * START_LINE) return false;
     this.startedAt = now;
     return true;
   }
