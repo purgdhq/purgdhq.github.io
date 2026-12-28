@@ -1,0 +1,95 @@
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  src: url('/fonts/SchibstedGrotesk.woff2') format('woff2');
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono.woff2') format('woff2');
+  font-weight: 500 600;
+  font-display: swap;
+}
+
+/* Registered so that scripts can read them in pixels: the width of one letter on a canvas,
+   and how much the bars of a phone browser can cover. */
+@property --cell {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 10px;
+}
+
+@property --browser-bars {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root {
+  --ink: #0b0d0f;
+  --panel: #15181c;
+  --card: #181c21;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --pale: #f2f3f5;
+  --soft: #c9cdd3;
+  --grey: #a4aab3;
+  --dim: #8b919b;
+
+  --mono: 'JetBrains Mono', monospace;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* One pixel of the design, which is 1440 by 900, or 390 by 844 on an upright window. It grows with the window.
+     svh keeps it steady while the bars of a phone browser come and go. */
+  --u: min(100vw / 1440, 100svh / 900, 1.7px);
+  --edge: max(24px, 56 * var(--u));
+}
+
+@media (max-aspect-ratio: 11/10), (max-width: 600px) {
+  :root {
+    --u: min(100vw / 390, 100svh / 844, 1.9px);
+    --edge: calc(24 * var(--u));
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ink);
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--pale);
+  font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+canvas {
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}

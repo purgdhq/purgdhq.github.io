@@ -1,0 +1,261 @@
+.verdicts {
+  background: var(--green);
+  color: var(--ink);
+}
+
+.verdicts .lead {
+  color: inherit;
+}
+
+.verdicts br {
+  display: none;
+}
+
+/* The chart goes on behind the bars of a phone browser, like the wall. */
+.chart {
+  --behind: calc(100lvh - 100dvh);
+
+  position: absolute;
+  inset: max(128px, 296 * var(--u)) var(--edge) calc(-1 * var(--behind));
+  padding-bottom: var(--behind);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: end;
+}
+
+.chart canvas {
+  --cell: max(8px, 10 * var(--u));
+
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bar {
+  position: relative;
+  min-width: 0;
+  margin-bottom: calc(-1 * var(--behind));
+  padding: 0;
+  border: 0;
+  background: var(--ink);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bar.is-amber {
+  background: var(--amber);
+}
+
+.bar:focus-visible {
+  outline-color: var(--ink);
+}
+
+/* Lies over the bar and its letters while another one is picked. */
+.bar::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: var(--green);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.bar.is-dimmed::after {
+  opacity: 0.6;
+}
+
+.tag {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: calc(100% - 8px);
+  padding-bottom: max(6px, 14 * var(--u));
+  font-size: max(14px, 16 * var(--u));
+  line-height: 1.35;
+  transition: opacity 0.25s;
+}
+
+.is-dimmed .tag {
+  opacity: 0.35;
+}
+
+.name,
+.note {
+  display: block;
+  text-wrap: balance;
+}
+
+.name {
+  font-weight: 500;
+}
+
+.size {
+  display: block;
+  margin: 2px 0 4px;
+  font-size: max(20px, 34 * var(--u));
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.card {
+  position: absolute;
+  z-index: 3;
+  left: calc(40.3% + 1px);
+  right: 0;
+  top: 0;
+  padding: max(12px, 20 * var(--u)) max(16px, 24 * var(--u));
+  background: var(--ink);
+  color: var(--pale);
+  font-size: max(15px, 17 * var(--u));
+  line-height: 1.4;
+  visibility: hidden;
+  clip-path: inset(0 0 100%);
+  transition:
+    clip-path 0.22s ease-in,
+    visibility 0.22s;
+}
+
+.card.is-open {
+  visibility: visible;
+  clip-path: inset(0);
+  transition: clip-path 0.42s var(--ease-out);
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.card-name {
+  font-size: max(17px, 26 * var(--u));
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.card-verdict {
+  color: var(--green);
+  white-space: nowrap;
+}
+
+.is-amber .card-verdict {
+  color: var(--amber);
+}
+
+.card-verdict::before {
+  content: '';
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 0.13em;
+}
+
+.card dl {
+  display: grid;
+  grid-template-columns: max(96px, 120 * var(--u)) 1fr;
+  gap: max(3px, 6 * var(--u)) 0;
+  margin-top: max(6px, 14 * var(--u));
+}
+
+.card dt {
+  color: var(--dim);
+}
+
+@media (max-aspect-ratio: 11/10), (max-width: 600px) {
+  .verdicts br {
+    display: inline;
+  }
+
+  .chart {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 0;
+    margin: calc(18 * var(--u)) var(--edge) calc(-1 * var(--behind));
+  }
+
+  .chart canvas {
+    --cell: max(7px, 8 * var(--u));
+  }
+
+  .tag {
+    width: calc(100% + 8px);
+    padding-bottom: calc(8 * var(--u));
+    font-size: max(13px, 13 * var(--u));
+    line-height: 1.2;
+  }
+
+  .size {
+    margin: 3px 0 0;
+    font-size: max(17px, 17 * var(--u));
+  }
+
+  .note {
+    display: none;
+  }
+
+  .card {
+    left: 22.8%;
+    padding: calc(12 * var(--u)) calc(14 * var(--u));
+    font-size: max(14px, 14 * var(--u));
+    line-height: 1.35;
+  }
+
+  .card-name {
+    font-size: max(17px, 17 * var(--u));
+  }
+
+  .card dl {
+    grid-template-columns: max(84px, 84 * var(--u)) 1fr;
+    gap: 4px 0;
+    margin-top: calc(8 * var(--u));
+  }
+}
+
+/* Small phones: the card must not touch the label of its bar. */
+@media (max-width: 600px) and (max-height: 660px) {
+  .card {
+    padding: 8px 11px;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .card dl {
+    grid-template-columns: 76px 1fr;
+    gap: 2px 0;
+    margin-top: 4px;
+  }
+}
+
+@media (max-height: 500px) and (min-aspect-ratio: 11/10) {
+  .tag {
+    font-size: 13px;
+  }
+
+  .note {
+    display: none;
+  }
+
+  .card {
+    padding: 9px 14px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .card-name {
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,240 @@
+/* Places the page can rest on and links can lead to. Side by side, all three cards share one. */
+.stop {
+  position: absolute;
+  top: 0;
+}
+
+.deck {
+  position: absolute;
+  inset: max(124px, 300 * var(--u)) var(--edge) max(16px, 60 * var(--u));
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: max(12px, 22 * var(--u));
+}
+
+.step {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  padding: max(14px, 26 * var(--u));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.step-scan {
+  background: var(--card);
+}
+
+.step-explain {
+  background: var(--green);
+  color: var(--ink);
+}
+
+.step-clean {
+  background: var(--pale);
+  color: var(--ink);
+}
+
+.step canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.step h3,
+.step code,
+.step p {
+  position: relative;
+}
+
+.step h3 {
+  float: left;
+  font-size: max(20px, 30 * var(--u));
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.step code {
+  float: right;
+  margin-top: max(5px, 8 * var(--u));
+  font: 600 max(12px, 14 * var(--u)) / 1 var(--mono);
+  opacity: 0.75;
+}
+
+.step p {
+  clear: both;
+  padding-top: max(6px, 10 * var(--u));
+  font-size: max(15px, 17 * var(--u));
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* Ends at the mouth of the folder, so that the label comes out of it. */
+.slot {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: hidden;
+}
+
+.slot-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0 1.5ch;
+  background: var(--ink);
+  color: var(--pale);
+  font: 600 1em/2.5 var(--mono);
+  white-space: pre;
+}
+
+.slot-label.is-renamed {
+  color: var(--green);
+}
+
+.slot-label.is-amber {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+.marks {
+  display: none;
+}
+
+.reveals:not(.is-revealed) .step {
+  opacity: 0;
+}
+
+.is-revealed .step {
+  animation: deal 0.9s 0.3s var(--ease-out) backwards;
+}
+
+.is-revealed .step-explain {
+  animation-delay: 0.46s;
+}
+
+.is-revealed .step-clean {
+  animation-delay: 0.62s;
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    translate: 0 90px;
+  }
+}
+
+/* On an upright window the cards are a deck. The screen stays while each swipe lifts one off. */
+@media (max-aspect-ratio: 11/10), (max-width: 600px) {
+  .steps {
+    height: calc(max(100lvh, 560px) + 200svh);
+  }
+
+  .steps .inner {
+    position: sticky;
+    top: var(--stick-top, 0px);
+  }
+
+  #explain {
+    top: 100svh;
+  }
+
+  #clean {
+    top: 200svh;
+  }
+
+  .deck {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 0;
+    display: block;
+    margin: calc(26 * var(--u)) var(--edge) calc(88 * var(--u));
+  }
+
+  .step {
+    position: absolute;
+    inset: 0;
+    padding: calc(26 * var(--u));
+    border-radius: 22px;
+    box-shadow: 0 -10px 30px rgb(11 13 15 / 35%);
+    transform-origin: 50% 100%;
+    will-change: transform;
+  }
+
+  .step-scan {
+    z-index: 3;
+  }
+
+  .step-explain {
+    z-index: 2;
+  }
+
+  .step-clean {
+    z-index: 1;
+  }
+
+  .step::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    opacity: var(--shade, 0);
+    pointer-events: none;
+  }
+
+  .step h3 {
+    font-size: max(24px, 30 * var(--u));
+  }
+
+  .step code {
+    font-size: max(13px, 14 * var(--u));
+  }
+
+  .step p {
+    font-size: max(16px, 17 * var(--u));
+  }
+
+  .marks {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(30 * var(--u));
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .mark {
+    width: 26px;
+    height: 4px;
+    border-radius: 9px;
+    background: #2a3038;
+    overflow: hidden;
+  }
+
+  .mark-fill {
+    display: block;
+    height: 100%;
+    border-radius: 9px;
+    background: var(--green);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+}
+
+@media (max-height: 500px) and (min-aspect-ratio: 11/10) {
+  .steps .line {
+    display: inline-block;
+  }
+
+  .deck {
+    top: 86px;
+  }
+
+  .step p {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+}

@@ -1,0 +1,9 @@
+@import './base.css';
+@import './screen.css';
+@import './reveal.css';
+@import '../screens/home/nav.css';
+@import '../screens/home/home.css';
+@import '../screens/names/names.css';
+@import '../screens/verdicts/verdicts.css';
+@import '../screens/steps/steps.css';
+@import './reduced-motion.css';

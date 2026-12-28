@@ -1,0 +1,44 @@
+.line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.words {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveals:not(.is-revealed) .words {
+    transform: translateY(112%);
+  }
+
+  .reveals:not(.is-revealed) .lead {
+    opacity: 0;
+  }
+}
+
+.is-revealed .words {
+  animation: rise 1.2s cubic-bezier(0.35, 0.2, 0.15, 1) backwards;
+}
+
+.is-revealed .line + .line .words {
+  animation-delay: 0.18s;
+}
+
+.is-revealed .lead {
+  animation: appear 0.85s 0.6s backwards;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(112%);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

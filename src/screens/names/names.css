@@ -1,0 +1,35 @@
+/* The wall goes on behind the bars of a phone browser, so that it still fills the window when they fold away. */
+.wall {
+  --cell: max(9px, 10.6 * var(--u));
+  --browser-bars: calc(100lvh - 100svh);
+  --wall-top: max(150px, 339 * var(--u));
+
+  position: absolute;
+  left: 0;
+  top: var(--wall-top);
+  width: 100%;
+  height: calc(100lvh - var(--wall-top));
+  cursor: pointer;
+}
+
+@media (max-aspect-ratio: 11/10), (max-width: 600px) {
+  .names .title {
+    font-size: calc(34 * var(--u));
+  }
+
+  .wall {
+    --cell: max(8px, 8 * var(--u));
+
+    position: static;
+    flex: 1;
+    height: 0;
+    min-height: 0;
+    margin: calc(28 * var(--u)) 0 calc(100dvh - 100lvh);
+  }
+}
+
+@media (max-height: 500px) and (min-aspect-ratio: 11/10) {
+  .wall {
+    --cell: 8.6px;
+  }
+}

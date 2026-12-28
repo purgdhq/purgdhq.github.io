@@ -1,0 +1,208 @@
+nav {
+  --nav-top: max(8px, 20 * var(--u));
+
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 64px;
+  margin-top: var(--nav-top);
+  padding: 0 var(--edge);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  height: 44px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+  color: var(--grey);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.nav-links > a,
+.nav-group > a {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 99px;
+  transition: color 0.2s;
+}
+
+.nav-links > a:is(:hover, :focus-visible),
+.nav-group > a:is(:hover, :focus-visible) {
+  color: var(--pale);
+}
+
+.nav-actions {
+  grid-column: 3;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+
+.github {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 99px;
+  transition: color 0.2s;
+}
+
+.github:hover {
+  color: var(--green);
+}
+
+.nav-install {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 99px;
+  background: var(--green);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.nav-install:hover {
+  background: #86efac;
+}
+
+/* Opens below "How it works". */
+.nav-group {
+  position: relative;
+}
+
+.submenu {
+  position: absolute;
+  left: -10px;
+  top: 36px;
+  width: 330px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--panel);
+  visibility: hidden;
+  clip-path: inset(0 0 100%);
+  transition:
+    clip-path 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
+    visibility 0.28s;
+}
+
+.nav-group:is(:hover, :focus-within) .submenu {
+  visibility: visible;
+  clip-path: inset(0);
+}
+
+.submenu a {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.submenu b {
+  width: 82px;
+  color: var(--pale);
+  font: 600 14px/1 var(--mono);
+}
+
+.submenu a:is(:hover, :focus-visible) {
+  background: var(--green);
+}
+
+.submenu a:is(:hover, :focus-visible),
+.submenu a:is(:hover, :focus-visible) b {
+  color: var(--ink);
+}
+
+/* The menu of narrow windows. */
+details {
+  display: none;
+}
+
+summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -11px;
+  border-radius: 99px;
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary path {
+  transform-origin: center;
+  transform-box: fill-box;
+  transition: transform 0.25s;
+}
+
+details[open] path:first-child {
+  transform: translateY(4px) rotate(45deg);
+}
+
+details[open] path:last-child {
+  transform: translateY(-4px) rotate(-45deg);
+}
+
+.menu {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--nav-top));
+  padding: calc(64px + var(--nav-top)) var(--edge) 14px;
+  background: var(--ink);
+  box-shadow: 0 24px 40px var(--ink);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+}
+
+@media (max-width: 860px) {
+  .nav-links,
+  .github {
+    display: none;
+  }
+
+  details {
+    display: block;
+  }
+}
+
+@media (max-aspect-ratio: 11/10), (max-width: 600px) {
+  nav {
+    margin-top: calc(8 * var(--u));
+  }
+
+  .nav-install {
+    display: none;
+  }
+}

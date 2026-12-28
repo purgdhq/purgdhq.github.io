@@ -1,0 +1,73 @@
+/* Every screen sticks while the next one slides over it. */
+.screen {
+  position: sticky;
+  top: var(--stick-top, 0px);
+  min-height: 100lvh;
+  overflow: clip;
+  background: var(--ink);
+}
+
+.screen:focus {
+  outline: none;
+}
+
+.inner {
+  position: relative;
+  min-height: 100dvh;
+  will-change: transform;
+}
+
+.title {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+/* All screens after the first: a title, a few words, and something to look at. */
+.chapter .inner {
+  padding: calc(88 * var(--u)) var(--edge);
+}
+
+.chapter .title {
+  font-size: max(34px, 76 * var(--u));
+}
+
+.lead {
+  position: absolute;
+  right: var(--edge);
+  top: calc(104 * var(--u));
+  width: max(270px, 330 * var(--u));
+  color: var(--soft);
+  font-size: max(16px, 20 * var(--u));
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+@media (max-aspect-ratio: 11/10), (max-width: 600px) {
+  .chapter .inner {
+    display: flex;
+    flex-direction: column;
+    height: max(100dvh, 560px);
+    padding: calc(64 * var(--u)) 0 0;
+  }
+
+  .chapter .title {
+    margin: 0 var(--edge);
+    font-size: calc(41 * var(--u));
+  }
+
+  .lead {
+    position: static;
+    width: auto;
+    max-width: 24em;
+    margin: calc(24 * var(--u)) var(--edge) 0;
+    font-size: max(16px, 17 * var(--u));
+  }
+}
+
+@media (max-height: 500px) and (min-aspect-ratio: 11/10) {
+  .lead {
+    width: 300px;
+    font-size: 14px;
+  }
+}

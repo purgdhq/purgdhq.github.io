@@ -1,0 +1,51 @@
+import { overflow, pageTop, screens } from '../engine/screens';
+
+/** Swipes shorter than this many pixels don't leave a place. */
+export const NUDGE = 40;
+
+/** A place where the page can rest: a screen, or one card of the deck. Only a screen taller than the window has two ends. */
+interface Place {
+  start: number;
+  end: number;
+}
+
+interface CurrentPlace extends Place {
+  previous?: number;
+  next?: number;
+}
+
+function allPlaces(): Place[] {
+  return screens.flatMap((screen) => {
+    const start = pageTop(screen);
+    const end = start + overflow(screen);
+    const stops = [...screen.element.querySelectorAll<HTMLElement>('.stop')]
+      .filter((stop) => stop.offsetTop > 0)
+      .map((stop) => ({ start: end + stop.offsetTop, end: end + stop.offsetTop }));
+    return [{ start, end }, ...stops];
+  });
+}
+
+/** The place that is being read, and where a step up or down leads. */
+export function currentPlace(): CurrentPlace {
+  const places = allPlaces();
+  const i = Math.max(0, places.filter(({ start }) => scrollY >= start - 1).length - 1);
+  const isLeaving = scrollY > places[i].end + 1;
+  return {
+    ...places[i],
+    previous: isLeaving ? places[i].end : places[i - 1]?.end,
+    next: places[i + 1]?.start,
+  };
+}
+
+/** The two places the page is between, or null when it rests on one. */
+export function placesAround(): { above: number; below: number } | null {
+  const { end, next } = currentPlace();
+  if (next === undefined || scrollY <= end + 1 || scrollY >= next - 1) return null;
+  return { above: end, below: next };
+}
+
+/** Whether a screen taller than the window has more to show in that direction. */
+export const canScrollInside = ({ start, end }: Place, delta: number) =>
+  delta > 0 ? scrollY < end - 1 : scrollY > start + 1 && scrollY <= end + 1;
+
+export const isZoomed = () => (visualViewport?.scale ?? 1) > 1.01;
