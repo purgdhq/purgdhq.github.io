@@ -1,8 +1,8 @@
 import { DRIVE, DRIVE_ROWS, type DriveCell, onPlatter } from '../../art/drive';
 import { AMBER, BLANK, GREEN, INK, PALE } from '../../engine/glyphs';
-import { easeOut, hash, progress } from '../../engine/math';
+import { clamp, easeOut, hash, progress } from '../../engine/math';
 import type { Deck } from './deck';
-import { distanceIn, REMEMBERED_MS, type Spot, spotAt, SPOTS, TouchedSpots } from './spots';
+import { distanceIn, type Spot, spotAt, SPOTS, TouchedSpots } from './spots';
 import { StepPicture } from './step-picture';
 
 const DEGREES = 180 / Math.PI;
@@ -10,6 +10,7 @@ const TURN_MS = 9000;
 /** Where the arm is, in degrees. */
 const ARM_ANGLE = 48;
 const GROW_MS = 1300;
+const SHRINK_MS = 220;
 
 /** A place on the platter while it turns. */
 interface PlatterPoint {
@@ -39,8 +40,10 @@ abstract class PlatterPicture extends StepPicture {
     y: number,
     point: PlatterPoint,
     glyph: number,
-    isTouched: boolean,
+    isStill: boolean,
   ): number | null;
+  /** Whether the pointer changes a spot when it is at this place on the platter. */
+  protected abstract isTouching(spot: Spot, x: number, y: number, turn: number): boolean;
   protected abstract bareAlpha(point: PlatterPoint): number;
   protected abstract readonly armColor: number;
   protected abstract readonly bareLetterAlpha: number;
@@ -53,7 +56,10 @@ abstract class PlatterPicture extends StepPicture {
 
   protected handleClick(): void {
     this.push = 1;
-    for (const spot of SPOTS) this.touched.touch(spot, this.now + hash(spot.id, 5) * 900);
+    for (const spot of SPOTS) {
+      if (this.touched.has(spot, this.now)) continue;
+      this.touched.touch(spot, this.now + hash(spot.id, 5) * 900);
+    }
   }
 
   protected advance(elapsed: number): boolean {
@@ -75,7 +81,7 @@ abstract class PlatterPicture extends StepPicture {
     const x = radius * Math.cos(angle - turn / DEGREES);
     const y = radius * Math.sin(angle - turn / DEGREES);
     for (const spot of SPOTS) {
-      if (Math.hypot(x - spot.x, y - spot.y) < spot.size + 2.5) this.touched.touch(spot, this.now);
+      if (this.isTouching(spot, x, y, turn)) this.touched.touch(spot, this.now);
     }
   }
 
@@ -102,7 +108,7 @@ abstract class PlatterPicture extends StepPicture {
     const ownAngle = (((angle * DEGREES - turn) % 360) + 360) % 360;
     const x = radius * Math.cos(ownAngle / DEGREES);
     const y = radius * Math.sin(ownAngle / DEGREES);
-    const passes = ((ownAngle + turn - ARM_ANGLE) / 360 + 40) % 2;
+    const passes = this.passesAt(ownAngle, turn);
     return {
       x,
       y,
@@ -114,6 +120,10 @@ abstract class PlatterPicture extends StepPicture {
     };
   }
 
+  protected passesAt(ownAngle: number, turn: number): number {
+    return ((ownAngle + turn - ARM_ANGLE) / 360 + 40) % 2;
+  }
+
   private paintPlatter(
     x: number,
     y: number,
@@ -121,9 +131,7 @@ abstract class PlatterPicture extends StepPicture {
     glyph: number,
     isStill: boolean,
   ): void {
-    const isTouched =
-      point.spot !== undefined && (isStill || this.touched.has(point.spot, this.now));
-    const alpha = point.spot ? this.drawSpot(x, y, point, glyph, isTouched) : this.bareAlpha(point);
+    const alpha = point.spot ? this.drawSpot(x, y, point, glyph, isStill) : this.bareAlpha(point);
     if (alpha === null) return;
     this.letters.block(x, y, GREEN, alpha, BLANK);
     this.letters.letter(x, y, this.ink, this.bareLetterAlpha, glyph);
@@ -144,12 +152,17 @@ export class ScanPicture extends PlatterPicture {
     y: number,
     point: PlatterPoint,
     glyph: number,
-    isTouched: boolean,
+    isStill: boolean,
   ): number | null {
-    if (point.passes >= 1 && !isTouched) return 0.1;
+    const isFound = point.passes < 1 || isStill || this.touched.has(point.spot!, this.now);
+    if (!isFound) return 0.1;
     const color = point.spot!.isAmber ? AMBER : GREEN;
     this.drawCell(x, y, 9, glyph, point.sinceArm < 14 ? PALE : color);
     return null;
+  }
+
+  protected isTouching(spot: Spot, x: number, y: number): boolean {
+    return Math.hypot(x - spot.x, y - spot.y) < spot.size + 2.5;
   }
 
   protected bareAlpha({ shine }: PlatterPoint): number {
@@ -161,6 +174,8 @@ export class ScanPicture extends PlatterPicture {
 export class CleanPicture extends PlatterPicture {
   protected readonly armColor = INK;
   protected readonly bareLetterAlpha = 0.45;
+  /** What touches have left of each spot, 0 to 1. */
+  private readonly untouched = SPOTS.map(() => 1);
 
   constructor(deck: Deck, index: number) {
     super(deck, index, INK, PALE);
@@ -171,27 +186,39 @@ export class CleanPicture extends PlatterPicture {
     y: number,
     point: PlatterPoint,
     glyph: number,
-    isTouched: boolean,
+    isStill: boolean,
   ): number | null {
     const spot = point.spot!;
     if (spot.isAmber) {
       this.drawCell(x, y, 8.9, glyph, AMBER, INK);
       return null;
     }
-    const isWiped = point.passes < 1 || isTouched;
-    if (isWiped || distanceIn(spot, point.x, point.y) >= this.grown(spot, point)) {
+    const passes = point.passes + (spot.angle - point.angle) / 360;
+    const isWiped = point.passes < 1 || isStill;
+    if (isWiped || distanceIn(spot, point.x, point.y) >= this.grown(spot, passes)) {
       return this.bareAlpha(point);
     }
     this.drawCell(x, y, 8.9, glyph);
     return null;
   }
 
-  /** How much of a spot has grown back, 0 to 1. */
-  private grown(spot: Spot, point: PlatterPoint): number {
-    const passes = point.passes + (spot.angle - point.angle) / 360;
-    const afterArm = progress(passes, 1.15 + hash(spot.id, 9) * 0.45, GROW_MS / TURN_MS);
-    const afterTouch = progress(this.touched.age(spot, this.now), REMEMBERED_MS, GROW_MS);
-    return easeOut(Math.min(afterArm, afterTouch));
+  /** Only a spot that has fully grown can be wiped away, so that each gets to be seen. */
+  protected isTouching(spot: Spot, x: number, y: number, turn: number): boolean {
+    return distanceIn(spot, x, y) < 1 && this.grown(spot, this.passesAt(spot.angle, turn)) === 1;
+  }
+
+  protected advance(elapsed: number): boolean {
+    for (const spot of SPOTS) {
+      const change = this.touched.has(spot, this.now) ? -elapsed / SHRINK_MS : elapsed / GROW_MS;
+      this.untouched[spot.id] = clamp(this.untouched[spot.id] + change);
+    }
+    return super.advance(elapsed);
+  }
+
+  /** How much of a spot there is, 0 to 1. */
+  private grown(spot: Spot, passes: number): number {
+    const sinceArm = progress(passes, 1.15 + hash(spot.id, 9) * 0.45, GROW_MS / TURN_MS);
+    return easeOut(Math.min(sinceArm, this.untouched[spot.id]));
   }
 
   protected bareAlpha({ shine, sinceArm }: PlatterPoint): number {

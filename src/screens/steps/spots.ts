@@ -1,5 +1,5 @@
 const RADIANS = Math.PI / 180;
-export const REMEMBERED_MS = 5000;
+const REMEMBERED_MS = 5000;
 
 /** Something that lies on the platter. */
 export interface Spot {
@@ -60,12 +60,7 @@ export class TouchedSpots {
   }
 
   has(spot: Spot, now: number): boolean {
-    const age = this.age(spot, now);
+    const age = now - this.touchedAt[spot.id];
     return age >= 0 && age < REMEMBERED_MS;
-  }
-
-  /** Milliseconds since the last touch. */
-  age(spot: Spot, now: number): number {
-    return now - this.touchedAt[spot.id];
   }
 }
