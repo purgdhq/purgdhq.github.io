@@ -91,7 +91,7 @@ details[open] path:last-child{transform:translateY(-4px) rotate(-45deg)}
 .enter p{animation:in .85s .6s backwards}
 .part p{position:absolute;right:var(--edge);top:calc(104 * var(--u));width:max(270px,330 * var(--u));font-size:max(16px,20 * var(--u));line-height:1.45;color:var(--soft);text-wrap:balance}
 /* The font size is the width of one letter on the wall. It goes on below a phone's address bar. */
-#wall{position:absolute;left:0;top:max(150px,339 * var(--u));bottom:calc(100dvh - 100lvh);width:100%;height:calc(100lvh - max(150px,339 * var(--u)));font-size:max(11px,11 * var(--u));cursor:pointer}
+#wall{position:absolute;left:0;top:max(150px,339 * var(--u));bottom:calc(100dvh - 100lvh);width:100%;height:calc(100lvh - max(150px,339 * var(--u)));font-size:max(9px,10.6 * var(--u));cursor:pointer}
 
 .four{background:#4ade80fe;color:var(--ink)}
 .four p{color:inherit}
@@ -138,7 +138,7 @@ details[open] path:last-child{transform:translateY(-4px) rotate(-45deg)}
   .part .inner{display:flex;flex-direction:column;height:max(100dvh,560px);padding:calc(64 * var(--u)) 0 0}
   .part h2,.part p{margin:0 var(--edge)}
   .part p{position:static;width:auto;max-width:24em;margin-top:calc(24 * var(--u));font-size:max(16px,17 * var(--u))}
-  #wall{position:static;flex:1;height:0;min-height:0;margin:calc(28 * var(--u)) 0 calc(100dvh - 100lvh);font-size:max(10.4px,10.4 * var(--u))}
+  #wall{position:static;flex:1;height:0;min-height:0;margin:calc(28 * var(--u)) 0 calc(100dvh - 100lvh);font-size:max(8px,8 * var(--u))}
   .part h2{font-size:calc(34 * var(--u))}
 }
 
@@ -162,7 +162,7 @@ details[open] path:last-child{transform:translateY(-4px) rotate(-45deg)}
 
 /* A phone on its side has no room for the notes and the card together. */
 @media (max-height:500px) and (min-aspect-ratio:11/10){
-  #wall{font-size:10.2px}
+  #wall{font-size:8.6px}
   .part p{width:300px;font-size:14px}
   .what,.free{font-size:14px}
   .tag{font-size:13px}

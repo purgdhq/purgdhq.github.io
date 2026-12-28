@@ -78,6 +78,8 @@ export function names(canvas: HTMLCanvasElement): Picture {
     fit() {
       // The style sheet says how wide a letter is, as the font size.
       letters.cols = Math.max(1, Math.round(canvas.clientWidth / parseFloat(getComputedStyle(canvas).fontSize)));
+      // Small cells get letters that fill them more, so the labels stay readable without growing.
+      letters.size = Math.max(1.18, Math.min(1.4, 12.5 * letters.cols / canvas.clientWidth));
       letters.fit();
       rows = Math.ceil(canvas.clientHeight / letters.cell / letters.ratio);
       taken = new Uint8Array(rows * letters.cols);

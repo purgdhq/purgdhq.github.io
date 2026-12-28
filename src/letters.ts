@@ -18,6 +18,8 @@ const sign = (x: number, y: number, beat?: number) => INDEX[beat === undefined ?
 export abstract class Letters {
   /** Size of one cell in pixels of the page. */
   cell = 1;
+  /** Size of the letters, in cells. */
+  size = 1.18;
   /** Size of one cell in pixels of the canvas. */
   protected w = 1;
   protected h = 1;
@@ -42,7 +44,7 @@ export abstract class Letters {
     sheet.width = w * SIGNS.length;
     sheet.height = h * colors.length;
     const c = sheet.getContext('2d')!;
-    c.font = `600 ${this.w * 1.18}px "JetBrains Mono", monospace`;
+    c.font = `600 ${this.w * this.size}px "JetBrains Mono", monospace`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     colors.forEach((color, y) => {
