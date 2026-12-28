@@ -59,11 +59,11 @@ export function names(canvas: HTMLCanvasElement): Picture {
       const word = hash(Math.floor((x + y * 3) / 7), y + 90);
       if (word > 0.86 || ms < 100 + word * 900 || taken[y * letters.cols + x]) continue;
       const luck = hash(x, y), hit = wave(ms, x, y);
-      const close = Math.max(hit, at ? 1 - Math.hypot(x - at[0], (y - at[1]) * letters.ratio) / 10.4 : 0);
+      const close = Math.max(hit * 0.67, at ? 1 - Math.hypot(x - at[0], (y - at[1]) * letters.ratio) / 10.4 : 0);
       const solid = (luck < 0.42 && luck > thin * 0.42) || hit > 0.35 + luck * 0.5;
       const changing = ms < THIN + luck * 800 || close > 0.3 || hash(x + slow, y) < 0.015;
       const rest = word < 0.16 ? 0.55 : 0.17;
-      letters.put(x, y, GREEN, solid ? 0.85 : Math.min(1, 0.6 + (rest - 0.6) * thin + close * 0.7), solid, changing ? beat : undefined);
+      letters.put(x, y, GREEN, solid ? 0.57 : Math.min(1, 0.41 + (rest - 0.41) * thin + close * 0.7), solid, changing ? beat : undefined);
     }
     letters.done();
   }
