@@ -4,21 +4,25 @@ import { AMBER, GREEN, hash, letters as make } from './letters';
 import { pointer } from './pointer';
 import type { Picture } from './stage';
 
-// As purgd itself shows them. Then the place of each label, on a wide wall of 136 by 33 letters and a tall one of 49 by 43.
+// As purgd itself shows them. Then the place of each label on a wide wall of 136 by 33 letters. On a tall one they are scattered.
 const ITEMS = [
-  { plain: 'Telegram media  2.3 GB', odd: '~/.var/app/…/temp_data', color: GREEN, wide: [9, 5], tall: [3, 4] },
-  { plain: 'npm cache  1.1 GB', odd: '~/.npm/_cacache', color: GREEN, wide: [83, 7], tall: [18, 11] },
-  { plain: 'Cargo packages  930 MB', odd: '~/.cargo/registry', color: GREEN, wide: [25, 14], tall: [5, 18] },
-  { plain: 'Rust build output  743 MB', odd: '~/dev/old-app/target', color: AMBER, wide: [67, 18], tall: [10, 25] },
-  { plain: 'Firefox cache  422 MB', odd: '~/.cache/mozilla', color: GREEN, wide: [15, 24], tall: [17, 32] },
+  { plain: 'Telegram media  2.3 GB', odd: '~/.var/app/…/temp_data', color: GREEN, wide: [9, 5] },
+  { plain: 'npm cache  1.1 GB', odd: '~/.npm/_cacache', color: GREEN, wide: [83, 7] },
+  { plain: 'Cargo packages  930 MB', odd: '~/.cargo/registry', color: GREEN, wide: [25, 14] },
+  { plain: 'Rust build output  743 MB', odd: '~/dev/old-app/target', color: AMBER, wide: [67, 18] },
+  { plain: 'Firefox cache  422 MB', odd: '~/.cache/mozilla', color: GREEN, wide: [15, 24] },
 ];
 const THIN = 1300, NAMED = 1700, EACH = 350, DONE = NAMED + ITEMS.length * EACH + 1100, BACK = 3400;
+/** Numbers in another order on every visit. */
+const shuffled = (n: number) => Array.from({ length: n }, (_, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
 const part = (ms: number, from: number, long: number) => Math.max(0, Math.min(1, (ms - from) / long));
 const ease = (t: number) => 1 - (1 - t) ** 3;
 
 export function names(canvas: HTMLCanvasElement): Picture {
   const letters = make(canvas, 1, 1.61), mouse = pointer(letters), flips = ITEMS.map(() => -BACK);
-  let rows = 1, places: number[][] = [], taken = new Uint8Array(), now = 0;
+  // Which label comes first on a tall wall, how far each is to the right, and how the free rows are shared out.
+  const order = shuffled(ITEMS.length), right = shuffled(ITEMS.length).map((i) => (i + Math.random() * 0.8) / ITEMS.length), room = [...ITEMS, 0].map(() => 0.15 + Math.random());
+  let tall = false, rows = 1, places: number[][] = [], taken = new Uint8Array(), now = 0;
   let ring: { at: [number, number]; ms: number } | null = null;
   canvas.addEventListener('click', () => { if (mouse.at) ring = { at: mouse.at, ms: now }; });
 
@@ -59,11 +63,12 @@ export function names(canvas: HTMLCanvasElement): Picture {
       const word = hash(Math.floor((x + y * 3) / 7), y + 90);
       if (word > 0.86 || ms < 100 + word * 900 || taken[y * letters.cols + x]) continue;
       const luck = hash(x, y), hit = wave(ms, x, y);
-      const close = Math.max(hit * 0.67, at ? 1 - Math.hypot(x - at[0], (y - at[1]) * letters.ratio) / 10.4 : 0);
+      // On a phone the light of a tap fills much of the wall, so it is softer there.
+      const close = Math.max(hit * 0.67, at ? 1 - Math.hypot(x - at[0], (y - at[1]) * letters.ratio) / 10.4 : 0) * (tall ? 0.8 : 1);
       const solid = (luck < 0.42 && luck > thin * 0.42) || hit > 0.35 + luck * 0.5;
       const changing = ms < THIN + luck * 800 || close > 0.3 || hash(x + slow, y) < 0.015;
       const rest = word < 0.16 ? 0.55 : 0.17;
-      letters.put(x, y, GREEN, solid ? 0.57 : Math.min(1, 0.41 + (rest - 0.41) * thin + close * 0.7), solid, changing ? beat : undefined);
+      letters.put(x, y, GREEN, solid ? (hit && tall ? 0.46 : 0.57) : Math.min(1, 0.41 + (rest - 0.41) * thin + close * 0.7), solid, changing ? beat : undefined);
     }
     letters.done();
   }
@@ -76,11 +81,16 @@ export function names(canvas: HTMLCanvasElement): Picture {
       letters.fit();
       rows = Math.ceil(canvas.clientHeight / letters.cell / letters.ratio);
       taken = new Uint8Array(rows * letters.cols);
-      const tall = canvas.clientHeight > canvas.clientWidth * 0.8;
-      places = ITEMS.map((item) => {
-        const [x, y] = tall ? item.tall : item.wide, long = Math.max(item.plain.length, item.odd.length) + 4;
-        return [Math.max(1, Math.min(letters.cols - long - 1, Math.round(x / (tall ? 49 : 136) * letters.cols))), Math.round(y / (tall ? 43 : 33) * rows)];
-      });
+      tall = canvas.clientHeight > canvas.clientWidth * 0.8;
+      const free = rows - 4 * ITEMS.length - 1, share = free / room.reduce((a, b) => a + b);
+      let top = 1;
+      places = [];
+      for (const [k, i] of order.entries()) {
+        const { plain, odd, wide } = ITEMS[i], most = letters.cols - Math.max(plain.length, odd.length) - 5;
+        top += room[k] * share;
+        places[i] = tall ? [1 + Math.round(right[k] * (most - 1)), Math.round(top)] : [Math.max(1, Math.min(most, Math.round(wide[0] / 136 * letters.cols))), Math.round(wide[1] / 33 * rows)];
+        top += 4;
+      }
     },
     draw(ms) {
       paint(ms);
