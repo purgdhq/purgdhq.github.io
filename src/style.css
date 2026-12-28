@@ -91,7 +91,8 @@ details[open] path:last-child{transform:translateY(-4px) rotate(-45deg)}
 .enter p{animation:in .85s .6s backwards}
 .part p{position:absolute;right:var(--edge);top:calc(104 * var(--u));width:max(270px,330 * var(--u));font-size:max(16px,20 * var(--u));line-height:1.45;color:var(--soft);text-wrap:balance}
 /* The font size is the width of one letter on the wall. It goes on below a phone's address bar. */
-#wall{position:absolute;left:0;top:max(150px,339 * var(--u));bottom:calc(100dvh - 100lvh);width:100%;height:calc(100lvh - max(150px,339 * var(--u)));font-size:max(9px,10.6 * var(--u));cursor:pointer}
+/* The wall goes on behind the bars of a phone browser. The scroll margin does nothing here: it tells names.ts how much that is. */
+#wall{scroll-margin-bottom:calc(100lvh - 100svh);position:absolute;left:0;top:max(150px,339 * var(--u));bottom:calc(100dvh - 100lvh);width:100%;height:calc(100lvh - max(150px,339 * var(--u)));font-size:max(9px,10.6 * var(--u));cursor:pointer}
 
 .four{background:#4ade80fe;color:var(--ink)}
 .four p{color:inherit}

@@ -6,7 +6,7 @@ import type { Picture } from './stage';
 
 // As purgd itself shows them. Then the place of each label on a wide wall of 136 by 33 letters. On a tall one they are scattered.
 const ITEMS = [
-  { plain: 'Telegram media  2.3 GB', odd: '~/.var/app/…/temp_data', color: GREEN, wide: [9, 5] },
+  { plain: 'Telegram media  2.3 GB', odd: '~/.var/app/…/temp_data', color: GREEN, wide: [9, 4] },
   { plain: 'npm cache  1.1 GB', odd: '~/.npm/_cacache', color: GREEN, wide: [83, 7] },
   { plain: 'Cargo packages  930 MB', odd: '~/.cargo/registry', color: GREEN, wide: [25, 14] },
   { plain: 'Rust build output  743 MB', odd: '~/dev/old-app/target', color: AMBER, wide: [72, 18] },
@@ -84,13 +84,15 @@ export function names(canvas: HTMLCanvasElement): Picture {
       rows = Math.ceil(canvas.clientHeight / letters.cell / letters.ratio);
       taken = new Uint8Array(rows * letters.cols);
       tall = canvas.clientHeight > canvas.clientWidth * 0.8;
-      const free = rows - 4 * ITEMS.length - 1, share = free / room.reduce((a, b) => a + b);
+      // Labels stay above what the bars of a phone browser can cover.
+      const seen = Math.floor((canvas.clientHeight - (parseFloat(getComputedStyle(canvas).scrollMarginBottom) || 0)) / letters.cell / letters.ratio);
+      const free = Math.max(0, seen - 4 * ITEMS.length - 1), share = free / room.reduce((a, b) => a + b);
       let top = 1;
       places = [];
       for (const [k, i] of order.entries()) {
         const { plain, odd, wide } = ITEMS[i], most = letters.cols - Math.max(plain.length, odd.length) - 5;
         top += room[k] * share;
-        places[i] = tall ? [1 + Math.round(right[k] * (most - 1)), Math.round(top)] : [Math.max(1, Math.min(most, Math.round(wide[0] / 136 * letters.cols))), Math.round(wide[1] / 33 * rows)];
+        places[i] = tall ? [1 + Math.round(right[k] * (most - 1)), Math.round(top)] : [Math.max(1, Math.min(most, Math.round(wide[0] / 136 * letters.cols))), Math.round(wide[1] / 33 * seen)];
         top += 4;
       }
     },
