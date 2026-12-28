@@ -5,7 +5,7 @@ import { pointer } from './pointer';
 import type { Picture } from './stage';
 
 // As purgd itself shows them. Then the place of each label on a wide wall of 136 by 33 letters. On a tall one they are scattered.
-const ITEMS = [
+export const ITEMS = [
   { plain: 'Telegram media  2.3 GB', odd: '~/.var/app/…/temp_data', color: GREEN, wide: [9, 4] },
   { plain: 'npm cache  1.1 GB', odd: '~/.npm/_cacache', color: GREEN, wide: [83, 7] },
   { plain: 'Cargo packages  930 MB', odd: '~/.cargo/registry', color: GREEN, wide: [25, 14] },

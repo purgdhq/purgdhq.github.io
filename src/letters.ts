@@ -26,9 +26,9 @@ export abstract class Letters {
 
   constructor(readonly canvas: HTMLCanvasElement, public cols: number, readonly ratio: number) {}
 
-  /** Fits the letters to the size the canvas has on the page. */
-  fit(): void {
-    const scale = Math.min(2, devicePixelRatio || 1), { clientWidth: width, clientHeight: height } = this.canvas;
+  /** Fits the letters to the size the canvas has on the page, or to that of another element. */
+  fit(box: Element = this.canvas): void {
+    const scale = Math.min(2, devicePixelRatio || 1), { clientWidth: width, clientHeight: height } = box;
     if (!width) return;
     this.canvas.width = Math.round(width * scale);
     this.canvas.height = Math.round(height * scale);

@@ -115,6 +115,23 @@ details[open] path:last-child{transform:translateY(-4px) rotate(-45deg)}
 .card dl{display:grid;grid-template-columns:max(96px,120 * var(--u)) 1fr;gap:max(3px,6 * var(--u)) 0;margin:max(6px,14 * var(--u)) 0 0}
 .card dt{color:var(--dim)}.card dd{margin:0}
 
+/* Three cards side by side. The pictures in them are drawn by steps.ts. */
+.stop{position:absolute;top:0}
+.deck{position:absolute;left:var(--edge);right:var(--edge);top:max(124px,300 * var(--u));bottom:max(16px,60 * var(--u));display:grid;grid-template-columns:repeat(3,1fr);gap:max(12px,22 * var(--u))}
+.step{position:relative;overflow:hidden;min-width:0;padding:max(14px,26 * var(--u));cursor:pointer;-webkit-tap-highlight-color:transparent}
+.scan{background:#181c21}.explain{background:var(--green);color:var(--ink)}.clean{background:var(--pale);color:var(--ink)}
+.step canvas{position:absolute;inset:0;width:100%;height:100%}
+.step h3,.step code,.steps .step p{position:relative;margin:0;color:inherit}
+.step h3{float:left;font-size:max(20px,30 * var(--u));font-weight:500;line-height:1.1;letter-spacing:-.025em}
+.step code{float:right;font:600 max(12px,14 * var(--u))/1 "JetBrains Mono",monospace;margin-top:max(5px,8 * var(--u));opacity:.75}
+.steps .step p{inset:auto;clear:both;width:auto;max-width:none;padding-top:max(6px,10 * var(--u));font-size:max(15px,17 * var(--u));line-height:1.4}
+.slot{position:absolute;inset:0 0 auto;overflow:hidden;font:600 15px/2.5 "JetBrains Mono",monospace}
+.slot span{position:absolute;left:0;top:0;padding:0 1.5ch;background:var(--ink);color:var(--pale);white-space:pre;visibility:hidden}
+.slot .plain{color:var(--green)}.slot .plain.amber{background:var(--amber);color:var(--ink)}
+.mark{display:none}
+.waits:not(.enter) .step{opacity:0}
+.enter .step{animation:deal .9s .3s cubic-bezier(.2,.8,.2,1) backwards}.enter .step+.step{animation-delay:.46s}.enter .step+.step+.step{animation-delay:.62s}
+
 @media (max-width:860px){
   .links,.github{display:none}
   details{display:block}
@@ -155,6 +172,25 @@ details[open] path:last-child{transform:translateY(-4px) rotate(-45deg)}
   .card dl{grid-template-columns:max(84px,84 * var(--u)) 1fr;gap:4px 0;margin-top:calc(8 * var(--u))}
 }
 
+/* On a phone the steps are a deck. The screen stays while each swipe lifts one card off, and steps.ts moves them. */
+@media (max-aspect-ratio:11/10),(max-width:600px){
+  .steps{height:calc(max(100lvh,560px) + 200svh)}
+  .steps .inner{position:sticky;top:var(--top,0px)}
+  .stop+.stop{top:100svh}.stop+.stop+.stop{top:200svh}
+  .steps h2{font-size:calc(41 * var(--u))}
+  .deck{position:relative;inset:auto;flex:1;min-height:0;display:block;margin:calc(26 * var(--u)) var(--edge) calc(88 * var(--u))}
+  .step{position:absolute;inset:0;z-index:1;padding:calc(26 * var(--u));border-radius:22px;box-shadow:0 -10px 30px #0b0d0f59;transform-origin:50% 100%;will-change:transform}
+  .scan{z-index:3}.explain{z-index:2}
+  .step::after{content:"";position:absolute;inset:0;background:var(--ink);opacity:var(--shade,0);pointer-events:none}
+  .step h3{font-size:max(24px,30 * var(--u))}
+  .step code{font-size:max(13px,14 * var(--u))}
+  .steps .step p{font-size:max(16px,17 * var(--u));margin:0}
+  .mark{position:absolute;left:0;right:0;bottom:calc(30 * var(--u));display:flex;justify-content:center;gap:6px}
+  .mark span{width:26px;height:4px;border-radius:9px;background:#2a3038;overflow:hidden}
+  .mark i{display:block;height:100%;border-radius:9px;background:var(--green);transform:scaleX(0);transform-origin:0 50%}
+  .steps .mark i{animation:none}
+}
+
 /* On a small phone the card must not touch the label of its bar. */
 @media (max-width:600px) and (max-height:660px){
   .card{padding:8px 11px;font-size:13px;line-height:1.25}
@@ -167,6 +203,9 @@ details[open] path:last-child{transform:translateY(-4px) rotate(-45deg)}
   .part p{width:300px;font-size:14px}
   .what,.free{font-size:14px}
   .tag{font-size:13px}
+  .steps .line{display:inline-block}
+  .deck{top:86px}
+  .steps .step p{font-size:14px;line-height:1.3}
   .note{display:none!important}
   .card{padding:9px 14px;font-size:13px;line-height:1.3}
   .card b{font-size:15px}
@@ -175,6 +214,7 @@ details[open] path:last-child{transform:translateY(-4px) rotate(-45deg)}
 @keyframes up{from{transform:translateY(112%)}}
 @keyframes fall{0%{transform:none;animation-timing-function:cubic-bezier(.6,0,.9,.5)}8%{transform:translateY(17px);animation-timing-function:step-end}8.1%{transform:translateY(-17px);animation-timing-function:cubic-bezier(.2,.8,.2,1)}22%,100%{transform:none}}
 @keyframes fall-on{0%{transform:none;animation-timing-function:cubic-bezier(.6,0,.9,.5)}25%{transform:translateY(17px);animation-timing-function:step-end}25.1%{transform:translateY(-17px);animation-timing-function:cubic-bezier(.2,.8,.2,1)}70%,100%{transform:none}}
+@keyframes deal{from{opacity:0;translate:0 90px}}
 @keyframes in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}

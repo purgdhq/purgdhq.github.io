@@ -36,10 +36,13 @@ function glideTo(top: number, start = speed): void {
 function here(): { from: number; to: number; up?: number; next?: number } {
   // They stick to the window, so only their heights tell.
   let from = 0;
-  const all = screens.map((screen) => {
-    const place = { from, to: from + Math.max(0, screen.querySelector<HTMLElement>('.inner')!.offsetHeight - innerHeight) };
+  const all = screens.flatMap((screen) => {
+    const to = from + Math.max(0, screen.querySelector<HTMLElement>('.inner')!.offsetHeight - innerHeight);
+    // On a phone each of the three steps is a place of its own.
+    const stops = [...screen.querySelectorAll<HTMLElement>('.stop')].filter((stop) => stop.offsetTop).map((stop) => ({ from: to + stop.offsetTop, to: to + stop.offsetTop }));
+    const places = [{ from, to }, ...stops];
     from += screen.offsetHeight;
-    return place;
+    return places;
   });
   const i = Math.max(0, all.filter((place) => scrollY >= place.from - 1).length - 1);
   return { ...all[i], up: scrollY > all[i].to + 1 ? all[i].to : all[i - 1]?.to, next: all[i + 1]?.from };
@@ -157,9 +160,8 @@ export function rise(): void {
   addEventListener('scroll', look, { passive: true });
 }
 
-/** On the landing page scrolling lights the button up and spins the disk, so a click only has to scroll. */
+/** Links to a screen glide there. On the landing page scrolling lights the button up and spins the disk, so a click only has to scroll. */
 export function glide(link: HTMLAnchorElement, spin: () => void): void {
-  const next = document.querySelector<HTMLElement>(link.hash)!;
   let left = false;
   const look = () => {
     if (left === scrollY > 8) return;
@@ -170,12 +172,13 @@ export function glide(link: HTMLAnchorElement, spin: () => void): void {
   look();
   addEventListener('scroll', look, { passive: true });
 
-  link.addEventListener('click', (e) => {
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) a.addEventListener('click', (e) => {
+    const goal = document.querySelector<HTMLElement>(a.hash);
     // Without animations, or to open a new tab, the browser does it by itself.
-    if (e.ctrlKey || e.metaKey || e.shiftKey || calm.matches) return;
+    if (!goal || e.ctrlKey || e.metaKey || e.shiftKey || calm.matches) return;
     e.preventDefault();
-    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-    next.focus({ preventScroll: true });
-    glideTo(scrollY + next.getBoundingClientRect().top);
+    if (location.hash !== a.hash) history.pushState(null, '', a.hash);
+    goal.closest<HTMLElement>('.screen')!.focus({ preventScroll: true });
+    glideTo(scrollY + goal.getBoundingClientRect().top);
   });
 }
