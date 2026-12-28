@@ -34,7 +34,8 @@ export function four(canvas: HTMLCanvasElement): Picture {
     if (calm.matches) still();
   }
   function pick(i: number): void {
-    if (picked === i) return;
+    // A second click lets go of it, also while the pointer is still there.
+    if (picked === i) i = over = -1;
     picked = i;
     card.classList.remove('open');
     if (i >= 0) {
