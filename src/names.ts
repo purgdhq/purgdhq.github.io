@@ -9,7 +9,7 @@ const ITEMS = [
   { plain: 'Telegram media  2.3 GB', odd: '~/.var/app/…/temp_data', color: GREEN, wide: [9, 5] },
   { plain: 'npm cache  1.1 GB', odd: '~/.npm/_cacache', color: GREEN, wide: [83, 7] },
   { plain: 'Cargo packages  930 MB', odd: '~/.cargo/registry', color: GREEN, wide: [25, 14] },
-  { plain: 'Rust build output  743 MB', odd: '~/dev/old-app/target', color: AMBER, wide: [67, 18] },
+  { plain: 'Rust build output  743 MB', odd: '~/dev/old-app/target', color: AMBER, wide: [72, 18] },
   { plain: 'Firefox cache  422 MB', odd: '~/.cache/mozilla', color: GREEN, wide: [15, 24] },
 ];
 const THIN = 1300, NAMED = 1700, EACH = 350, DONE = NAMED + ITEMS.length * EACH + 1100, BACK = 3400;
