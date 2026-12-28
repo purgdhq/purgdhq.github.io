@@ -1,9 +1,11 @@
 const RADIANS = Math.PI / 180;
-const REMEMBERED_MS = 5000;
+export const REMEMBERED_MS = 5000;
 
 /** Something that lies on the platter. */
 export interface Spot {
   id: number;
+  /** Where it lies on the platter, in degrees. */
+  angle: number;
   x: number;
   y: number;
   size: number;
@@ -31,21 +33,23 @@ const PLACES = [
 
 export const SPOTS: Spot[] = PLACES.map(({ angle, radius, size, isAmber = false }, id) => ({
   id,
+  angle,
   x: radius * Math.cos(angle * RADIANS),
   y: radius * Math.sin(angle * RADIANS),
   size: size * 1.25,
   isAmber,
 }));
 
-/** The spot at a place on the platter. Their edges are uneven, so that they look like patches. */
-export const spotAt = (x: number, y: number) =>
-  SPOTS.find((spot) => {
-    const dx = x - spot.x;
-    const dy = y - spot.y;
-    const distance = Math.hypot(dx, dy);
-    if (distance >= spot.size * 1.1) return false;
-    return distance < spot.size * (0.85 + 0.25 * Math.sin(3 * Math.atan2(dy, dx) + spot.id));
-  });
+/** How far a place is from the middle of a spot: 0 there, and 1 at its edge, which is uneven like that of a patch. */
+export function distanceIn(spot: Spot, x: number, y: number): number {
+  const dx = x - spot.x;
+  const dy = y - spot.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance >= spot.size * 1.1) return Infinity;
+  return distance / (spot.size * (0.85 + 0.25 * Math.sin(3 * Math.atan2(dy, dx) + spot.id)));
+}
+
+export const spotAt = (x: number, y: number) => SPOTS.find((spot) => distanceIn(spot, x, y) < 1);
 
 /** Which spots the visitor has touched. They stay so for a while. */
 export class TouchedSpots {
@@ -56,7 +60,12 @@ export class TouchedSpots {
   }
 
   has(spot: Spot, now: number): boolean {
-    const age = now - this.touchedAt[spot.id];
+    const age = this.age(spot, now);
     return age >= 0 && age < REMEMBERED_MS;
+  }
+
+  /** Milliseconds since the last touch. */
+  age(spot: Spot, now: number): number {
+    return now - this.touchedAt[spot.id];
   }
 }

@@ -1,17 +1,22 @@
 import { DRIVE, DRIVE_ROWS, type DriveCell, onPlatter } from '../../art/drive';
 import { AMBER, BLANK, GREEN, INK, PALE } from '../../engine/glyphs';
-import { hash } from '../../engine/math';
+import { easeOut, hash, progress } from '../../engine/math';
 import type { Deck } from './deck';
-import { type Spot, spotAt, SPOTS, TouchedSpots } from './spots';
+import { distanceIn, REMEMBERED_MS, type Spot, spotAt, SPOTS, TouchedSpots } from './spots';
 import { StepPicture } from './step-picture';
 
 const DEGREES = 180 / Math.PI;
 const TURN_MS = 9000;
 /** Where the arm is, in degrees. */
 const ARM_ANGLE = 48;
+const GROW_MS = 1300;
 
 /** A place on the platter while it turns. */
 interface PlatterPoint {
+  x: number;
+  y: number;
+  /** Where it lies on the platter itself, in degrees. */
+  angle: number;
   spot: Spot | undefined;
   shine: number;
   /** How often it has passed the arm, from 0 to 2: things change on the first pass and change back on the second. */
@@ -95,9 +100,14 @@ abstract class PlatterPicture extends StepPicture {
 
   private pointAt({ radius, angle }: DriveCell, turn: number): PlatterPoint {
     const ownAngle = (((angle * DEGREES - turn) % 360) + 360) % 360;
+    const x = radius * Math.cos(ownAngle / DEGREES);
+    const y = radius * Math.sin(ownAngle / DEGREES);
     const passes = ((ownAngle + turn - ARM_ANGLE) / 360 + 40) % 2;
     return {
-      spot: spotAt(radius * Math.cos(ownAngle / DEGREES), radius * Math.sin(ownAngle / DEGREES)),
+      x,
+      y,
+      angle: ownAngle,
+      spot: spotAt(x, y),
       shine: 0.5 + 0.5 * Math.cos((2 * ownAngle) / DEGREES),
       passes,
       sinceArm: (passes % 1) * 360,
@@ -147,7 +157,7 @@ export class ScanPicture extends PlatterPicture {
   }
 }
 
-/** Step 3: the disk is wiped clean, except for the amber spot. */
+/** Step 3: the arm wipes the disk clean, except for the amber spot. Later the others grow back, one by one. */
 export class CleanPicture extends PlatterPicture {
   protected readonly armColor = INK;
   protected readonly bareLetterAlpha = 0.45;
@@ -163,15 +173,25 @@ export class CleanPicture extends PlatterPicture {
     glyph: number,
     isTouched: boolean,
   ): number | null {
-    if (point.spot!.isAmber) {
+    const spot = point.spot!;
+    if (spot.isAmber) {
       this.drawCell(x, y, 8.9, glyph, AMBER, INK);
       return null;
     }
-    if (point.passes < 1 || isTouched) return this.bareAlpha(point);
-    const returned = Math.min(1, (point.passes - 1) / 0.3);
-    if (returned <= 0.35) return 0.6;
-    this.drawCell(x, y, returned < 1 ? 7.5 : 8.9, glyph);
+    const isWiped = point.passes < 1 || isTouched;
+    if (isWiped || distanceIn(spot, point.x, point.y) >= this.grown(spot, point)) {
+      return this.bareAlpha(point);
+    }
+    this.drawCell(x, y, 8.9, glyph);
     return null;
+  }
+
+  /** How much of a spot has grown back, 0 to 1. */
+  private grown(spot: Spot, point: PlatterPoint): number {
+    const passes = point.passes + (spot.angle - point.angle) / 360;
+    const afterArm = progress(passes, 1.15 + hash(spot.id, 9) * 0.45, GROW_MS / TURN_MS);
+    const afterTouch = progress(this.touched.age(spot, this.now), REMEMBERED_MS, GROW_MS);
+    return easeOut(Math.min(afterArm, afterTouch));
   }
 
   protected bareAlpha({ shine, sinceArm }: PlatterPoint): number {
