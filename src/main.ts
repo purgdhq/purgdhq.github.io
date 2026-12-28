@@ -1,5 +1,6 @@
 import { drive } from './drive';
-import { glide, snap } from './glide';
+import { four } from './four';
+import { glide, rise, snap } from './glide';
 import { names } from './names';
 import { show, start } from './stage';
 
@@ -10,6 +11,8 @@ addEventListener('click', (e) => { if (menu.open && !(e.target as Element).close
 const disk = document.querySelector<HTMLCanvasElement>('#drive')!;
 show(drive(disk));
 show(names(document.querySelector<HTMLCanvasElement>('#wall')!));
+show(four(document.querySelector<HTMLCanvasElement>('#bars')!));
 glide(document.querySelector<HTMLAnchorElement>('.find')!, () => disk.click());
+rise();
 snap();
 start();

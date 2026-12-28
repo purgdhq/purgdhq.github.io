@@ -143,21 +143,30 @@ export function snap(): void {
   touch();
 }
 
-/** Scrolling does all of it: the button lights up, the disk spins up, and the next words rise. A click only scrolls. */
+/** The words of a screen rise once they are well in view, and again after the screen has been away. */
+export function rise(): void {
+  const parts = [...document.querySelectorAll<HTMLElement>('.part')].map((part) => ({ part, words: part.querySelector('h2')! }));
+  const look = () => {
+    for (const { part, words } of parts) {
+      if (words.getBoundingClientRect().top < innerHeight * 0.85) part.classList.add('enter');
+      else if (part.getBoundingClientRect().top >= innerHeight) part.classList.remove('enter');
+    }
+  };
+  for (const { part } of parts) part.classList.add('waits');
+  look();
+  addEventListener('scroll', look, { passive: true });
+}
+
+/** On the landing page scrolling lights the button up and spins the disk, so a click only has to scroll. */
 export function glide(link: HTMLAnchorElement, spin: () => void): void {
-  const next = document.querySelector<HTMLElement>(link.hash)!, words = next.querySelector('h2')!;
+  const next = document.querySelector<HTMLElement>(link.hash)!;
   let left = false;
   const look = () => {
-    if (left !== scrollY > 8) {
-      left = !left;
-      link.classList.toggle('on', left);
-      if (left) spin();
-    }
-    // They rise once they are well in view, and again after the screen has been away.
-    if (words.getBoundingClientRect().top < innerHeight * 0.85) next.classList.add('enter');
-    else if (next.getBoundingClientRect().top >= innerHeight) next.classList.remove('enter');
+    if (left === scrollY > 8) return;
+    left = !left;
+    link.classList.toggle('on', left);
+    if (left) spin();
   };
-  next.classList.add('waits');
   look();
   addEventListener('scroll', look, { passive: true });
 

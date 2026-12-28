@@ -60,11 +60,27 @@
   </div>
 </section>
 
-<section class="screen names" id="names" tabindex="-1">
+<section class="screen part names" id="names" tabindex="-1">
   <div class="inner">
     <h2><span class="line"><i>Full of odd names.</i></span> <span class="line"><i>purgd knows them all.</i></span></h2>
     <p>For every item, purgd tells you what it is, what happens if it goes, and whether it comes back.</p>
     <canvas id="wall" role="img" aria-label="A wall of folder names. purgd gives five of them a plain name: Telegram media, npm cache, Cargo packages, Rust build output and Firefox cache."></canvas>
+  </div>
+</section>
+
+<section class="screen part four" id="four" tabindex="-1">
+  <div class="inner">
+    <h2><span class="line"><i>Four can go.</i></span> <span class="line"><i>The amber one <br>needs you.</i></span></h2>
+    <p>Those four come back as you keep using their apps, so they’re safe to clean. The other one waits for your look.</p>
+    <div class="chart">
+      <button class="bar" aria-label="Telegram media, 2.3 GB. Explain it" aria-expanded="false" aria-controls="card"><span class="tag"><span class="name">Telegram media</span><b>2.3 GB</b><span class="note">Downloaded again when you open them.</span></span></button>
+      <button class="bar" aria-label="npm cache, 1.1 GB. Explain it" aria-expanded="false" aria-controls="card"><span class="tag"><span class="name">npm cache</span><b>1.1 GB</b><span class="note">Downloaded again when needed.</span></span></button>
+      <button class="bar" aria-label="Cargo packages, 930 MB. Explain it" aria-expanded="false" aria-controls="card"><span class="tag"><span class="name">Cargo packages</span><b>930 MB</b><span class="note">Downloaded again on the next build.</span></span></button>
+      <button class="bar amber" aria-label="Rust build output, 743 MB. Explain it" aria-expanded="false" aria-controls="card"><span class="tag"><span class="name">Rust build output</span><b>743 MB</b><span class="note">Only you know if you still work on it.</span></span></button>
+      <button class="bar" aria-label="Firefox cache, 422 MB. Explain it" aria-expanded="false" aria-controls="card"><span class="tag"><span class="name">Firefox cache</span><b>422 MB</b><span class="note">Websites load slower once.</span></span></button>
+      <canvas id="bars" aria-hidden="true"></canvas>
+      <div class="card" id="card" aria-live="polite"><div><b></b><span></span></div><dl></dl></div>
+    </div>
   </div>
 </section>
 
