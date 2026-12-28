@@ -6,4 +6,5 @@
 @import '../screens/names/names.css';
 @import '../screens/verdicts/verdicts.css';
 @import '../screens/steps/steps.css';
+@import '../screens/undo/undo.css';
 @import './reduced-motion.css';

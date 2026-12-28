@@ -34,12 +34,19 @@
                 viewBox="-184 -184 368 368"
                 fill="none"
               >
-                <g stroke="#4a5058" stroke-width="15">
-                  <circle r="176" />
-                  <circle r="106" />
+                <g id="logo-mark">
+                  <g stroke="#4a5058" stroke-width="15">
+                    <circle r="176" />
+                    <circle r="106" />
+                  </g>
+                  <path
+                    d="M0 0 144-101"
+                    stroke="#4ade80"
+                    stroke-width="22"
+                    stroke-linecap="round"
+                  />
+                  <circle r="28" fill="#4ade80" />
                 </g>
-                <path d="M0 0 144-101" stroke="#4ade80" stroke-width="22" stroke-linecap="round" />
-                <circle r="28" fill="#4ade80" />
               </svg>
               purgd
             </a>
@@ -218,6 +225,48 @@
             <span class="mark"><span class="mark-fill"></span></span
             ><span class="mark"><span class="mark-fill"></span></span
             ><span class="mark"><span class="mark-fill"></span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen chapter undo" id="trash" tabindex="-1">
+        <div class="inner">
+          <h2 class="title">
+            <span class="line"><span class="words">Changed your mind?</span></span>
+            <span class="line"><span class="words">Bring it back.</span></span>
+          </h2>
+          <p class="lead">
+            It all stays in your Trash until you empty it. Even then, purgd asks first.
+          </p>
+          <div class="calendar">
+            <p class="legend">In the Trash. Tap a day to bring it back.</p>
+            <canvas
+              role="img"
+              aria-label="A folder, drawn in small letters, that takes the npm cache back"
+            ></canvas>
+            <div class="message">
+              <span class="message-logo"
+                ><svg aria-hidden="true" viewBox="-184 -184 368 368" fill="none">
+                  <use href="#logo-mark" /></svg
+              ></span>
+              <p><b>npm cache is back</b> Right where it was. <code>purgd trash</code></p>
+            </div>
+            <div class="ask" aria-hidden="true">
+              <div class="ask-card">
+                <b>Delete 3 items, <span class="deleted-size"></span>, for good?</b>
+                <p>This can’t be undone.</p>
+                <span class="ask-button ask-delete"
+                  >Delete <span class="deleted-size"></span> for good</span
+                >
+                <span class="ask-button">Keep them</span>
+              </div>
+            </div>
+            <div class="scraps" aria-hidden="true"></div>
+            <p class="deleted" aria-hidden="true">
+              <span class="tick">✓</span> Deleted <span class="deleted-size"></span> for good, 3
+              items
+            </p>
+            <span class="parcel" aria-hidden="true"></span>
           </div>
         </div>
       </section>
