@@ -1,5 +1,5 @@
 import { drive } from './drive';
-import { glide } from './glide';
+import { glide, snap } from './glide';
 import { names } from './names';
 import { show, start } from './stage';
 
@@ -11,4 +11,5 @@ const disk = document.querySelector<HTMLCanvasElement>('#drive')!;
 show(drive(disk));
 show(names(document.querySelector<HTMLCanvasElement>('#wall')!));
 glide(document.querySelector<HTMLAnchorElement>('.find')!, () => disk.click());
+snap();
 start();
