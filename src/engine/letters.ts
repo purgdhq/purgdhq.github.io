@@ -9,6 +9,8 @@ const renderer: Renderer = createWebGLRenderer() ?? canvasRenderer;
 export class Letters {
   /** Width of a cell in pixels of the page. */
   cell = 1;
+  /** How many rows it takes to fill the canvas. */
+  rows = 1;
   /** Font size in cells. */
   fontSize = 1.18;
   private readonly context: CanvasRenderingContext2D;
@@ -31,6 +33,10 @@ export class Letters {
     return this.cell * this.ratio;
   }
 
+  contains(x: number, y: number): boolean {
+    return x >= 0 && x < this.cols && y < this.rows;
+  }
+
   /** Adapts to the size of the canvas on the page. */
   fit(): void {
     const { canvas, cols, ratio } = this;
@@ -39,6 +45,7 @@ export class Letters {
     canvas.width = Math.round(canvas.clientWidth * scale);
     canvas.height = Math.round(canvas.clientHeight * scale);
     this.cell = canvas.clientWidth / cols;
+    this.rows = Math.ceil(canvas.clientHeight / this.rowHeight);
     const cellWidth = canvas.width / cols;
     this.grid = {
       width: canvas.width,

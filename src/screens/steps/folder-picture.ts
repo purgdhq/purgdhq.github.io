@@ -38,7 +38,7 @@ export class FolderPicture extends StepPicture {
   protected place(textRows: number): void {
     const { cols, cell, rowHeight } = this.letters;
     this.left = Math.round(cols / 2 - 38);
-    this.top = Math.max(textRows + 5, this.rows - 40);
+    this.top = Math.max(textRows + 5, this.letters.rows - 40);
     this.labelSize = clamp(cell * 2.8, 11, 17);
     this.slot.style.fontSize = `${this.labelSize}px`;
     this.slot.style.height = `${(this.top + MOUTH) * rowHeight}px`;
@@ -66,7 +66,8 @@ export class FolderPicture extends StepPicture {
         : 1 - 0.3 * Math.sin(Math.PI * progress(t, 1900, 700));
     label.hidden = now <= FIRST_ITEM_AT;
     if (!label.hidden) this.moveLabel(item, t);
-    this.paintFolder(opened);
+    const frame = Math.round(opened * (FOLDER_FRAMES.length - 1));
+    this.painter.drawPicture(FOLDER_FRAMES[frame], FOLDER_ROWS, this.left, this.top, AMBER);
   }
 
   private moveLabel(item: Item, t: number): void {
@@ -96,20 +97,5 @@ export class FolderPicture extends StepPicture {
       if (done >= (i + 1) / to.length) return to[i] ?? ' ';
       return from[Math.floor(hash(i + beat, length) * from.length)];
     }).join('');
-  }
-
-  private paintFolder(opened: number): void {
-    const { letters } = this;
-    for (const cell of FOLDER_FRAMES[Math.round(opened * (FOLDER_FRAMES.length - 1))]) {
-      const x = cell.x + this.left;
-      const y = cell.y + this.top;
-      const age = this.ageOf(cell, FOLDER_ROWS);
-      if (x < 0 || x >= letters.cols || y >= this.rows || age < 0) continue;
-      const glow = this.pointer.glow(x, y, 10);
-      const level = Math.min(9, cell.level + glow * 5);
-      const glyph = this.glyphAt(cell, x, y, age, glow);
-      if (cell.isAmber) this.drawCell(x, y, level, glyph, AMBER, INK);
-      else this.drawCell(x, y, level, glyph);
-    }
   }
 }

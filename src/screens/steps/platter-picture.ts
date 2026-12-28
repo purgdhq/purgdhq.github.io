@@ -51,7 +51,7 @@ abstract class PlatterPicture extends StepPicture {
   protected place(textRows: number): void {
     const { cols } = this.letters;
     this.left = Math.round((cols - 81) * (cols > 81 ? 0.5 : 0.18));
-    this.top = Math.max(textRows, this.rows - DRIVE_ROWS);
+    this.top = Math.max(textRows, this.letters.rows - DRIVE_ROWS);
   }
 
   protected handleClick(): void {
@@ -86,19 +86,18 @@ abstract class PlatterPicture extends StepPicture {
   }
 
   private paintCell(cell: DriveCell, turn: number, isStill: boolean): void {
-    const { letters } = this;
     const x = cell.x + this.left;
     const y = cell.y + this.top;
-    const age = this.ageOf(cell, DRIVE_ROWS);
-    if (x < 0 || x >= letters.cols || y >= this.rows || age < 0) return;
+    const age = this.painter.ageOf(cell, DRIVE_ROWS);
+    if (!this.letters.contains(x, y) || age < 0) return;
 
     const glow = this.pointer.glow(x, y, 10);
-    const glyph = this.glyphAt(cell, x, y, age, glow);
+    const glyph = this.painter.glyphAt(cell, x, y, age, glow);
     if (cell.part === 'arm') {
-      this.drawCell(x, y, 9, glyph, this.armColor);
+      this.painter.drawCell(x, y, 9, glyph, this.armColor);
     } else if (cell.part === 'body') {
       const level = cell.isAmber ? 2 : Math.min(6, cell.level);
-      this.drawCell(x, y, Math.min(9, level + glow * 5), glyph);
+      this.painter.drawCell(x, y, Math.min(9, level + glow * 5), glyph);
     } else {
       this.paintPlatter(x, y, this.pointAt(cell, turn), glyph, isStill);
     }
@@ -134,7 +133,7 @@ abstract class PlatterPicture extends StepPicture {
     const alpha = point.spot ? this.drawSpot(x, y, point, glyph, isStill) : this.bareAlpha(point);
     if (alpha === null) return;
     this.letters.block(x, y, GREEN, alpha, BLANK);
-    this.letters.letter(x, y, this.ink, this.bareLetterAlpha, glyph);
+    this.letters.letter(x, y, this.painter.ink, this.bareLetterAlpha, glyph);
   }
 }
 
@@ -157,7 +156,7 @@ export class ScanPicture extends PlatterPicture {
     const isFound = point.passes < 1 || isStill || this.touched.has(point.spot!, this.now);
     if (!isFound) return 0.1;
     const color = point.spot!.isAmber ? AMBER : GREEN;
-    this.drawCell(x, y, 9, glyph, point.sinceArm < 14 ? PALE : color);
+    this.painter.drawCell(x, y, 9, glyph, point.sinceArm < 14 ? PALE : color);
     return null;
   }
 
@@ -190,7 +189,7 @@ export class CleanPicture extends PlatterPicture {
   ): number | null {
     const spot = point.spot!;
     if (spot.isAmber) {
-      this.drawCell(x, y, 8.9, glyph, AMBER, INK);
+      this.painter.drawCell(x, y, 8.9, glyph, AMBER, INK);
       return null;
     }
     const passes = point.passes + (spot.angle - point.angle) / 360;
@@ -198,7 +197,7 @@ export class CleanPicture extends PlatterPicture {
     if (isWiped || distanceIn(spot, point.x, point.y) >= this.grown(spot, passes)) {
       return this.bareAlpha(point);
     }
-    this.drawCell(x, y, 8.9, glyph);
+    this.painter.drawCell(x, y, 8.9, glyph);
     return null;
   }
 

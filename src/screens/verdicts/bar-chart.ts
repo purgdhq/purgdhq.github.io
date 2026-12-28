@@ -37,7 +37,7 @@ export class BarChart implements Picture {
     chart.pitch = Math.max(8, Math.round((cols + 1) / bars.length));
     letters.cols = chart.pitch * bars.length - 1;
     letters.fit();
-    chart.rows = Math.ceil(height / letters.rowHeight);
+    chart.rows = letters.rows;
     this.element.style.columnGap = `${letters.cell}px`;
 
     const seenHeight = height - parseFloat(getComputedStyle(this.element).paddingBottom);

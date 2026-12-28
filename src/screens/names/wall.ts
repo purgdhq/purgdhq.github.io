@@ -43,7 +43,6 @@ export class Wall implements Picture {
   private readonly scatter = new Scatter(this.labels.length);
   private ring: Ring | null = null;
   private now = 0;
-  private rows = 1;
   private isTall = false;
   private taken = new Uint8Array();
 
@@ -62,8 +61,7 @@ export class Wall implements Picture {
     letters.cols = Math.max(1, Math.round(width / cssLength(canvas, '--cell')));
     letters.fontSize = clamp((12.5 * letters.cols) / width, 1.18, 1.4);
     letters.fit();
-    this.rows = Math.ceil(height / letters.rowHeight);
-    this.taken = new Uint8Array(this.rows * letters.cols);
+    this.taken = new Uint8Array(letters.rows * letters.cols);
     this.isTall = height > width * 0.8;
 
     const seenHeight = height - cssLength(canvas, '--browser-bars');
@@ -108,7 +106,7 @@ export class Wall implements Picture {
     letters.clear();
     taken.fill(0);
     const markTaken = (x: number, y: number) => {
-      if (y < this.rows) taken[y * letters.cols + x] = 1;
+      if (y < letters.rows) taken[y * letters.cols + x] = 1;
     };
     for (const label of this.labels) {
       if (this.ringAt(ms, label.x + 8, label.y + LABEL_ROWS / 2) > 0.3) label.forget(ms);
@@ -122,7 +120,7 @@ export class Wall implements Picture {
     const { letters, pointer, isTall } = this;
     const flicker = Math.floor(ms / 900) * 17;
     const thinned = progress(ms, THIN_OUT_AT, THIN_OUT_MS);
-    for (let y = 0; y < this.rows; y++) {
+    for (let y = 0; y < letters.rows; y++) {
       for (let x = 0; x < letters.cols; x++) {
         const word = hash(Math.floor((x + y * 3) / 7), y + 90);
         const isGap = word > 0.86 || ms < 100 + word * 900;
