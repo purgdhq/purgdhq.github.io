@@ -1,7 +1,7 @@
 import { reducedMotion } from '../engine/css';
 import { clamp } from '../engine/math';
 
-const FULL_SCREEN_MS = 800;
+const FULL_SCREEN_MS = 700;
 /** The soft end of a glide, in window heights. From here on the next swipe counts. */
 const ARRIVING = 0.1;
 
