@@ -3,9 +3,9 @@ import { clamp } from '../engine/math';
 import { scrollToNow } from '../scroll/glide';
 
 /** How much of the browser's own distance the page moves. */
-const SHARE = 0.6;
+const SHARE = 0.85;
 /** How soon the page follows. Short, so that it stays right under the hand. */
-const FOLLOW_MS = 60;
+const FOLLOW_MS = 30;
 const LINE_HEIGHT = 16;
 
 /** The page scrolls freely with the wheel and the touchpad, but calmer than by itself. */
