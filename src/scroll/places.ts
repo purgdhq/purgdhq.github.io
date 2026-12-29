@@ -1,4 +1,4 @@
-import { overflow, pageTop, screens } from '../engine/screens';
+import { overflow, pageTop, screens, type Screen } from '../engine/screens';
 
 /** Swipes shorter than this many pixels don't leave a place. */
 export const NUDGE = 40;
@@ -14,13 +14,24 @@ interface CurrentPlace extends Place {
   next?: number;
 }
 
+/** Where a card of the deck lies on top. */
+const stopTop = (screen: Screen, stop: HTMLElement) =>
+  pageTop(screen) + overflow(screen) + stop.offsetTop;
+
+/** Where the page has to be to show a screen, or a card of the deck. */
+export function placeOf(screen: Screen, target: HTMLElement): number {
+  const isCard = target !== screen.element && target.offsetTop > 0;
+  return isCard ? stopTop(screen, target) : pageTop(screen);
+}
+
 function allPlaces(): Place[] {
   return screens.flatMap((screen) => {
     const start = pageTop(screen);
     const end = start + overflow(screen);
     const stops = [...screen.element.querySelectorAll<HTMLElement>('.stop')]
       .filter((stop) => stop.offsetTop > 0)
-      .map((stop) => ({ start: end + stop.offsetTop, end: end + stop.offsetTop }));
+      .map((stop) => stopTop(screen, stop))
+      .map((top) => ({ start: top, end: top }));
     return [{ start, end }, ...stops];
   });
 }
