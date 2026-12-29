@@ -120,13 +120,17 @@ test('every link on the site leads to something', async ({ page }) => {
   expect(missing).toEqual([]);
 });
 
-test('the bar stays in place while the next page slides in', async ({ page, isMobile }) => {
+test('the bar stays in place while the next page slides over the old one', async ({
+  page,
+  isMobile,
+}) => {
   await page.addInitScript(() => {
     addEventListener('pagereveal', ({ viewTransition }) => {
       // Fails when two parts of the page have the same name.
       viewTransition?.ready.then(() => {
         const parts = document.getAnimations().map(({ effect }) => {
-          return (effect as KeyframeEffect).pseudoElement;
+          const { target, pseudoElement } = effect as KeyframeEffect;
+          return `${pseudoElement} ${getComputedStyle(target!, pseudoElement).transform}`;
         });
         document.documentElement.dataset.parts = parts.join();
       });
@@ -137,4 +141,5 @@ test('the bar stays in place while the next page slides in', async ({ page, isMo
   if (isMobile) await page.locator('.nav-menu summary').click();
   await page.locator(`${isMobile ? '.menu' : '.nav-links'} [href="/whats-new/"]`).click();
   await expect(page.locator('html')).toHaveAttribute('data-parts', /\(bar\)/);
+  await expect(page.locator('html')).toHaveAttribute('data-parts', /-new\(root\) matrix/);
 });
