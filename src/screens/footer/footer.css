@@ -13,7 +13,7 @@
 
 .footer-links {
   position: absolute;
-  right: var(--edge);
+  right: calc(var(--edge) + 72 * var(--u));
   top: calc(84 * var(--u));
   display: grid;
   grid-template-columns: repeat(2, auto);
