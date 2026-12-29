@@ -235,13 +235,41 @@
     max-width: none;
   }
 
+  /* Tabs on top of the terminal. The one that plays is part of it. */
   .demo-tab {
     flex: 1;
-    padding: calc(12 * var(--u)) 0 calc(14 * var(--u));
+    min-height: 46px;
+    padding: 0;
+    border: 0;
+    background: rgb(11 13 15 / 0.1);
+    text-align: center;
+    transition:
+      background-color 0.3s,
+      color 0.3s;
+  }
+
+  .demo-tab[aria-pressed='true'] {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .demo-tab[aria-pressed='true']::before {
+    inset: auto 14px 0;
+    background: var(--green);
+  }
+
+  .demo-tab:focus-visible {
+    outline-color: currentcolor;
+    outline-offset: -5px;
+  }
+
+  .demo-tab > * {
+    opacity: 0.75;
   }
 
   .demo-tab b {
     font-size: max(15px, 17 * var(--u));
+    white-space: nowrap;
   }
 
   .demo-tab span {
