@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # After a release of purgd, for its changelog.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,6 +23,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run changelog
       - run: npm run check
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox
@@ -30,7 +33,7 @@ jobs:
           path: dist
 
   deploy:
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:

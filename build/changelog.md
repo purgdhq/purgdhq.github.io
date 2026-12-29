@@ -4,35 +4,46 @@ All notable changes to purgd are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+A calmer terminal, old installers and copies in Downloads, and the space that no file accounts for.
+
 ### Added
 
-- AI models and Python packages that you moved are found too: `OLLAMA_MODELS`, `HF_HUB_CACHE`, `TORCH_HOME`, `MAMBA_ROOT_PREFIX`, `CONDA_PKGS_DIRS`, `CONDA_ENVS_PATH` and `CONDA_ENVS_DIRS`. In a moved folder, only what purgd knows is offered.
-- Moved conda, mamba and PyTorch folders, and a moved Hugging Face upload cache, always need a look, as other files can be in them. From the conda settings, only folders named `pkgs` or `envs` count.
-- conda packages in `/opt`, with the command that cleans them.
-- Models of the GPT4All Flatpak.
-- `purgd scan` tells when much of the used space is in no file it can see, and `purgd explain hidden` says where it is: folders that need root, deleted files that a program still has open, swap, snapshots, and space that is kept free for root. It only explains.
-- `purgd rules` shows an example if you have no rules, and the README has two.
-- Old installers and disk images in Downloads, such as `.deb`, `.rpm` and `.iso`, are listed one by one after 30 days. They always need a look first.
-- A `.deb` doesn't wait 30 days if that version or a newer one is installed, or if a newer one is in Downloads too. `purgd explain` says which. To read the version, purgd runs the system's `dpkg-deb`, the only program it ever runs.
-- AppImages in Downloads as well, but only if they aren't executable and no menu entry names them.
-- Downloads from 1 MB that you may also have in Documents, Pictures or Videos, or twice in Downloads, such as `a.deb` and `a (1).deb`. They always need a look. `purgd explain` and `purgd clean` compare every byte first, and the other one always stays.
+- **Old installers:** `.deb`, `.rpm`, `.iso` and other installers in Downloads are listed after 30 days. A `.deb` is listed at once if that version or a newer one is installed, or a newer one is next to it.
+- **Unused AppImages** in Downloads, if they can't be started and no menu entry names them.
+- **Copies:** downloads from 1 MB that you also have in Documents, Pictures or Videos, or twice in Downloads. Every byte is compared before one moves, and the other one always stays.
+- **Hidden space:** `purgd scan` says when much of the used space is in no file it can see. `purgd explain hidden` shows where it is: folders that need root, deleted files that are still open, swap, snapshots, and space kept free for root.
+- **Moved folders:** AI models and Python packages are found where `OLLAMA_MODELS`, `HF_HUB_CACHE`, `TORCH_HOME`, `MAMBA_ROOT_PREFIX` and the conda settings point. In them, purgd only offers what it knows.
+- conda packages in `/opt`, with the command that cleans them, and models of the GPT4All Flatpak.
+- `purgd rules` shows an example if you have no rules yet.
+
+Everything found in Downloads needs a look first.
 
 ### Changed
 
+- **A calmer terminal:** every screen changes in place, and each step stays with how it ended.
+- **A clean keeps its list,** and shows for each item whether it moved, or why it didn't. Items move in the order of the list.
+- Hints take one line, and appear only where there is a next step. Errors name the command that helps in the same way.
+- purgd says so if a download is open in a program or mounted as a disk, instead of knowing nothing about it.
+- Moved conda, mamba and PyTorch folders always need a look, as other files can be in them.
 - `purgd rules` answers at once if you have no rules, without a scan.
-- A folder that a variable names is left out if it is inside a place that has to stay or needs a look.
+- The history is kept in a new form. After 0.2.0 has run once, 0.1 can still scan on that computer, but no longer clean or restore.
 
 ### Fixed
 
-- If purgd's history is damaged, the message says where the file is, and what you lose by starting a new one.
+- Items of the same size are listed in the same order on every system.
 - Deleting a very deep folder from the Trash no longer fails with "Too many open files".
-- A separate internal drive, such as `/data`, is no longer called an external drive.
-- The System list only says "Run the command shown" if every item has one.
+- If the history is damaged, the message says where the file is and what you lose by starting a new one.
+- The first clean works if `~/.local` or `~/.local/share` is a symlink and there is no Trash yet.
+- Commands that purgd suggests are quoted, so a path with spaces or special characters is safe to paste.
+- `purgd explain` no longer says that tools, extensions and models come back by themselves if you have to install them again.
+- A rule with `families` is refused with a message, as it had no effect.
+- A separate internal drive, such as `/data`, is no longer called external.
+- The System list only says "Run the command shown" if every item has a command.
 - Your own kernels with "rc" inside a word are no longer taken for test versions.
 - `purgd explain` leaves out what your own rule doesn't say, instead of showing an empty line.
-- Errors with a full stop in a path are no longer cut there, also in `--json` and in the history.
-- Codes in file names or in what you type can't change the terminal in error messages and warnings.
-- On zfs, the progress of a scan counts all datasets, not only one of each pool.
+- Errors with a full stop in a path are shown whole, also in `--json` and in the history.
+- Control codes in file names can't change the terminal in errors and warnings.
+- On zfs, the progress of a scan counts all datasets.
 
 ## [0.1.1] - 2026-12-28
 

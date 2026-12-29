@@ -14,6 +14,8 @@ npm run build     # the finished site in dist/
 npm run changelog # gets the latest changelog of purgd for the What's new page
 ```
 
+After a release of purgd: write its highlights in `build/versions.ts`. Every deploy gets the changelog by itself.
+
 ## Credits
 
 The four objects on the safety screen are made from the Framed Picture, Key, Hourglass Not Done and Electric Plug emoji of

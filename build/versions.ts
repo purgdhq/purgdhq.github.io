@@ -5,6 +5,16 @@ const CHANGELOG = 'build/changelog.md';
 
 /** What matters most in each version. Written by hand, as the changelog lists everything. */
 const HIGHLIGHTS: Record<string, { title: string; items: string[] }> = {
+  '0.2.0': {
+    title: 'A calmer terminal, a tidier Downloads.',
+    items: [
+      'Screens change in place, and nothing jumps',
+      'Each item says whether it moved, or why not',
+      'Finds old installers and copies in Downloads',
+      'Explains space that no file accounts for',
+      'Commands it suggests are safe to paste',
+    ],
+  },
   '0.1.1': {
     title: 'Calmer screens, a safer installer.',
     items: [
@@ -51,7 +61,10 @@ function parse(changelog: string): Version[] {
 }
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const withCode = (text: string) => escape(text).replace(/`([^`]+)`/g, '<code>$1</code>');
+const format = (text: string) =>
+  escape(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 const list = (items: string[]) => items.map((item) => `<li>${item}</li>`).join('');
 
 const longDate = (date: string) =>
@@ -63,7 +76,7 @@ function show({ name, date, groups }: Version): string {
   const count = groups.reduce((sum, { changes }) => sum + changes.length, 0);
   const sections = groups.map(
     ({ title, changes }) =>
-      `<section><h3>${title}</h3><ul>${list(changes.map(withCode))}</ul></section>`,
+      `<section><h3>${title}</h3><ul>${list(changes.map(format))}</ul></section>`,
   );
   return `
     <article class="version" id="v${name}">
@@ -75,9 +88,9 @@ function show({ name, date, groups }: Version): string {
         </div>
       </div>
       <ol class="highlights">${list(highlights.items)}</ol>
-      <details>
+      <details name="changes">
         <summary>All ${count} changes</summary>
-        <div class="changes">${sections.join('')}</div>
+        <div class="fold"><div class="changes">${sections.join('')}</div></div>
       </details>
     </article>`;
 }
