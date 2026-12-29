@@ -1,7 +1,7 @@
 /* The wall goes on behind the bars of a phone browser, so that it still fills the window when they fold away. */
 .wall {
   -webkit-tap-highlight-color: transparent;
-  --cell: max(9px, 10.6 * var(--u));
+  --cell: max(9px, 12 * var(--u));
   --browser-bars: calc(100lvh - 100svh);
   --wall-top: max(150px, 339 * var(--u));
 

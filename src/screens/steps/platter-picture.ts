@@ -1,5 +1,5 @@
 import { DRIVE, DRIVE_COLS, DRIVE_ROWS, type DriveCell, onPlatter } from '../../art/drive';
-import { AMBER, BLANK, GREEN, INK, PALE } from '../../engine/glyphs';
+import { AMBER, GREEN, INK, PALE } from '../../engine/glyphs';
 import { clamp, easeOut, hash, progress } from '../../engine/math';
 import type { Deck } from './deck';
 import { distanceIn, type Spot, spotAt, SPOTS, TouchedSpots } from './spots';
@@ -9,8 +9,10 @@ const DEGREES = 180 / Math.PI;
 const TURN_MS = 9000;
 /** Where the arm is, in degrees. */
 const ARM_ANGLE = 48;
-const GROW_MS = 1300;
+const GROW_MS = 2200;
 const SHRINK_MS = 220;
+/** How far the shine reaches behind the arm, in degrees. */
+const SHINE_ANGLE = 38;
 
 /** A place on the platter while it turns. */
 interface PlatterPoint {
@@ -188,10 +190,19 @@ export class CleanPicture extends PlatterPicture {
     }
     const passes = point.passes + (spot.angle - point.angle) / 360;
     const isWiped = point.passes < 1 || isStill;
-    if (isWiped || distanceIn(spot, point.x, point.y) >= this.grown(spot, passes)) {
-      return false;
+    const distance = distanceIn(spot, point.x, point.y);
+    if (isWiped || distance >= 1) return false;
+
+    // Letter by letter, from the middle outwards: first a frame, then a block.
+    const luck = hash(Math.round(point.x), Math.round(point.y));
+    const settled = this.grown(spot, passes) - 0.4 * distance - 0.4 * luck;
+    if (settled <= 0) return false;
+    if (settled >= 0.2) {
+      this.letters.block(x, y, INK, 1, glyph, GREEN);
+    } else {
+      this.letters.block(x, y, GREEN, 1);
+      this.letters.box(x, y, INK, 1, glyph);
     }
-    this.painter.drawCell(x, y, 8.9, glyph);
     return true;
   }
 
@@ -214,7 +225,9 @@ export class CleanPicture extends PlatterPicture {
     return easeOut(Math.min(sinceArm, this.untouched[spot.id]));
   }
 
+  /** Shines behind the arm for a moment. */
   protected drawBare(x: number, y: number, { sinceArm }: PlatterPoint, glyph: number): void {
-    this.letters.block(x, y, GREEN, 1, sinceArm < 60 ? BLANK : glyph, INK);
+    const isShining = hash(x, y) > sinceArm / SHINE_ANGLE;
+    this.letters.block(x, y, isShining ? PALE : GREEN, 1, glyph);
   }
 }

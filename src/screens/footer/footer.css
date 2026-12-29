@@ -46,14 +46,14 @@
 
 /* As wide as the window allows, but never up into the links. */
 .footer canvas {
-  --cell: min((100vw - 2 * var(--edge)) / 160, (100svh - max(240px, 330 * var(--u))) / 59);
+  --cell: min((100vw - 2 * var(--edge)) / 120, (100svh - max(240px, 330 * var(--u))) / 44);
 
   position: absolute;
   left: var(--edge);
   bottom: calc(78 * var(--u));
-  width: calc(160 * var(--cell));
+  width: calc(120 * var(--cell));
   height: calc(var(--rows) * 1.4 * var(--cell));
-  --rows: 42;
+  --rows: 32;
 }
 
 .footer-license,

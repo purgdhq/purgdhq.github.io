@@ -1,4 +1,4 @@
-import type { CellPicture } from '../../art/cells';
+import { type CellPicture, FRAMED_LEVEL } from '../../art/cells';
 import { SMALL_WORD, WIDE_WORD } from '../../art/word';
 import { cssLength } from '../../engine/css';
 import { GREEN, INK, isFlickering, PALE, pathGlyph } from '../../engine/glyphs';
@@ -13,8 +13,6 @@ const MOST_DELAY_MS = 450;
 const SETTLE_MS = 400;
 const DONE_AT = STARTS_AT + WRITE_MS + MOST_DELAY_MS + SETTLE_MS;
 const WAVE = { speed: 0.11, width: 8.4, reach: 205 };
-/** A cell is a block of the word from this level on. Below it, it is shadow. */
-const BLOCK_LEVEL = 5;
 
 /** The name in giant letters, written from left to right. The pointer turns it white, and a click sends a wave over it. */
 export class WordPicture implements Picture {
@@ -64,9 +62,10 @@ export class WordPicture implements Picture {
       const light = Math.max(this.wave.strength(now, x, y), this.pointer.glow(x, y, 13));
       const isChanging = age < SETTLE_MS || light > 0.2 || isFlickering(x, y, now, 0.03);
       const glyph = pathGlyph(x, y, now, isChanging);
-      if (level < BLOCK_LEVEL) letters.letter(x, y, INK, 0.45 + light * 0.55, glyph);
+      if (level < FRAMED_LEVEL) letters.letter(x, y, INK, 0.6 + light * 0.4, glyph);
       else if (light > 0.15 + luck * 0.3) letters.block(x, y, PALE, 1, glyph, INK);
-      else letters.block(x, y, INK, 1 - luck * 0.16, glyph, GREEN);
+      else if (level === FRAMED_LEVEL && word === WIDE_WORD) letters.box(x, y, INK, 1, glyph);
+      else letters.block(x, y, INK, 1, glyph, GREEN);
     }
     letters.show();
   }

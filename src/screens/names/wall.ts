@@ -111,9 +111,9 @@ export class Wall implements Picture {
           ms < THIN_OUT_AT + luck * THIN_OUT_MS || light > 0.3 || isFlickering(x, y, ms, 0.015);
         const glyph = pathGlyph(x, y, ms, isChanging);
         if ((luck < 0.42 && luck > thinned * 0.42) || ring > 0.35 + luck * 0.5) {
-          letters.block(x, y, GREEN, ring ? 0.46 : 0.57, glyph);
+          letters.box(x, y, GREEN, ring ? 0.8 : 0.7, glyph);
         } else {
-          const rest = word < 0.16 ? 0.55 : 0.17;
+          const rest = word < 0.16 ? 0.85 : 0.2;
           const alpha = 0.41 + (rest - 0.41) * thinned + light * 0.7;
           letters.letter(x, y, GREEN, Math.min(1, alpha), glyph);
         }
