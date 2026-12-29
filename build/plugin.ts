@@ -13,6 +13,16 @@ const SLIDE = `
   }
   ::view-transition-old(root) { animation-name: page-out }
   ::view-transition-new(root) { animation-name: page-in }
+  .top { view-transition-name: bar }
+  .nav-links:has(.nav-here) > [href='/docs/'] { view-transition-name: bar-docs }
+  .nav-links:has(.nav-here) > [href='/whats-new/'] { view-transition-name: bar-whats-new }
+  .nav-here { view-transition-name: bar-here }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation-duration: 0.7s;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.1, 1);
+  }
+  ::view-transition-group(bar-here) { z-index: 1 }
+  ::view-transition-group(bar-docs), ::view-transition-group(bar-whats-new) { z-index: 2 }
   @keyframes page-out { to { transform: translateY(-45%) } }
   @keyframes page-in { from { transform: translateY(100%) } }`;
 

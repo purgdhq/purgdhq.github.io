@@ -33,7 +33,9 @@ const isFrontPage = (path: string) => path === '/' || path === '/index.html';
 export function header(path: string): string {
   const isFront = isFrontPage(path);
   const page = (href: string, name: string) =>
-    `<a href="${href}"${path.startsWith(href) ? ' aria-current="page"' : ''}>${name}</a>`;
+    path.startsWith(href)
+      ? `<a href="${href}" aria-current="page"><span class="nav-here"></span>${name}</a>`
+      : `<a href="${href}">${name}</a>`;
   const pages = page('/docs/', 'Docs') + page('/whats-new/', 'What’s new');
   const howItWorks = '<a href="#how">How it works</a>';
   const safety = '<a href="#safety">Safety</a>';

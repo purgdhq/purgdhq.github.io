@@ -126,9 +126,30 @@
   color: var(--hover);
 }
 
-.nav-links > [aria-current],
-.nav-links > [aria-current]:is(:hover, :focus-visible) {
+.nav-links > [aria-current] {
+  position: relative;
+  z-index: 0;
+}
+
+/* Equally wide, so that the mark slides from one to the other without growing. */
+.nav-links:where(:has(.nav-here)) {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  text-align: center;
+}
+
+/* Marks the page you are on, and slides there from the last one. */
+.nav-here {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 99px;
   background: var(--pale);
+}
+
+.menu .nav-here {
+  display: none;
 }
 
 .nav-actions {
