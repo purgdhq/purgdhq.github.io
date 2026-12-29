@@ -1,12 +1,23 @@
 import { expect, test } from './site';
 
 for (const path of ['/docs/', '/whats-new/']) {
-  test(`${path} leads back to its top`, async ({ page }) => {
+  test(`${path} glides back to its top`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('.to-top')).toBeHidden();
     await page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' }));
-    await page.locator('.to-top').click();
-    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(page.locator('.to-top')).toBeVisible();
+    const steps = await page.evaluate(async () => {
+      const places = new Set<number>();
+      // Without focus, as on an iPhone.
+      document.querySelector<HTMLElement>('.to-top')!.click();
+      for (const end = performance.now() + 1500; performance.now() < end && scrollY > 0;) {
+        await new Promise(requestAnimationFrame);
+        places.add(scrollY);
+      }
+      return [...places];
+    });
+    expect(steps.at(-1)).toBe(0);
+    expect(steps.length).toBeGreaterThan(5);
   });
 }
 

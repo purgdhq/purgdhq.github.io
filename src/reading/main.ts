@@ -8,6 +8,7 @@ import { revealOnScroll } from '../scroll/reveal';
 import { ArtPicture } from './art-picture';
 import { createCards } from './cards';
 import { keepInPlace } from './folds';
+import { glideLinks } from './links';
 
 const one = (selector: string) => document.querySelector<HTMLElement>(selector)!;
 const all = <T extends HTMLElement>(selector: string) => [
@@ -37,8 +38,6 @@ setUpBar(one('.top'), one('.to-top'));
 setUpMenu(document.querySelector('.nav-menu')!);
 revealOnScroll();
 const cards = all<HTMLAnchorElement>('.question');
-play([
-  ...(cards.length ? createCards(cards) : []),
-  ...createFooter(one('#footer')),
-  ...(await Promise.all(numbers)),
-]);
+const cardPictures = cards.length ? createCards(cards) : [];
+glideLinks([...cards, one('.to-top') as HTMLAnchorElement]);
+play([...cardPictures, ...createFooter(one('#footer')), ...(await Promise.all(numbers))]);

@@ -35,6 +35,10 @@ test.describe('no words are cut off', () => {
       await page.goto(`/${name}/`);
       for (const width of [360, 402, 768, 1101, 1383, 1920]) {
         await page.setViewportSize({ width, height: 800 });
+        // The cards are arranged with the next picture.
+        await page.evaluate(
+          () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+        );
         expect(await page.evaluate(findProblems, name), `at ${width}`).toEqual([]);
         const tooWide = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

@@ -68,7 +68,11 @@ export function createCards(cards: HTMLAnchorElement[]): ArtPicture[] {
       if (!stacked.matches && event.pointerType === 'mouse') open(card);
     });
     card.addEventListener('click', (event) => {
-      if (!stacked.matches || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (!stacked.matches) {
+        open(card);
+        return;
+      }
       event.preventDefault();
       const opens = !isOpen(card);
       keepInPlace(card, opens ? innerHeight - ROOM_FOR_ANSWER : undefined);

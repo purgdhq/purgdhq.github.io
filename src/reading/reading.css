@@ -20,11 +20,6 @@ html {
   scroll-padding-top: 88px;
 }
 
-/* Smooth after a click, but not while the page arrives. */
-html:focus-within {
-  scroll-behavior: smooth;
-}
-
 .page {
   position: relative;
   background: var(--paper);
