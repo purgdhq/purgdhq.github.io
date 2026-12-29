@@ -9,7 +9,6 @@ import { ArtPicture } from './art-picture';
 import { createCards } from './cards';
 import { glideLinks } from './links';
 import { setUpVersions } from './versions';
-import { calmWheel } from './wheel';
 
 const one = (selector: string) => document.querySelector<HTMLElement>(selector)!;
 const all = <T extends HTMLElement>(selector: string) => [
@@ -38,6 +37,5 @@ setUpMenu(document.querySelector('.nav-menu')!);
 revealOnScroll();
 const cards = all<HTMLAnchorElement>('.question');
 const cardPictures = cards.length ? createCards(cards) : [];
-calmWheel();
 glideLinks([...cards, one('.to-top') as HTMLAnchorElement]);
 play([...cardPictures, ...createFooter(one('#footer')), ...(await Promise.all(numbers))]);
