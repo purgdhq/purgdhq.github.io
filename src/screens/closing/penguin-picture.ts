@@ -10,8 +10,6 @@ import { SweptPaths } from './swept-paths';
 
 /** The flippers wide open, in radians from straight down. Folded they are as far on the other side. */
 const WIDE_ANGLE = (70 * Math.PI) / 180;
-const FIRST_PATHS_AT = 800;
-const NEXT_PATHS_MS = 250;
 
 /** The head reaches down to this row, and turns this many cells towards the pointer. */
 const HEAD_ROWS = PENGUIN_ROWS * 0.26;
@@ -32,8 +30,6 @@ export class PenguinPicture implements Picture {
   private readonly paths: SweptPaths;
   private turn = 0;
   private wasNear = false;
-  /** The fold after which the paths were last renewed. */
-  private renewedAfter = -1;
 
   constructor(screen: HTMLElement) {
     this.canvas = screen.querySelector('canvas')!;
@@ -54,12 +50,9 @@ export class PenguinPicture implements Picture {
     const { flippers, paths, pointer } = this;
     this.painter.now = ms;
     this.greetPointer();
-    const folded = flippers.foldedBy(ms);
+    const folded = flippers.foldedBy(ms, !paths.isEmpty);
     const isMoving = flippers.isMoving(ms);
-    if (!isMoving && ms >= FIRST_PATHS_AT && this.renewedAfter !== flippers.folds) {
-      this.renewedAfter = flippers.folds;
-      paths.renew(ms + NEXT_PATHS_MS);
-    }
+    if (!isMoving) paths.letCome(ms);
     this.turn += (this.turnGoal() - this.turn) * (1 - Math.exp(-elapsed / TURN_MS));
     paths.move(ms, WIDE_ANGLE * (1 - folded * 2));
     this.paint(folded);

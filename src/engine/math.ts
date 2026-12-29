@@ -7,6 +7,12 @@ export const progress = (ms: number, from: number, duration: number) =>
 export const easeOut = (t: number) => 1 - (1 - t) ** 3;
 export const easeInOut = (t: number) => t * t * (3 - 2 * t);
 
+export const between = (from: number, to: number) => from + Math.random() * (to - from);
+
+/** A wait of any length, as between raindrops: mostly short, now and then long. */
+export const randomWait = (average: number, longest: number) =>
+  Math.min(longest, -Math.log(1 - Math.random()) * average);
+
 /** A random-looking number from 0 to 1 that is always the same for the same input. */
 export function hash(a: number, b: number): number {
   let h = Math.imul(a + 7, 374761393) + Math.imul(b + 3, 668265263);
