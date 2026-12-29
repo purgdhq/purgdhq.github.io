@@ -4,22 +4,22 @@ export const EMPTIED_ON = 23;
 const USUALLY_BACK_ON = 18;
 
 const FIRST_ROUND_AT = 900;
-const QUICK_DAY_MS = 80;
-const DAY_MS = 140;
-const LEAVES_AT = 900;
-const LEFT_AT = 2300;
-const DAYS_PASS_AT = 3200;
+const QUICK_DAY_MS = 170;
+const DAY_MS = 340;
+const LEAVES_AT = 2000;
+const LEFT_AT = 4100;
+const DAYS_PASS_AT = 5400;
 
 /** When things happen in a round, in milliseconds from its start. It depends on the day the npm cache comes back. */
 function timetable(backOn: number) {
-  const liftsAt = DAYS_PASS_AT + (backOn - CLEANED_ON) * DAY_MS + 300;
-  const landsAt = liftsAt + 1600;
-  const daysPassAgainAt = landsAt + 2700;
-  const asksAt = daysPassAgainAt + (EMPTIED_ON - backOn) * DAY_MS + 300;
-  const pressesAt = asksAt + 1900;
+  const liftsAt = DAYS_PASS_AT + (backOn - CLEANED_ON) * DAY_MS + 600;
+  const landsAt = liftsAt + 2300;
+  const daysPassAgainAt = landsAt + 3600;
+  const asksAt = daysPassAgainAt + (EMPTIED_ON - backOn) * DAY_MS + 600;
+  const pressesAt = asksAt + 2800;
   const tearsAt = pressesAt + 400;
   const deletedAt = tearsAt + 800;
-  const endsAt = deletedAt + 2600;
+  const endsAt = deletedAt + 3400;
   const nextRoundAt = endsAt + 700;
   return {
     liftsAt,
