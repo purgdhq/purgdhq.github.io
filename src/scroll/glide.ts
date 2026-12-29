@@ -1,6 +1,6 @@
 import { clamp } from '../engine/math';
 
-const FULL_SCREEN_MS = 1300;
+const FULL_SCREEN_MS = 1000;
 
 /** What the page is doing right now. All ways to scroll read and change it. */
 export const scrolling = {
