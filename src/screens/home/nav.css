@@ -26,7 +26,7 @@
 .nav-links {
   display: flex;
   gap: 4px;
-  color: var(--grey);
+  color: var(--pale);
   font-size: 15px;
   font-weight: 500;
 }
@@ -41,7 +41,7 @@
 
 .nav-links > a:is(:hover, :focus-visible),
 .nav-group > a:is(:hover, :focus-visible) {
-  color: var(--pale);
+  color: var(--green);
 }
 
 .nav-actions {
@@ -79,7 +79,7 @@
 }
 
 .nav-install:hover {
-  background: #86efac;
+  background: #6bf09f;
 }
 
 /* Opens below "How it works". */

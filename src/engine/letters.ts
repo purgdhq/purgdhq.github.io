@@ -1,6 +1,6 @@
 import { canvasRenderer } from './canvas-renderer';
 import { BLANK, INK } from './glyphs';
-import { GLYPH_BYTES, PARTS_OF_CELL, type Grid, type Renderer } from './renderer';
+import { GLYPH_BYTES, OUTLINED, PARTS_OF_CELL, type Grid, type Renderer } from './renderer';
 import { createWebGLRenderer } from './webgl-renderer';
 
 const renderer: Renderer = createWebGLRenderer() ?? canvasRenderer;
@@ -41,7 +41,7 @@ export class Letters {
   fit(): void {
     const { canvas, cols, ratio } = this;
     if (!canvas.clientWidth) return;
-    const scale = Math.min(2, devicePixelRatio || 1);
+    const scale = Math.min(3, devicePixelRatio || 1);
     canvas.width = Math.round(canvas.clientWidth * scale);
     canvas.height = Math.round(canvas.clientHeight * scale);
     this.cell = canvas.clientWidth / cols;
@@ -63,6 +63,11 @@ export class Letters {
 
   letter(x: number, y: number, color: number, alpha: number, glyph: number): void {
     this.add(x, y, glyph, color, alpha, 0);
+  }
+
+  /** A letter in a thin frame. */
+  box(x: number, y: number, color: number, alpha: number, glyph: number): void {
+    this.add(x, y, glyph, color, alpha, OUTLINED);
   }
 
   /** A filled cell, with a letter in another color on it. */

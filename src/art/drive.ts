@@ -1,7 +1,7 @@
 import { type Cell, parseCells } from './cells';
 import grid from './drive.txt?raw';
 
-const PLATTER_CENTER = { x: 35.17, y: 15.63 };
+const PLATTER_CENTER = { x: 23, y: 10.25 };
 /** The platter is seen from an angle: a row counts as this many columns. */
 const PLATTER_TILT = 2.01;
 

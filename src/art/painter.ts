@@ -25,7 +25,7 @@ export class Painter {
       const y = cell.y + top;
       const age = this.ageOf(cell, pictureRows);
       if (!this.letters.contains(x, y) || age < 0) continue;
-      const glow = this.pointer.glow(x, y, 10);
+      const glow = this.pointer.glow(x, y, Math.min(10, this.letters.cols / 4));
       const level = Math.min(9, cell.level + glow * 5);
       const glyph = this.glyphAt(cell, x, y, age, glow);
       if (cell.isAmber) this.drawCell(x, y, level, glyph, accent, INK);

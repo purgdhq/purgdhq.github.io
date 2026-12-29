@@ -1,15 +1,25 @@
 import { GLYPHS, PALETTE } from './glyphs';
-import { drawGlyphSheet, GLYPH_BYTES, PARTS_OF_CELL, type Grid, type Renderer } from './renderer';
+import {
+  drawGlyphSheet,
+  GLYPH_BYTES,
+  type Grid,
+  OUTLINED,
+  outlineWidth,
+  PARTS_OF_CELL,
+  type Renderer,
+} from './renderer';
 
 const VERTEX_SHADER = `#version 300 es
 layout(location = 0) in uvec2 place;
-layout(location = 1) in uvec4 look; // glyph, color, alpha, color on a block + 1
+layout(location = 1) in uvec4 look; // glyph, color, alpha, color on a block + 1 or OUTLINED
 uniform vec2 canvasSize, cellSize;
 uniform vec3 palette[4];
 out vec2 inside;
 flat out int glyph;
 flat out vec4 color;
 flat out vec4 onBlock;
+flat out vec2 size;
+flat out int isOutlined;
 
 void main() {
   vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
@@ -18,9 +28,11 @@ void main() {
   vec2 to = floor((cell + 1.) * cellSize + .5);
   vec2 at = mix(from, to, corner);
   inside = at - from;
+  size = to - from;
+  isOutlined = int(look.w == ${OUTLINED}u);
   glyph = int(look.x);
   color = vec4(palette[look.y], float(look.z) / 255.);
-  onBlock = look.w > 0u ? vec4(palette[look.w - 1u], 1) : vec4(0);
+  onBlock = look.w > 0u && look.w < ${OUTLINED}u ? vec4(palette[look.w - 1u], 1) : vec4(0);
   gl_Position = vec4(at / canvasSize * vec2(2, -2) + vec2(-1, 1), 0, 1);
 }`;
 
@@ -28,14 +40,19 @@ const FRAGMENT_SHADER = `#version 300 es
 precision highp float;
 uniform sampler2D sheet;
 uniform int sheetStep;
+uniform float outline;
 in vec2 inside;
 flat in int glyph;
 flat in vec4 color;
 flat in vec4 onBlock;
+flat in vec2 size;
+flat in int isOutlined;
 out vec4 result;
 
 void main() {
   float coverage = texelFetch(sheet, ivec2(inside) + ivec2(glyph * sheetStep, 0), 0).a;
+  vec2 toEdge = min(inside, size - inside);
+  if (isOutlined == 1 && min(toEdge.x, toEdge.y) < outline) coverage = 1.;
   vec4 fill = vec4(color.rgb, 1) * color.a;
   result = onBlock.a > 0. ? mix(fill, onBlock, coverage) : fill * coverage;
 }`;
@@ -72,7 +89,10 @@ function isSoftware(gl: WebGL2RenderingContext): boolean {
 /** Browsers allow only a few WebGL contexts, so all pictures share this one and get copies of what it draws. */
 class WebGLRenderer implements Renderer<Sheet> {
   generation = 0;
-  private uniforms!: Record<'canvasSize' | 'cellSize' | 'sheetStep', WebGLUniformLocation | null>;
+  private uniforms!: Record<
+    'canvasSize' | 'cellSize' | 'sheetStep' | 'outline',
+    WebGLUniformLocation | null
+  >;
 
   constructor(private readonly gl: WebGL2RenderingContext) {
     this.setUp();
@@ -91,6 +111,7 @@ class WebGLRenderer implements Renderer<Sheet> {
       canvasSize: uniform('canvasSize'),
       cellSize: uniform('cellSize'),
       sheetStep: uniform('sheetStep'),
+      outline: uniform('outline'),
     };
     gl.useProgram(program);
     gl.uniform3fv(
@@ -138,6 +159,7 @@ class WebGLRenderer implements Renderer<Sheet> {
     gl.uniform2f(uniforms.canvasSize, width, height);
     gl.uniform2f(uniforms.cellSize, grid.cellWidth, grid.cellHeight);
     gl.uniform1i(uniforms.sheetStep, sheet.step);
+    gl.uniform1f(uniforms.outline, outlineWidth(grid));
     gl.bindTexture(gl.TEXTURE_2D, sheet.texture);
     gl.bufferData(gl.ARRAY_BUFFER, glyphs, gl.DYNAMIC_DRAW, 0, count * GLYPH_BYTES);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);

@@ -4,7 +4,7 @@ export const INK = 0;
 export const GREEN = 1;
 export const AMBER = 2;
 export const PALE = 3;
-export const PALETTE = ['#0b0d0f', '#4ade80', '#fbbf24', '#f2f3f5'];
+export const PALETTE = ['#06120c', '#22e06b', '#ffc21a', '#ffffff'];
 
 const PATHS =
   '~/.npm/_cacache/~/.cargo/registry/~/.cache/pip/node_modules/target/debug/~/Downloads/~/.gradle/caches/';

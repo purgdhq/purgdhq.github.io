@@ -24,7 +24,7 @@
 }
 
 .chart canvas {
-  --cell: max(8px, 10 * var(--u));
+  --cell: max(10px, 14 * var(--u));
 
   position: absolute;
   z-index: 1;

@@ -27,15 +27,16 @@
 }
 
 :root {
-  --ink: #0b0d0f;
-  --panel: #15181c;
-  --card: #181c21;
-  --green: #4ade80;
-  --amber: #fbbf24;
-  --pale: #f2f3f5;
-  --soft: #c9cdd3;
-  --grey: #a4aab3;
-  --dim: #8b919b;
+  --ink: #06120c;
+  --panel: #0e2017;
+  --card: #12261b;
+  --green: #22e06b;
+  --amber: #ffc21a;
+  --pale: #ffffff;
+  --paper: #e0f7e6;
+  --soft: #e3efe7;
+  --grey: #b9c9bf;
+  --dim: #93a89b;
 
   --mono: 'JetBrains Mono', monospace;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);

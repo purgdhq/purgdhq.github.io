@@ -1,5 +1,5 @@
 import { formatSize, type Item, needsLook } from '../../data/items';
-import { GREEN, INK, isFlickering, pathGlyph } from '../../engine/glyphs';
+import { AMBER, GREEN, INK, isFlickering, pathGlyph } from '../../engine/glyphs';
 import type { Letters } from '../../engine/letters';
 import { easeOut, hash, progress } from '../../engine/math';
 import type { Pointer } from '../../engine/pointer';
@@ -82,19 +82,20 @@ export class Bar {
     const fullRows = chart.rows - top;
     const firstRow = Math.max(chart.rows - Math.floor(fullRows * grown), top) + 1;
     const left = this.index * chart.pitch;
+    const [ink, paper] = isAmber ? [INK, AMBER] : [GREEN, INK];
     for (let y = firstRow; y < chart.rows; y++) {
       const row = y - top - 1;
       for (let x = left + 1; x < left + chart.pitch - 2; x++) {
         const luck = hash(x, y);
-        const glow = pointer.glow(x, y, 9);
+        const glow = pointer.glow(x, y, 6);
         const isChanging = grown < 1 || glow > 0.3 || isFlickering(x, y, ms, 0.02);
         const glyph = pathGlyph(x, y, ms, isChanging);
 
-        const brightRows = fullRows * (0.22 + 0.8 * light) + 2 * hash(x >> 2, this.index);
-        const isBright = row < brightRows && luck < 0.75 - row * 0.09 * (1 - light);
-        if (isAmber) letters.letter(x, y, INK, isBright ? 1 : 0.55 + glow * 0.45, glyph);
-        else if (isBright) letters.block(x, y, GREEN, 1, glyph);
-        else letters.letter(x, y, GREEN, Math.min(1, 0.3 + luck * 0.35 + glow * 0.6), glyph);
+        const depth = row - 2 * hash(x, this.index) - fullRows * light;
+        if (depth < 1) letters.block(x, y, ink, 1, glyph, paper);
+        else if (depth < 3 && luck < 0.6) letters.box(x, y, ink, 1, glyph);
+        else
+          letters.letter(x, y, ink, Math.min(1, Math.max(0.4, 1.1 - depth * 0.08) + glow), glyph);
       }
     }
   }

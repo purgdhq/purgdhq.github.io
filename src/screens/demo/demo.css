@@ -36,7 +36,7 @@
   position: relative;
   padding: calc(20 * var(--u)) 0 calc(24 * var(--u));
   border: 0;
-  border-top: 2px solid rgb(11 13 15 / 0.22);
+  border-top: 2px solid rgb(6 18 12 / 0.22);
   background: none;
   color: inherit;
   font: inherit;
@@ -96,7 +96,7 @@
   padding: 0 1.1em;
   border: 1px solid rgb(255 255 255 / 0.14);
   border-radius: 0.8em;
-  background: #2f3236;
+  background: #1c3327;
   color: #fff;
   font-family: inherit;
   font-size: max(20px, 1.9 * var(--letter));
@@ -240,7 +240,7 @@
     min-height: 46px;
     padding: 0;
     border: 0;
-    background: rgb(11 13 15 / 0.1);
+    background: rgb(6 18 12 / 0.1);
     text-align: center;
     transition:
       background-color 0.3s,

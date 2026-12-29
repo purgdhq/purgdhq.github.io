@@ -1,5 +1,5 @@
 import { DRIVE, DRIVE_COLS, DRIVE_ROWS } from '../../art/drive';
-import { AMBER, beatAt, GREEN, isFlickering, PALE, pathGlyph } from '../../engine/glyphs';
+import { beatAt, GREEN, isFlickering, PALE, pathGlyph } from '../../engine/glyphs';
 import { Letters } from '../../engine/letters';
 import { hash } from '../../engine/math';
 import { Pointer } from '../../engine/pointer';
@@ -60,15 +60,16 @@ export class Drive implements Picture {
         const shine = (0.75 + spin * 2) * Math.cos(2 * cell.angle - light);
         level = 8.45 - spin * 1.6 + shine + (luck - 0.5) * 0.4;
       }
-      const glow = pointer.glow(x, y, 9);
+      const glow = pointer.glow(x, y, 6);
       level = Math.min(9, level + glow * 5);
 
       const isBlurred = part === 'platter' && spin > 0.15;
       const isChanging = isSettling || glow > 0.3 || isBlurred || isFlickering(x, y, ms, 0.02);
       const glyph = pathGlyph(x, y, ms, isChanging);
-      const color = part === 'arm' ? PALE : cell.isAmber ? AMBER : GREEN;
-      if (level >= 7.5) letters.block(x, y, color, level >= 8.5 ? 1 : 0.8, glyph);
-      else letters.letter(x, y, color, 0.2 + level * 0.11, glyph);
+      const color = part === 'arm' ? PALE : GREEN;
+      if (level >= 7.95) letters.block(x, y, color, 1, glyph);
+      else if (level >= 7.3) letters.box(x, y, color, 1, glyph);
+      else letters.letter(x, y, color, level >= 4 ? 1 : 0.5, glyph);
     }
     letters.show();
   }

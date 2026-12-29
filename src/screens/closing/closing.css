@@ -20,7 +20,7 @@
   left: 0;
   top: 0;
   padding: 0.55em 0.6em;
-  background: #22272e;
+  background: #1a3325;
   color: var(--pale);
   font: 600 max(11px, 14 * var(--u)) / 1 var(--mono);
   white-space: nowrap;

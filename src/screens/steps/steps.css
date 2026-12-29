@@ -31,7 +31,7 @@
 }
 
 .step-clean {
-  background: var(--pale);
+  background: var(--paper);
   color: var(--ink);
 }
 
@@ -158,7 +158,7 @@
     inset: 0;
     padding: calc(26 * var(--u));
     border-radius: 22px;
-    box-shadow: 0 -10px 30px rgb(11 13 15 / 35%);
+    box-shadow: 0 -10px 30px rgb(6 18 12 / 35%);
     transform-origin: 50% 100%;
     will-change: transform;
   }
@@ -210,7 +210,7 @@
     width: 26px;
     height: 4px;
     border-radius: 9px;
-    background: #2a3038;
+    background: #254032;
     overflow: hidden;
   }
 

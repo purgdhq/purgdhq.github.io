@@ -12,8 +12,11 @@ export interface Grid {
 /** Letters can stand between two cells: x and y count parts of a cell. */
 export const PARTS_OF_CELL = 32;
 
-/** One glyph is eight bytes: x and y (two each), glyph, color, alpha, and the color on a block plus one, or 0 without a block. */
+/** One glyph is eight bytes: x and y (two each), glyph, color, alpha, and the color on a block plus one, or 0 without a block, or OUTLINED. */
 export const GLYPH_BYTES = 8;
+export const OUTLINED = 255;
+
+export const outlineWidth = (grid: Grid) => Math.max(1, Math.round(grid.cellWidth / 14));
 
 export interface Renderer<Sheet = unknown> {
   /** Goes up when the sheets are lost and have to be made again. */
