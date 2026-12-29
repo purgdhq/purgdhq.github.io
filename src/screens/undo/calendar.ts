@@ -1,17 +1,9 @@
-import { formatSize, type Item, ITEMS, megabytes, needsLook } from '../../data/items';
+import { formatSize } from '../../data/items';
 import { CLEANED_ON, EMPTIED_ON, type Scene } from './story';
+import { CLEANED, DELETED, RETURNED, totalSize } from './trash-items';
 
 const DAYS = 28;
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-/** On a wide window the message and the folder stand in front of these. */
-const BEHIND = [25, 26, 27, 28];
-
-const cleaned = ITEMS.filter((item) => !needsLook(item));
-export const RETURNED = ITEMS.find(({ name }) => name === 'npm cache')!;
-const deleted = cleaned.filter((item) => item !== RETURNED);
-
-const totalSize = (items: Item[]) =>
-  `${(items.reduce((sum, item) => sum + megabytes(item), 0) / 1000).toFixed(1)} GB`;
 
 type DayState = 'future' | 'past' | 'trash' | 'cleaned' | 'back' | 'freed';
 
@@ -19,10 +11,10 @@ type DayState = 'future' | 'past' | 'trash' | 'cleaned' | 'back' | 'freed';
 function describe(day: number, scene: Scene): [state: DayState, note: string] {
   if (day > scene.today) return ['future', ''];
   if (day < CLEANED_ON || !scene.isCleaned) return ['past', ''];
-  if (day === CLEANED_ON) return ['cleaned', `${totalSize(cleaned)} cleaned`];
+  if (day === CLEANED_ON) return ['cleaned', `${totalSize(CLEANED)} cleaned`];
   if (day === scene.backOn && scene.isBack) return ['back', `${formatSize(RETURNED)} back`];
-  if (day === EMPTIED_ON && scene.isEmptied) return ['freed', `${totalSize(deleted)} freed`];
-  return ['trash', `${totalSize(day <= scene.backOn ? cleaned : deleted)} in Trash`];
+  if (day === EMPTIED_ON && scene.isEmptied) return ['freed', `${totalSize(DELETED)} freed`];
+  return ['trash', `${totalSize(day <= scene.backOn ? CLEANED : DELETED)} in Trash`];
 }
 
 function textElement(tag: string, className: string, text = ''): HTMLElement {
@@ -45,7 +37,6 @@ class Day {
     const canPick = number > CLEANED_ON && number < EMPTIED_ON;
     this.element = textElement(canPick ? 'button' : 'div', 'day');
     this.element.append(textElement('b', 'day-number', String(number)), this.note);
-    this.element.classList.toggle('is-behind', BEHIND.includes(number));
     this.element.style.setProperty('--day', String(number));
     if (!canPick) return;
     this.element.append(textElement('span', 'day-offer', 'Bring it back'));
@@ -69,7 +60,7 @@ export class Calendar {
   private readonly days: Day[];
 
   constructor(
-    readonly element: HTMLElement,
+    private readonly element: HTMLElement,
     onPick: (day: number) => void,
   ) {
     this.days = Array.from({ length: DAYS }, (_, i) => new Day(i + 1, onPick));
@@ -85,7 +76,7 @@ export class Calendar {
     });
     element.prepend(...weekdays, ...this.days.map((day) => day.element));
     for (const size of element.querySelectorAll('.deleted-size')) {
-      size.textContent = totalSize(deleted);
+      size.textContent = totalSize(DELETED);
     }
   }
 
@@ -97,11 +88,5 @@ export class Calendar {
     classList.toggle('is-pressed', scene.isPressed);
     classList.toggle('is-torn', scene.isEmptied);
     classList.toggle('is-deleted', scene.isDeleted);
-  }
-
-  /** The middle of a day, in pixels from the corner of the calendar. */
-  middleOf(day: number): { x: number; y: number } {
-    const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = this.days[day - 1].element;
-    return { x: offsetLeft + offsetWidth / 2, y: offsetTop + offsetHeight / 2 };
   }
 }

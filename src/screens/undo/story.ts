@@ -1,3 +1,6 @@
+import { progress } from '../../engine/math';
+import { CLEANED, DELETED } from './trash-items';
+
 /** The month: things are cleaned on one day, one of them comes back later, and then the Trash is emptied. */
 export const CLEANED_ON = 9;
 export const EMPTIED_ON = 23;
@@ -7,13 +10,16 @@ const FIRST_ROUND_AT = 900;
 const QUICK_DAY_MS = 170;
 const DAY_MS = 340;
 const LEAVES_AT = 2000;
-const LEFT_AT = 4100;
-const DAYS_PASS_AT = 5400;
+const FLIGHT_MS = 1800;
+/** From one thing that leaves the folder to the next. */
+const NEXT_LEAVES_MS = 850;
+const LEFT_AT = LEAVES_AT + (CLEANED.length - 1) * NEXT_LEAVES_MS + FLIGHT_MS;
+const DAYS_PASS_AT = LEFT_AT + 1300;
 
 /** When things happen in a round, in milliseconds from its start. It depends on the day the npm cache comes back. */
 function timetable(backOn: number) {
   const liftsAt = DAYS_PASS_AT + (backOn - CLEANED_ON) * DAY_MS + 600;
-  const landsAt = liftsAt + 2300;
+  const landsAt = liftsAt + FLIGHT_MS;
   const daysPassAgainAt = landsAt + 3600;
   const asksAt = daysPassAgainAt + (EMPTIED_ON - backOn) * DAY_MS + 600;
   const pressesAt = asksAt + 2800;
@@ -34,18 +40,14 @@ function timetable(backOn: number) {
   };
 }
 
-export interface Flight {
-  day: number;
-  /** 0 on the day, 1 in the folder. */
-  position: number;
-}
-
 /** What can be seen at one moment. Everything follows from what day it is. */
 export interface Scene {
   /** 0 before the month starts. */
   today: number;
   backOn: number;
-  flight: Flight | null;
+  /** Where the cleaned things are: 0 is in the Trash, 1 in the folder, and between them they fly. */
+  positions: number[];
+  sheetsInTrash: number;
   isFolderOpen: boolean;
   isCleaned: boolean;
   isBack: boolean;
@@ -85,20 +87,18 @@ export class Story {
     const { backOn } = this;
     const times = timetable(backOn);
     const during = (from: number, to = times.endsAt) => t >= from && t < to;
-    const isLeaving = during(LEAVES_AT, LEFT_AT);
-    const isReturning = during(times.liftsAt, times.landsAt);
-    let flight: Flight | null = null;
-    if (isLeaving) {
-      flight = { day: CLEANED_ON, position: 1 - (t - LEAVES_AT) / (LEFT_AT - LEAVES_AT) };
-    } else if (isReturning) {
-      const position = (t - times.liftsAt) / (times.landsAt - times.liftsAt);
-      flight = { day: backOn, position };
-    }
+    const returned = progress(t, times.liftsAt, FLIGHT_MS);
+    const positions = CLEANED.map((_, i) => {
+      const left = progress(t, LEAVES_AT + i * NEXT_LEAVES_MS, FLIGHT_MS);
+      return i < DELETED.length ? 1 - left : 1 - left + returned;
+    });
+    const torn = Math.max(0, Math.ceil((t - times.tearsAt) / 150));
     return {
       today: during(0) ? this.dayAt(t) : 0,
       backOn,
-      flight,
-      isFolderOpen: during(0, LEFT_AT - 500) || during(times.liftsAt - 300, times.landsAt),
+      positions,
+      sheetsInTrash: Math.max(0, positions.filter((position) => position === 0).length - torn),
+      isFolderOpen: during(0, LEFT_AT - 1300) || during(times.liftsAt - 300, times.landsAt),
       isCleaned: during(LEFT_AT),
       isBack: during(times.landsAt),
       isTold: during(times.landsAt, times.daysPassAgainAt),

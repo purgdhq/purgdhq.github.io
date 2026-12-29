@@ -1,11 +1,11 @@
-/* Seven days wide. The first row holds the weekdays, the next four the days, and the last what opens below them. */
+/* Seven days wide. The calendar says when, and below it the Trash and the folder say where. */
 .calendar {
-  --arc: calc(150 * var(--u));
+  --arc: calc(120 * var(--u));
 
   position: absolute;
-  inset: max(124px, 288 * var(--u)) var(--edge) calc(44 * var(--u));
+  inset: max(124px, 288 * var(--u)) var(--edge) 0;
   display: grid;
-  grid-template: auto repeat(5, minmax(0, 1fr)) / repeat(7, minmax(0, 1fr));
+  grid-template: auto repeat(4, minmax(0, 1fr)) calc(212 * var(--u)) / repeat(7, minmax(0, 1fr));
   gap: calc(8 * var(--u));
 }
 
@@ -130,15 +130,17 @@ button.day:not(.is-today, .is-back):focus-visible .day-offer {
 }
 
 .calendar canvas {
+  --cell: calc(4.2 * var(--u));
+
   position: absolute;
-  right: calc(-14 * var(--u));
-  bottom: calc(-44 * var(--u));
-  width: calc(376 * var(--u));
-  height: calc(286 * var(--u));
+  left: 0;
+  bottom: calc(32 * var(--u));
+  width: 100%;
+  height: calc(222 * var(--u));
   pointer-events: none;
 }
 
-/* The npm cache on its way from a day into the folder. */
+/* Something on its way between the folder and the Trash. */
 .parcel {
   position: absolute;
   left: 0;
@@ -147,11 +149,19 @@ button.day:not(.is-today, .is-back):focus-visible .day-offer {
   background: var(--green);
   color: var(--ink);
   font: 600 max(13px, 15 * var(--u)) / 2.5 var(--mono);
+  transform-origin: 0 0;
   pointer-events: none;
   visibility: hidden;
 }
 
 /* Messages open like drawers. */
+.message,
+.ask,
+.scraps {
+  align-self: center;
+  height: calc(104 * var(--u));
+}
+
 .message,
 .ask {
   clip-path: inset(0 100% 0 0);
@@ -164,7 +174,6 @@ button.day:not(.is-today, .is-back):focus-visible .day-offer {
 }
 
 .message {
-  grid-area: 5 / 4 / auto / span 2;
   display: flex;
   align-items: center;
   gap: calc(16 * var(--u));
@@ -203,6 +212,7 @@ button.day:not(.is-today, .is-back):focus-visible .day-offer {
   font: 600 max(12px, 14 * var(--u)) / 1.2 var(--mono);
 }
 
+.message,
 .ask,
 .scraps,
 .deleted {
@@ -321,21 +331,6 @@ button.day:not(.is-today, .is-back):focus-visible .day-offer {
   }
 }
 
-/* On a wide window the message and the folder stand in front of some days, so these are only empty boxes. */
-@media (min-aspect-ratio: 11/10) and (min-width: 600.02px) {
-  .day.is-behind {
-    visibility: hidden;
-  }
-
-  .day.is-behind::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--panel);
-    visibility: visible;
-  }
-}
-
 @media (max-aspect-ratio: 11/10), (max-width: 600px) {
   .undo .title {
     font-size: calc(37 * var(--u));
@@ -346,7 +341,7 @@ button.day:not(.is-today, .is-back):focus-visible .day-offer {
   }
 
   .calendar {
-    --arc: calc(30 * var(--u));
+    --arc: calc(70 * var(--u));
 
     position: relative;
     inset: auto;
@@ -422,13 +417,18 @@ button.day:not(.is-today, .is-back):focus-visible .day-offer {
     grid-area: 7 / 1 / auto / -1;
   }
 
+  .message,
+  .ask,
+  .scraps {
+    height: 100%;
+  }
+
   .calendar canvas {
     position: static;
     grid-area: 8 / 1 / auto / -1;
-    justify-self: center;
-    width: calc(350 * var(--u));
-    height: 100%;
-    margin-top: calc(10 * var(--u));
+    --cell: calc(3.25 * var(--u));
+
+    height: calc(100% - 22 * var(--u));
   }
 }
 
@@ -443,6 +443,7 @@ button.day:not(.is-today, .is-back):focus-visible .day-offer {
 
   .calendar {
     top: 86px;
+    grid-template-rows: auto repeat(4, minmax(0, 1fr)) 100px;
     gap: 4px;
   }
 
@@ -453,6 +454,19 @@ button.day:not(.is-today, .is-back):focus-visible .day-offer {
   .day-note,
   .day-offer {
     font-size: 12px;
+  }
+
+  .calendar canvas {
+    --cell: 2.2px;
+
+    height: 116px;
+    bottom: 10px;
+  }
+
+  .message,
+  .ask,
+  .scraps {
+    height: 50px;
   }
 
   .message code,
@@ -480,9 +494,5 @@ button.day:not(.is-today, .is-back):focus-visible .day-offer {
   .calendar {
     grid-template-rows: auto repeat(4, 36px) auto 84px minmax(0, 1fr);
     margin-top: calc(20 * var(--u));
-  }
-
-  .calendar canvas {
-    margin-top: -8px;
   }
 }

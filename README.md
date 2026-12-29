@@ -19,7 +19,7 @@ npm run build    # the finished site in dist/
 | `src/screens/` | One folder per screen, with its pictures and styles                        |
 | `src/scroll/`  | Moves the page one screen at a time: links, wheel, touchpad and finger     |
 | `src/engine/`  | Draws pictures made of letters, and decides when each one is drawn         |
-| `src/art/`     | The drive and the folder, as grids of characters                           |
+| `src/art/`     | The drive, the folder and the Trash, as grids of characters                |
 | `src/data/`    | The five example items. Their words come from purgd's catalog and match it |
 | `src/styles/`  | Colors, sizes and what all screens share                                   |
 
@@ -32,3 +32,9 @@ npm run build    # the finished site in dist/
 A picture is a class that implements `Picture` from `src/engine/stage.ts`: `fit` adapts it to a new size, `draw` draws
 one frame, and `drawStill` draws it for people who have animations turned off. `Letters` gives it a grid to draw on, and
 `Pointer` tells it where the mouse or finger is.
+
+## Credits
+
+The Trash and its sheets are made from the Wastebasket and Page Facing Up emoji of
+[Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft, under the
+[MIT License](src/art/fluent-emoji-license.txt).
