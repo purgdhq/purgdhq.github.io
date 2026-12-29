@@ -13,7 +13,7 @@
 }
 
 /* Registered so that scripts can read them in pixels: the width of one letter on a canvas,
-   how much the bars of a phone browser can cover, and how high things fly. */
+   how much the bars of a phone browser can cover. */
 @property --cell {
   syntax: '<length>';
   inherits: false;
@@ -21,12 +21,6 @@
 }
 
 @property --browser-bars {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --arc {
   syntax: '<length>';
   inherits: false;
   initial-value: 0px;

@@ -1,0 +1,212 @@
+.demo {
+  background: var(--green);
+  color: var(--ink);
+}
+
+.demo .lead {
+  color: var(--ink);
+}
+
+.demo :focus-visible {
+  outline-color: var(--ink);
+}
+
+/* `--letter` is the font size: as large as the width and the height allow. */
+.demo-stage {
+  --letter: min(16.5 * var(--u), (100vw - 2 * var(--edge) - 370 * var(--u)) / 59);
+
+  position: absolute;
+  right: var(--edge);
+  bottom: calc(56 * var(--u));
+  left: var(--edge);
+  display: flex;
+  justify-content: space-between;
+  gap: calc(40 * var(--u));
+}
+
+.demo-tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-width: calc(360 * var(--u));
+}
+
+.demo-tab {
+  position: relative;
+  padding: calc(20 * var(--u)) 0 calc(24 * var(--u));
+  border: 0;
+  border-top: 2px solid rgb(11 13 15 / 0.22);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* How much of it has played. */
+.demo-tab[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(var(--played, 0));
+  transform-origin: left;
+}
+
+.demo-tab b {
+  display: block;
+  font-size: max(18px, 26 * var(--u));
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.demo-tab span {
+  display: block;
+  margin-top: calc(6 * var(--u));
+  font-size: max(13px, 16 * var(--u));
+  line-height: 1.4;
+}
+
+.demo-tab > * {
+  opacity: 0.62;
+  transition: opacity 0.3s;
+}
+
+.demo-tab:is(:hover, [aria-pressed='true']) > * {
+  opacity: 1;
+}
+
+.terminal {
+  box-sizing: content-box;
+  width: 98ch;
+  height: calc(22 * 1.45em);
+  margin: 0;
+  padding: 1.5em 1.7em;
+  overflow: hidden;
+  background: var(--ink);
+  color: #e6e7ea;
+  font: 500 var(--letter) / 1.45 var(--mono);
+  font-variant-ligatures: none;
+  text-rendering: geometricprecision;
+}
+
+.terminal i {
+  font-style: normal;
+}
+
+.terminal .spinner {
+  display: inline-block;
+  width: 1ch;
+}
+
+.terminal .b {
+  color: #fff;
+  font-weight: 600;
+}
+
+.terminal .d {
+  color: var(--dim);
+}
+
+.terminal .g {
+  color: var(--green);
+}
+
+.terminal .y {
+  color: var(--amber);
+}
+
+.terminal .r {
+  color: #f87171;
+}
+
+.terminal .v {
+  background: #e6e7ea;
+  color: var(--ink);
+}
+
+.terminal .r.v {
+  background: #f87171;
+}
+
+.terminal .cursor {
+  background: #e6e7ea;
+}
+
+.reveals:not(.is-revealed) .demo-stage {
+  opacity: 0;
+}
+
+.is-revealed .demo-stage {
+  animation: appear 0.7s 0.5s backwards;
+}
+
+@media (max-aspect-ratio: 11/10), (max-width: 600px) {
+  .demo-stage {
+    --letter: min((100vw - 2 * var(--edge)) / 32.4, 14.4 * var(--u));
+
+    position: static;
+    flex-direction: column;
+    gap: 0;
+    margin: calc(22 * var(--u)) var(--edge) 0;
+  }
+
+  .demo-tabs {
+    flex: none;
+    flex-direction: row;
+    max-width: none;
+  }
+
+  .demo-tab {
+    flex: 1;
+    padding: calc(12 * var(--u)) 0 calc(14 * var(--u));
+  }
+
+  .demo-tab b {
+    font-size: max(15px, 17 * var(--u));
+  }
+
+  .demo-tab span {
+    display: none;
+  }
+
+  .terminal {
+    box-sizing: border-box;
+    width: 100%;
+    height: calc(23 * 1.4em + 2.4em);
+    padding: 1.2em;
+    line-height: 1.4;
+  }
+}
+
+/* A phone on its side: the words on the left, the terminal over the full height on the right. */
+@media (max-height: 500px) and (min-aspect-ratio: 11/10) {
+  .demo .lead {
+    display: none;
+  }
+
+  .demo-stage {
+    --letter: calc((100svh - 32px) / 34.6);
+
+    bottom: 16px;
+    align-items: flex-end;
+  }
+
+  .demo-tab {
+    padding: 8px 0 10px;
+  }
+
+  .demo-tab span {
+    display: none;
+  }
+
+  .terminal {
+    width: 50ch;
+    height: calc(23 * 1.4em);
+    padding: 1.2em;
+    line-height: 1.4;
+  }
+}

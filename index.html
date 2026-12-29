@@ -229,43 +229,30 @@
         </div>
       </section>
 
-      <section class="screen chapter undo" id="trash" tabindex="-1">
+      <section class="screen chapter demo" id="trash" tabindex="-1">
         <div class="inner">
           <h2 class="title">
-            <span class="line"><span class="words">Changed your mind?</span></span>
-            <span class="line"><span class="words">Bring it back.</span></span>
+            <span class="line"><span class="words">Watch it clean.</span></span>
+            <span class="line"><span class="words">Then undo it.</span></span>
           </h2>
-          <p class="lead">
-            It all stays in your Trash until you empty it. Even then, purgd asks first.
-          </p>
-          <div class="calendar">
-            <p class="legend">In the Trash. Tap a day to bring it back.</p>
-            <canvas
+          <p class="lead">Cleaning moves things to your Trash. One command brings them back.</p>
+          <div class="demo-stage">
+            <div class="demo-tabs" role="group" aria-label="Play a command">
+              <button class="demo-tab" type="button" aria-pressed="true">
+                <b>Scan</b><span>See what fills your disk.</span>
+              </button>
+              <button class="demo-tab" type="button" aria-pressed="false">
+                <b>Clean</b><span>Say yes, and it moves to your Trash.</span>
+              </button>
+              <button class="demo-tab" type="button" aria-pressed="false">
+                <b>Bring it back</b><span>Pick anything, until you empty the Trash.</span>
+              </button>
+            </div>
+            <pre
+              class="terminal"
               role="img"
-              aria-label="The Trash and a folder, drawn in small letters. Four things go into the Trash, and the npm cache comes back"
-            ></canvas>
-            <div class="message">
-              <span class="message-logo"
-                ><svg aria-hidden="true" viewBox="-184 -184 368 368" fill="none">
-                  <use href="#logo-mark" /></svg
-              ></span>
-              <p><b>npm cache is back</b> Right where it was. <code>purgd trash</code></p>
-            </div>
-            <div class="ask" aria-hidden="true">
-              <div class="ask-card">
-                <b>Delete 3 items, <span class="deleted-size"></span>, for good?</b>
-                <p>This can’t be undone.</p>
-                <span class="ask-button ask-delete"
-                  >Delete <span class="deleted-size"></span> for good</span
-                >
-                <span class="ask-button">Keep them</span>
-              </div>
-            </div>
-            <div class="scraps" aria-hidden="true"></div>
-            <p class="deleted" aria-hidden="true">
-              <span class="tick">✓</span> Deleted <span class="deleted-size"></span> for good, 3
-              items
-            </p>
+              aria-label="A recording of purgd in a terminal. It scans a disk, moves 6.0 GB to the Trash, and brings the npm cache back"
+            ></pre>
           </div>
         </div>
       </section>

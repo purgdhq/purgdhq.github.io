@@ -13,15 +13,15 @@ npm run build    # the finished site in dist/
 
 ## Where things are
 
-| Folder         | What it does                                                               |
-| -------------- | -------------------------------------------------------------------------- |
-| `index.html`   | All screens and their words, from top to bottom                            |
-| `src/screens/` | One folder per screen, with its pictures and styles                        |
-| `src/scroll/`  | Moves the page one screen at a time: links, wheel, touchpad and finger     |
-| `src/engine/`  | Draws pictures made of letters, and decides when each one is drawn         |
-| `src/art/`     | The drive, the folder, the Trash and other things, as grids of characters  |
-| `src/data/`    | The five example items. Their words come from purgd's catalog and match it |
-| `src/styles/`  | Colors, sizes and what all screens share                                   |
+| Folder         | What it does                                                                |
+| -------------- | --------------------------------------------------------------------------- |
+| `index.html`   | All screens and their words, from top to bottom                             |
+| `src/screens/` | One folder per screen, with its pictures and styles                         |
+| `src/scroll/`  | Moves the page one screen at a time: links, wheel, touchpad and finger      |
+| `src/engine/`  | Draws pictures made of letters, and decides when each one is drawn          |
+| `src/art/`     | The drive, the folder, the penguin and other things, as grids of characters |
+| `src/data/`    | The five example items. Their words come from purgd's catalog and match it  |
+| `src/styles/`  | Colors, sizes and what all screens share                                    |
 
 ## Adding a screen
 
@@ -33,10 +33,14 @@ A picture is a class that implements `Picture` from `src/engine/stage.ts`: `fit`
 one frame, and `drawStill` draws it for people who have animations turned off. `Letters` gives it a grid to draw on, and
 `Pointer` tells it where the mouse or finger is.
 
+## The terminal
+
+`src/screens/demo/recordings.json` holds what purgd really printed on a made-up system, in a wide and in a small
+terminal. Record it again when the output of purgd changes. Don't edit the words by hand.
+
 ## Credits
 
-The Trash, its sheets and the four objects on the safety screen are made from the Wastebasket, Page Facing Up,
-Framed Picture, Key, Hourglass Not Done and Electric Plug emoji of
+The four objects on the safety screen are made from the Framed Picture, Key, Hourglass Not Done and Electric Plug emoji of
 [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft, under the
 [MIT License](src/art/fluent-emoji-license.txt).
 

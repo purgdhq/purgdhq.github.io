@@ -9,7 +9,8 @@ const CALM_INTERVAL = 30;
 const PARALLAX = 0.45;
 
 export interface Picture {
-  canvas: HTMLCanvasElement;
+  /** Where it is drawn: a canvas, or an element with text. */
+  canvas: HTMLElement;
   /** Called when the canvas has a new size. */
   fit(): void;
   /** Returns whether something moves fast, so that it needs every frame. */
