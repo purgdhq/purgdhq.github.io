@@ -1,7 +1,9 @@
 import { reducedMotion } from '../engine/css';
 import { clamp } from '../engine/math';
 
-const FULL_SCREEN_MS = 700;
+const FULL_SCREEN_MS = 560;
+/** Two screens and more, such as the way back to the top. */
+const FAR_MS = 1200;
 /** The soft end of a glide, in window heights. From here on the next swipe counts. */
 const ARRIVING = 0.1;
 
@@ -44,7 +46,10 @@ export function stopGliding(): void {
 export function glideTo(top: number, startSpeed = scrolling.speed): void {
   const from = scrollY;
   const distance = top - from;
-  const duration = FULL_SCREEN_MS * clamp(Math.abs(distance) / innerHeight, 0.5, 1);
+  const screensAway = Math.abs(distance) / innerHeight;
+  const duration =
+    FULL_SCREEN_MS * clamp(screensAway, 0.5, 1) +
+    (FAR_MS - FULL_SCREEN_MS) * clamp(screensAway - 1);
   const push = startSpeed && distance ? clamp((startSpeed * duration) / distance, -1.5, 4) : 1;
   const startedAt = performance.now();
   let position = 0;
