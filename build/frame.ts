@@ -67,8 +67,8 @@ export const FOOTER = `
     <footer class="screen chapter footer" id="footer" tabindex="-1">
       <div class="inner">
         <h2 class="title">
-          <span class="line"><span class="words">The disk cleaner</span></span>
-          <span class="line"><span class="words">that explains first.</span></span>
+          <span class="line"><span class="words">Less mystery.</span></span>
+          <span class="line"><span class="words">More room.</span></span>
         </h2>
         <nav class="footer-links" aria-label="More">
           <div>
