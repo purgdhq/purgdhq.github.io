@@ -16,11 +16,16 @@ const NAMES = [
   '.cache/spotify',
 ];
 
+/** The flippers wide open, in radians from straight down. */
+const WIDE_ANGLE = (70 * Math.PI) / 180;
+
 /** The shoulders, in cells of the picture. */
 const SHOULDER = { left: 33.9, right: 49.5, row: 14.4 };
 /** Where paths hang, in cells from a shoulder: how far to the side, and how far down. */
 const NEAREST = 11;
 const FARTHEST = 28;
+/** How far to the left the flippers reach, in cells from the shoulder. */
+const REACH = 32;
 const HIGHEST = 15.6;
 const LOWEST = 30;
 const ROW_HEIGHT = 4.7;
@@ -37,22 +42,36 @@ interface Path {
   /** -1 is left of the penguin, 1 is right. */
   side: number;
   row: number;
-  /** Where it comes from, in pixels from the corner of the canvas, and how high it flies, in cells. */
-  from: { x: number; y: number };
+  /** Where it comes from and where it hangs, in pixels from the corner of the canvas. */
+  from: Point;
+  rest: Point;
+  /** How high it flies, in cells. */
   cruise: number;
   /** The turns it makes on its way, how wide and high they are, in cells, and where they begin. */
   circle: { turns: number; x: number; y: number; phase: number };
-  /** From the shoulder: the angle in radians, 0 is straight down, and the distance in cells. */
-  angle: number;
-  distance: number;
-  /** The angle to which a flipper has taken it. It never comes back out. */
-  sweptTo: number;
   startsAt: number;
   flyMs: number;
   /** The time of a wing beat. */
   flapMs: number;
-  /** It hangs beside the penguin, so a flipper can take it. */
-  hasLanded: boolean;
+  /** Where it is now, and how far it leans, in degrees. */
+  at: Point;
+  tilt: number;
+  /** Set once a flipper has it. */
+  caught: Catch | null;
+}
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+/** From the shoulder: the angle in radians, 0 is straight down, and the distance in pixels. */
+interface Catch {
+  side: number;
+  angle: number;
+  distance: number;
+  /** The angle to which the flipper has taken it. It never comes back out. */
+  sweptTo: number;
 }
 
 /** Slows down before the end, like a bird that lands. */
@@ -75,9 +94,22 @@ export class SweptPaths {
     private readonly letters: Letters,
   ) {}
 
-  /** Whether there is something to sweep. */
-  get hasLanded(): boolean {
-    return this.paths.some(({ hasLanded }) => hasLanded);
+  /** Whether something hangs there to be swept. */
+  isReady(now: number): boolean {
+    return this.paths.some(({ startsAt, flyMs }) => now >= startsAt + flyMs);
+  }
+
+  /** The flippers take everything in their reach, also what is still flying. */
+  catchAll(): void {
+    for (const path of this.paths) {
+      if (path.caught || !this.isInReach(path)) continue;
+      const side = path.at.x < ((SHOULDER.left + SHOULDER.right) / 2) * this.letters.cell ? -1 : 1;
+      const shoulder = this.shoulder(side);
+      const aside = Math.max(0, (path.at.x - shoulder.x) * side);
+      const down = path.at.y - shoulder.y;
+      const angle = Math.max(0.05, Math.atan2(aside, down));
+      path.caught = { side, angle, distance: Math.hypot(aside, down), sweptTo: angle };
+    }
   }
 
   /** Lets the next one come when it is time. Each has its own moment, side, place and speed. */
@@ -93,16 +125,20 @@ export class SweptPaths {
     const { cell } = this.letters;
     const { left } = this.canvas.getBoundingClientRect();
     const { side, row, down } = place;
-    const aside = this.placeAside(element, side);
-    const angle = Math.atan2(aside, down);
+    const shoulder = this.shoulder(side);
+    const from = { x: -left - element.offsetWidth / 2, y: between(2, 14) * cell };
     this.paths.push({
       element,
       side,
       row,
-      angle,
-      distance: Math.hypot(aside, down),
-      sweptTo: angle,
-      from: { x: -left - element.offsetWidth / 2, y: between(2, 14) * cell },
+      from,
+      rest: {
+        x: shoulder.x + side * this.placeAside(element, side) * cell,
+        y: shoulder.y + down * cell,
+      },
+      at: from,
+      tilt: 0,
+      caught: null,
       cruise: between(6, 18),
       circle: {
         turns: between(0.7, 2.6) * (Math.random() < 0.5 ? -1 : 1),
@@ -113,51 +149,76 @@ export class SweptPaths {
       startsAt: now,
       flyMs: between(7500, 13000),
       flapMs: between(170, 300),
-      hasLanded: false,
     });
   }
 
-  /** `flipperAngle` is that of the flippers, in radians from straight down. */
-  move(now: number, flipperAngle: number): void {
+  /** `open` is how far the flippers are open: 1 is wide, 0 straight down, and less is folded. */
+  move(now: number, open: number): void {
     for (const path of this.paths) {
-      const flown = progress(now, path.startsAt, path.flyMs);
-      path.hasLanded ||= flown === 1 && flipperAngle >= path.angle;
-      if (path.hasLanded) path.sweptTo = Math.min(path.sweptTo, Math.max(0, flipperAngle));
-      if (path.sweptTo === 0) path.element.remove();
-      else this.show(path, now, flight(flown));
+      if (path.caught) this.sweep(path, path.caught, open);
+      else this.fly(path, now);
     }
-    this.paths = this.paths.filter(({ sweptTo }) => sweptTo > 0);
+    this.paths = this.paths.filter(({ element }) => element.isConnected);
   }
 
-  private show(path: Path, now: number, flown: number): void {
-    const { element, angle, sweptTo, startsAt, flapMs } = path;
+  private sweep({ element, tilt }: Path, caught: Catch, open: number): void {
+    const { side, angle, distance } = caught;
+    const flipper = Math.max(angle, WIDE_ANGLE) * Math.max(0, open);
+    caught.sweptTo = Math.min(caught.sweptTo, flipper);
+    if (caught.sweptTo === 0) {
+      element.remove();
+      return;
+    }
+    const shoulder = this.shoulder(side);
+    const x = shoulder.x + side * Math.sin(caught.sweptTo) * distance;
+    const y = shoulder.y + Math.cos(caught.sweptTo) * distance;
+    this.show(element, { x, y }, tilt, caught.sweptTo / angle);
+  }
+
+  private fly(path: Path, now: number): void {
     const { cell } = this.letters;
+    const time = now - path.startsAt;
+    const flown = flight(progress(time, 0, path.flyMs));
     const { x, y } = this.placeAt(path, flown);
     const ahead = this.placeAt(path, flown + 0.01);
     const isInAir = 1 - flown;
     const climb = clamp((ahead.y - y) / (4 * cell), -1, 1);
-    const time = now - startsAt;
     /** Birds beat their wings for a while, and then glide. */
-    const effort = 0.5 + 0.5 * Math.sin(time / (flapMs * 5));
-    const flap = Math.sin(time / flapMs) * (0.2 + effort * isInAir * 0.7) * cell;
-    const tilt = climb * Math.min(1, isInAir * 4) * 12;
-    element.style.transform = `translate(${x}px, ${y + flap}px) translate(-50%, -50%) rotate(${tilt}deg)`;
-    element.style.opacity = String(sweptTo / angle);
+    const effort = 0.5 + 0.5 * Math.sin(time / (path.flapMs * 5));
+    const flap = Math.sin(time / path.flapMs) * (0.2 + effort * isInAir * 0.7) * cell;
+    path.at = { x, y: y + flap };
+    path.tilt = climb * Math.min(1, isInAir * 4) * 12;
+    this.show(path.element, path.at, path.tilt, 1);
+  }
+
+  private show({ style }: HTMLElement, { x, y }: Point, tilt: number, opacity: number): void {
+    style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${tilt}deg)`;
+    style.opacity = String(opacity);
+  }
+
+  private shoulder(side: number): Point {
+    const { cell, rowHeight } = this.letters;
+    return {
+      x: (side < 0 ? SHOULDER.left : SHOULDER.right) * cell,
+      y: SHOULDER.row * rowHeight,
+    };
+  }
+
+  private isInReach({ at }: Path): boolean {
+    return at.x > this.shoulder(-1).x - REACH * this.letters.cell;
   }
 
   /** Where it is after a part of its flight. It wanders and circles most halfway. */
-  private placeAt({ side, distance, sweptTo, from, cruise, circle }: Path, flown: number) {
-    const { cell, rowHeight } = this.letters;
-    const shoulder = side < 0 ? SHOULDER.left : SHOULDER.right;
-    const restX = (shoulder + side * Math.sin(sweptTo) * distance) * cell;
-    const restY = SHOULDER.row * rowHeight + Math.cos(sweptTo) * distance * cell;
+  private placeAt({ from, rest, cruise, circle }: Path, flown: number): Point {
+    const { cell } = this.letters;
     const high = cruise * cell;
     const turn = circle.phase + flown * circle.turns * Math.PI * 2;
     const wide = Math.sin(clamp(flown) * Math.PI) * cell;
     return {
       x:
-        curve(flown, from.x, (from.x + restX) / 2, restX, restX) + Math.cos(turn) * circle.x * wide,
-      y: curve(flown, from.y, high, high, restY) + Math.sin(turn) * circle.y * wide,
+        curve(flown, from.x, (from.x + rest.x) / 2, rest.x, rest.x) +
+        Math.cos(turn) * circle.x * wide,
+      y: curve(flown, from.y, high, high, rest.y) + Math.sin(turn) * circle.y * wide,
     };
   }
 

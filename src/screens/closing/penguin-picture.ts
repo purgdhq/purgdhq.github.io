@@ -9,9 +9,6 @@ import { Flippers } from './flippers';
 import { GROUND } from './ground';
 import { SweptPaths } from './swept-paths';
 
-/** The flippers wide open, in radians from straight down. Folded they are as far on the other side. */
-const WIDE_ANGLE = (70 * Math.PI) / 180;
-
 /** The head reaches down to this row, and turns this many cells towards the pointer. */
 const HEAD_ROWS = PENGUIN_ROWS * 0.26;
 const HEAD_TURN = 2.6;
@@ -30,6 +27,7 @@ export class PenguinPicture implements Picture {
   private readonly flippers = new Flippers();
   private readonly paths: SweptPaths;
   private turn = 0;
+  private wasMoving = false;
   private wasTouched = false;
 
   constructor(screen: HTMLElement) {
@@ -53,11 +51,13 @@ export class PenguinPicture implements Picture {
     const { flippers, paths, pointer } = this;
     this.painter.now = ms;
     this.greetPointer();
-    const folded = flippers.foldedBy(ms, paths.hasLanded);
+    const folded = flippers.foldedBy(ms, paths.isReady(ms));
     const isMoving = flippers.isMoving(ms);
+    if (isMoving && !this.wasMoving) paths.catchAll();
+    this.wasMoving = isMoving;
     paths.letCome(ms);
     this.turn += (this.turnGoal() - this.turn) * (1 - Math.exp(-elapsed / TURN_MS));
-    paths.move(ms, WIDE_ANGLE * (1 - folded * 2));
+    paths.move(ms, 1 - folded * 2);
     this.paint(folded);
     return isMoving || paths.isFlying(ms) || pointer.at !== null || Math.abs(this.turn) > 0.02;
   }
