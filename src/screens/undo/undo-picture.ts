@@ -8,6 +8,7 @@ import { clamp, easeInOut, easeOut, progress } from '../../engine/math';
 import { Pointer } from '../../engine/pointer';
 import type { Picture } from '../../engine/stage';
 import { Calendar } from './calendar';
+import { drawCrumbling } from './crumble';
 import { tearUp } from './scraps';
 import { type Scene, Story } from './story';
 import { CLEANED } from './trash-items';
@@ -18,8 +19,6 @@ const FOLDER_MOUTH = { x: 36, y: 25 };
 /** The part of the folder picture that has something in it. */
 const FOLDER_RIGHT = 69;
 const FOLDER_BOTTOM = 44;
-/** From the left side of the Trash to that of the folder, where there is room for it. */
-const TRASH_TO_FOLDER = 110;
 
 const ALMOST_SHUT = 0.25;
 const FOLD_MS = 170;
@@ -77,17 +76,14 @@ export class UndoPicture implements Picture {
     this.show(scene);
     const isFolding = Math.abs(target - this.opened) > 0.01;
     const isFlying = scene.positions.some((position) => position > 0 && position < 1);
-    return isFolding || isFlying || this.pointer.at !== null;
+    const isEmptying = scene.emptied > 0 && scene.emptied < 1;
+    return isFolding || isFlying || isEmptying || this.pointer.at !== null;
   }
 
   drawStill(): void {
     this.now = 1e6;
     this.opened = ALMOST_SHUT;
     this.show(this.story.still());
-  }
-
-  private get trashLeft(): number {
-    return Math.max(0, this.folderLeft - TRASH_TO_FOLDER);
   }
 
   private get trashTop(): number {
@@ -107,10 +103,14 @@ export class UndoPicture implements Picture {
     this.calendar.show(scene);
     scene.positions.forEach((position, i) => this.moveParcel(this.parcels[i], position));
     trashPainter.now = folderPainter.now = this.now;
-    const trash = TRASH_FRAMES[scene.sheetsInTrash];
+    const trash = TRASH_FRAMES[scene.emptied > 0 ? 0 : scene.sheetsInTrash];
     const folder = FOLDER_FRAMES[Math.round(this.opened * (FOLDER_FRAMES.length - 1))];
     letters.clear();
-    trashPainter.drawPicture(trash, TRASH_ROWS, this.trashLeft, this.trashTop, GREEN);
+    trashPainter.drawPicture(trash, TRASH_ROWS, 0, this.trashTop, GREEN);
+    if (scene.emptied > 0) {
+      const sheets = TRASH_FRAMES[scene.sheetsInTrash];
+      drawCrumbling(trashPainter, sheets, this.trashTop, scene.emptied);
+    }
     folderPainter.drawPicture(folder, FOLDER_ROWS, this.folderLeft, this.folderTop, PALE);
     letters.show();
   }
@@ -128,7 +128,7 @@ export class UndoPicture implements Picture {
     const width = parcel.offsetWidth * scale;
     const height = parcel.offsetHeight * scale;
     const between = (trash: number, folder: number) => trash + (folder - trash) * flown;
-    const middle = between(this.trashLeft + TRASH_MOUTH.x, this.folderLeft + FOLDER_MOUTH.x) * cell;
+    const middle = between(TRASH_MOUTH.x, this.folderLeft + FOLDER_MOUTH.x) * cell;
     const trashY = canvas.offsetTop + (this.trashTop + TRASH_MOUTH.y) * rowHeight;
     const folderY = canvas.offsetTop + (this.folderTop + FOLDER_MOUTH.y) * rowHeight;
 

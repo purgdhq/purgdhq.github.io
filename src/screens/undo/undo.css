@@ -136,7 +136,7 @@ button.day:not(.is-today, .is-back):focus-visible .day-offer {
   left: 0;
   bottom: calc(32 * var(--u));
   width: 100%;
-  height: calc(222 * var(--u));
+  height: calc(312 * var(--u));
   pointer-events: none;
 }
 
@@ -428,7 +428,8 @@ button.day:not(.is-today, .is-back):focus-visible .day-offer {
     grid-area: 8 / 1 / auto / -1;
     --cell: calc(3.25 * var(--u));
 
-    height: calc(100% - 22 * var(--u));
+    height: calc(100% + 48 * var(--u));
+    margin-top: calc(-70 * var(--u));
   }
 }
 
@@ -459,7 +460,7 @@ button.day:not(.is-today, .is-back):focus-visible .day-offer {
   .calendar canvas {
     --cell: 2.2px;
 
-    height: 116px;
+    height: 156px;
     bottom: 10px;
   }
 

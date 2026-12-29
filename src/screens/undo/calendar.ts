@@ -13,7 +13,7 @@ function describe(day: number, scene: Scene): [state: DayState, note: string] {
   if (day < CLEANED_ON || !scene.isCleaned) return ['past', ''];
   if (day === CLEANED_ON) return ['cleaned', `${totalSize(CLEANED)} cleaned`];
   if (day === scene.backOn && scene.isBack) return ['back', `${formatSize(RETURNED)} back`];
-  if (day === EMPTIED_ON && scene.isEmptied) return ['freed', `${totalSize(DELETED)} freed`];
+  if (day === EMPTIED_ON && scene.isDeleted) return ['freed', `${totalSize(DELETED)} freed`];
   return ['trash', `${totalSize(day <= scene.backOn ? CLEANED : DELETED)} in Trash`];
 }
 

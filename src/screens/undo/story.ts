@@ -15,6 +15,7 @@ const FLIGHT_MS = 1800;
 const NEXT_LEAVES_MS = 850;
 const LEFT_AT = LEAVES_AT + (CLEANED.length - 1) * NEXT_LEAVES_MS + FLIGHT_MS;
 const DAYS_PASS_AT = LEFT_AT + 1300;
+const EMPTYING_MS = 2200;
 
 /** When things happen in a round, in milliseconds from its start. It depends on the day the npm cache comes back. */
 function timetable(backOn: number) {
@@ -24,7 +25,8 @@ function timetable(backOn: number) {
   const asksAt = daysPassAgainAt + (EMPTIED_ON - backOn) * DAY_MS + 600;
   const pressesAt = asksAt + 2800;
   const tearsAt = pressesAt + 400;
-  const deletedAt = tearsAt + 800;
+  const emptiesAt = tearsAt + 350;
+  const deletedAt = emptiesAt + EMPTYING_MS * 0.75;
   const endsAt = deletedAt + 3400;
   const nextRoundAt = endsAt + 700;
   return {
@@ -34,6 +36,7 @@ function timetable(backOn: number) {
     asksAt,
     pressesAt,
     tearsAt,
+    emptiesAt,
     deletedAt,
     endsAt,
     nextRoundAt,
@@ -48,6 +51,8 @@ export interface Scene {
   /** Where the cleaned things are: 0 is in the Trash, 1 in the folder, and between them they fly. */
   positions: number[];
   sheetsInTrash: number;
+  /** How far the sheets in the Trash are gone for good, 0 to 1. */
+  emptied: number;
   isFolderOpen: boolean;
   isCleaned: boolean;
   isBack: boolean;
@@ -92,12 +97,12 @@ export class Story {
       const left = progress(t, LEAVES_AT + i * NEXT_LEAVES_MS, FLIGHT_MS);
       return i < DELETED.length ? 1 - left : 1 - left + returned;
     });
-    const torn = Math.max(0, Math.ceil((t - times.tearsAt) / 150));
     return {
       today: during(0) ? this.dayAt(t) : 0,
       backOn,
       positions,
-      sheetsInTrash: Math.max(0, positions.filter((position) => position === 0).length - torn),
+      sheetsInTrash: positions.filter((position) => position === 0).length,
+      emptied: progress(t, times.emptiesAt, EMPTYING_MS),
       isFolderOpen: during(0, LEFT_AT - 1300) || during(times.liftsAt - 300, times.landsAt),
       isCleaned: during(LEFT_AT),
       isBack: during(times.landsAt),
