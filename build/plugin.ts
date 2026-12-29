@@ -1,5 +1,5 @@
 import type { Plugin } from 'vite';
-import { footer, header } from './frame.ts';
+import { FOOTER, header } from './frame.ts';
 import { versions } from './versions.ts';
 
 /** A new page slides over the old one, like one screen over the other. Browsers decide on it before the style sheets have arrived. */
@@ -29,7 +29,7 @@ export const sharedParts = (): Plugin => ({
     handler: (html, { path }) => ({
       html: html
         .replace('<!-- header -->', () => header(path))
-        .replace('<!-- footer -->', () => footer(path))
+        .replace('<!-- footer -->', () => FOOTER)
         .replace('<!-- versions -->', () => versions()),
       tags: [
         { tag: 'style', children: SLIDE },

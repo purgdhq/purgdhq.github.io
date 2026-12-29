@@ -13,7 +13,7 @@ const COLORS = {
   ink: { ink: INK, paper: GREEN, wave: PALE },
   pale: { ink: PALE, paper: INK, wave: AMBER },
 };
-export type ArtColor = keyof typeof COLORS;
+type ArtColor = keyof typeof COLORS;
 
 const WAVE = { speed: 0.06, width: 5, reach: 90 };
 

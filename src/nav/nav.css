@@ -36,7 +36,7 @@
   outline-color: var(--ink);
 }
 
-/* The footer has the same links. */
+/* The footer has links of its own. */
 .top[data-screen='footer'] {
   visibility: hidden;
 }
@@ -160,7 +160,15 @@
   font-weight: 600;
   transition:
     background-color 0.2s,
-    color 0.2s;
+    color 0.2s,
+    opacity 0.2s,
+    visibility 0.2s;
+}
+
+/* Only the first screen offers it. */
+.top:not([data-screen='home']) .nav-install {
+  visibility: hidden;
+  opacity: 0;
 }
 
 /* Not after a tap, where the color would stay. */
@@ -296,13 +304,8 @@
     --gap: 12px;
   }
 
-  .top .nav-install {
-    height: 38px;
-    padding: 0 18px;
-  }
-
   /* The first screen has a large button for it. */
-  .top[data-screen='home'] .nav-install {
+  .nav-install {
     display: none;
   }
 }

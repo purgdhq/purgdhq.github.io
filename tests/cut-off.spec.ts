@@ -36,6 +36,10 @@ test.describe('no words are cut off', () => {
       for (const width of [360, 402, 768, 1101, 1383, 1920]) {
         await page.setViewportSize({ width, height: 800 });
         expect(await page.evaluate(findProblems, name), `at ${width}`).toEqual([]);
+        const tooWide = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(tooWide, `at ${width}`).toBe(0);
       }
     });
   }

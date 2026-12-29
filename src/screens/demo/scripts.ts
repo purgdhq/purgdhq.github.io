@@ -10,7 +10,7 @@ export interface Row {
   dimAt?: number;
 }
 
-export interface Script {
+interface Script {
   command: string;
   rows: Row[];
   keys: { at: number; name: string }[];

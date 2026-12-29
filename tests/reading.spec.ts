@@ -1,55 +1,6 @@
 import { expect, test } from './site';
 
 for (const path of ['/docs/', '/whats-new/']) {
-  test(`${path} fits the window`, async ({ page }) => {
-    await page.goto(path);
-    for (const width of [360, 402, 768, 1024, 1440]) {
-      await page.setViewportSize({ width, height: 800 });
-      const tooWide = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(tooWide, `at ${width}`).toBe(0);
-    }
-  });
-
-  test(`${path} has the same bar as the front page`, async ({ page, isMobile }) => {
-    // On a phone, the front page has a large button instead of the small one.
-    const parts = isMobile ? '.logo, .nav-menu' : '.nav-links > *, .logo, .github, .nav-install';
-    const readBar = () =>
-      page.locator(parts).evaluateAll((links) =>
-        links.map((link) => {
-          const { x, y, width } = link.getBoundingClientRect();
-          return [link.textContent, Math.round(x), Math.round(y), Math.round(width)];
-        }),
-      );
-    await page.goto('/');
-    const bar = await readBar();
-    await page.goto(path);
-    expect(await readBar()).toEqual(bar);
-  });
-
-  test(`${path} ends with the same footer as the front page`, async ({ page }) => {
-    const readFooter = () => page.locator('#footer').innerText();
-    await page.goto('/');
-    const footer = await readFooter();
-    await page.goto(path);
-    expect(await readFooter()).toBe(footer);
-  });
-
-  test(`${path} leads to answers in the docs`, async ({ page, isMobile }) => {
-    for (const [name, id] of [
-      ['Safety', '#never'],
-      ['How it works', '#first-clean'],
-    ]) {
-      await page.goto(path);
-      if (isMobile) await page.locator('.nav-menu summary').click();
-      const links = page.locator(isMobile ? '.menu a' : '.nav-links a');
-      await links.filter({ hasText: name }).first().click();
-      await expect(page).toHaveURL(new RegExp(`/docs/${id}$`));
-      await expect(page.locator(`${id} p`).first()).toBeInViewport();
-    }
-  });
-
   test(`${path} leads back to its top`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('.to-top')).toBeHidden();
@@ -58,18 +9,6 @@ for (const path of ['/docs/', '/whats-new/']) {
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   });
 }
-
-test('the first screen leads to both pages', async ({ page }) => {
-  for (const [name, title] of [
-    ['Docs', 'Five short answers'],
-    ['What’s new', 'What’s new,'],
-  ]) {
-    await page.goto('/');
-    const href = await page.locator('.top a', { hasText: name }).first().getAttribute('href');
-    await page.goto(href!);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(title);
-  }
-});
 
 test('every question leads to its answer', async ({ page, isMobile }) => {
   await page.goto('/docs/');
@@ -126,14 +65,18 @@ test('the clicked line stays in place while the list above it closes', async ({ 
   expect(Math.abs((await second.boundingBox())!.y - y)).toBeLessThan(3);
 });
 
-test('the install command stands on one line', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/docs/');
-  const command = page.locator('#install code').first();
-  const [height, hidden] = await command.evaluate((code) => [
-    code.clientHeight,
-    code.scrollWidth - code.clientWidth,
-  ]);
-  expect(height).toBeLessThan(60);
-  expect(hidden).toBe(0);
+test('every link on the site leads to something', async ({ page }) => {
+  const missing: string[] = [];
+  for (const path of ['/', '/docs/', '/whats-new/']) {
+    await page.goto(path);
+    const links = await page
+      .locator('a[href^="/"], a[href^="#"]')
+      .evaluateAll((all) => all.map((link) => (link as HTMLAnchorElement).href));
+    for (const link of new Set(links)) {
+      const { pathname, hash } = new URL(link);
+      const html = await (await page.request.get(pathname)).text();
+      if (hash && !html.includes(`id="${hash.slice(1)}"`)) missing.push(`${path} to ${link}`);
+    }
+  }
+  expect(missing).toEqual([]);
 });

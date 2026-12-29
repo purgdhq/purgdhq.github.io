@@ -21,7 +21,7 @@ let frame = 0;
 
 export const scrollToNow = (top: number) => scrollTo({ top, behavior: 'instant' });
 
-export const isArriving = () =>
+const isArriving = () =>
   scrolling.isGliding && Math.abs(scrolling.goal - scrollY) < innerHeight * ARRIVING;
 
 /** Where the page is for someone who scrolls on: when it has almost arrived, at its goal. */

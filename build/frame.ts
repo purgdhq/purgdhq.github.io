@@ -20,19 +20,7 @@ const ARROW_UP_ICON = `
     <path d="M9 15V3M4 8l5-5 5 5" />
   </svg>`;
 
-/** Where the shared links lead: on the front page to its screens, and elsewhere to the answers in the docs, so that nobody lands in the middle of the front page. */
-const PLACES = {
-  how: '/docs/#first-clean',
-  safety: '/docs/#never',
-  install: '/docs/#install',
-  scan: '/docs/#first-clean',
-  explain: '/docs/#first-clean',
-  clean: '/docs/#first-clean',
-  trash: '/docs/#bring-back',
-};
-type Place = keyof typeof PLACES;
-
-const COMMANDS: { name: Place; text: string }[] = [
+const COMMANDS = [
   { name: 'scan', text: 'See what fills your disk' },
   { name: 'explain', text: 'Know what an item is' },
   { name: 'clean', text: 'Say yes, or no' },
@@ -41,47 +29,39 @@ const COMMANDS: { name: Place; text: string }[] = [
 
 const isFrontPage = (path: string) => path === '/' || path === '/index.html';
 
-const placeOn = (path: string) => (name: Place) =>
-  isFrontPage(path) ? `#${name}` : PLACES[name].replace(path.replace('index.html', ''), '');
-
-/** The bar at the top of every page, and the button that leads back up. */
+/** The bar at the top of every page, and the button that leads back up. Only the front page links to its own screens. */
 export function header(path: string): string {
-  const place = placeOn(path);
+  const isFront = isFrontPage(path);
   const page = (href: string, name: string) =>
     `<a href="${href}"${path.startsWith(href) ? ' aria-current="page"' : ''}>${name}</a>`;
-  const commands = COMMANDS.map(
-    ({ name, text }) => `<a href="${place(name)}"><b>${name}</b>${text}</a>`,
-  );
-  const howItWorks = `<a href="${place('how')}">How it works</a>`;
-  const others = `
-    <a href="${place('safety')}">Safety</a>
-    ${page('/docs/', 'Docs')}
-    ${page('/whats-new/', 'What’s new')}`;
+  const pages = page('/docs/', 'Docs') + page('/whats-new/', 'What’s new');
+  const howItWorks = '<a href="#how">How it works</a>';
+  const safety = '<a href="#safety">Safety</a>';
+  const commands = COMMANDS.map(({ name, text }) => `<a href="#${name}"><b>${name}</b>${text}</a>`);
+  const howWithCommands = `
+    <div class="nav-group">${howItWorks}<div class="submenu">${commands.join('')}</div></div>`;
   return `
     <nav class="top" aria-label="Main">
-      <a class="logo" href="${isFrontPage(path) ? '#home' : '/'}">${LOGO}purgd</a>
-      <div class="nav-links">
-        <div class="nav-group">${howItWorks}<div class="submenu">${commands.join('')}</div></div>
-        ${others}
-      </div>
+      <a class="logo" href="${isFront ? '#home' : '/'}">${LOGO}purgd</a>
+      <div class="nav-links">${isFront ? howWithCommands + safety : ''}${pages}</div>
       <div class="nav-actions">
+        ${isFront ? '<a class="nav-install" href="#install">Install</a>' : ''}
         <a class="github" href="https://github.com/purgdhq/purgd" aria-label="purgd on GitHub">${GITHUB_ICON}</a>
-        <a class="nav-install" href="${place('install')}">Install</a>
         <details class="nav-menu">
           <summary aria-label="Menu">${MENU_ICON}</summary>
           <div class="menu">
-            ${howItWorks}${others}
+            ${isFront ? howItWorks + safety : ''}${pages}
+            ${isFront ? '<a href="#install">Install</a>' : ''}
             <a href="https://github.com/purgdhq/purgd">GitHub</a>
           </div>
         </details>
       </div>
     </nav>
-    <a class="to-top" href="${isFrontPage(path) ? '#home' : '#top'}" aria-label="Back to the top">${ARROW_UP_ICON}</a>`;
+    <a class="to-top" href="${isFront ? '#home' : '#top'}" aria-label="Back to the top">${ARROW_UP_ICON}</a>`;
 }
 
-export function footer(path: string): string {
-  const place = placeOn(path);
-  return `
+/** Only whole pages: the screens and answers are linked where they are. */
+export const FOOTER = `
     <footer class="screen chapter footer" id="footer" tabindex="-1">
       <div class="inner">
         <h2 class="title">
@@ -89,14 +69,6 @@ export function footer(path: string): string {
           <span class="line"><span class="words">that explains first.</span></span>
         </h2>
         <nav class="footer-links" aria-label="More">
-          <div>
-            <h3>purgd</h3>
-            <ul>
-              <li><a href="${place('how')}">How it works</a></li>
-              <li><a href="${place('safety')}">Safety</a></li>
-              <li><a href="${place('install')}">Install</a></li>
-            </ul>
-          </div>
           <div>
             <h3>Read</h3>
             <ul>
@@ -114,15 +86,16 @@ export function footer(path: string): string {
             <ul>
               <li><a href="https://github.com/purgdhq/purgd">GitHub</a></li>
               <li>
+                <a href="https://github.com/purgdhq/purgd/blob/main/CONTRIBUTING.md">Contribute</a>
+              </li>
+              <li>
                 <a href="https://github.com/purgdhq/purgd/issues/new/choose">Report a problem</a>
               </li>
-              <li><a href="https://github.com/purgdhq/purgd/blob/main/LICENSE">License</a></li>
             </ul>
           </div>
         </nav>
         <canvas role="img" aria-label="purgd, in giant letters made of small ones"></canvas>
-        <p class="footer-license">Free and open source, GPL-3.0</p>
+        <a class="footer-license" href="https://github.com/purgdhq/purgd/blob/main/LICENSE">Free and open source, GPL-3.0</a>
         <p class="footer-made">Made for Linux</p>
       </div>
     </footer>`;
-}

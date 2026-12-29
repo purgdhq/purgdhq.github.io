@@ -56,7 +56,7 @@ test.describe('with keys and a wheel', () => {
   test('Tab only stops at things in view', async ({ page }) => {
     await open(page);
     // Past the bar, which is always in view.
-    await page.locator('.nav-install').focus();
+    await page.locator('.github').focus();
     const stops: string[] = [];
     for (;;) {
       await page.keyboard.press('Tab');
@@ -79,8 +79,14 @@ test.describe('with keys and a wheel', () => {
 
   test('one long push on a touchpad moves one screen', async ({ page }) => {
     await open(page);
-    await page.mouse.move(700, 300);
-    for (let delta = 60; delta > 1; delta *= 0.94) await page.mouse.wheel(0, delta);
+    // From inside the page: a slow test runner would leave pauses, which make several pushes.
+    await page.evaluate(async () => {
+      for (let deltaY = 60; deltaY > 1; deltaY *= 0.94) {
+        const event = new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true });
+        document.body.dispatchEvent(event);
+        await new Promise(requestAnimationFrame);
+      }
+    });
     await expectScreen(page, 'names');
   });
 

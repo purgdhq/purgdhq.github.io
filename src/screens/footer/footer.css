@@ -16,7 +16,8 @@
   right: var(--edge);
   top: calc(84 * var(--u));
   display: grid;
-  grid-template-columns: repeat(3, max(min(132px, 18vw), 176 * var(--u)));
+  grid-template-columns: repeat(2, auto);
+  column-gap: max(28px, 72 * var(--u));
   font-size: max(15px, 16 * var(--u));
   line-height: 1;
 }
@@ -39,7 +40,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.footer-links a:hover {
+.footer a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -70,7 +71,7 @@
 
 /* Keeps away from the button to the top. */
 .footer-made {
-  right: calc(var(--edge) + 12px);
+  right: calc(var(--edge) + 36px);
 }
 
 .reveals:not(.is-revealed) :is(.footer-links, .footer-license, .footer-made) {
