@@ -1,7 +1,7 @@
 import { FOLDER_FRAMES, FOLDER_ROWS } from '../../art/folder';
 import { type Item, ITEMS, needsLook } from '../../data/items';
 import { reducedMotion } from '../../engine/css';
-import { AMBER, GREEN, INK } from '../../engine/glyphs';
+import { AMBER, beatAt, GREEN, INK } from '../../engine/glyphs';
 import { clamp, easeOut, hash, progress } from '../../engine/math';
 import type { Deck } from './deck';
 import { StepPicture } from './step-picture';
@@ -91,7 +91,7 @@ export class FolderPicture extends StepPicture {
   /** Turns one name into the other, letter by letter. */
   private scramble(from: string, to: string, done: number): string {
     if (done === 0) return from;
-    const beat = Math.floor(this.now / 120);
+    const beat = beatAt(this.now);
     const length = Math.round(from.length + (to.length - from.length) * easeOut(done));
     return Array.from({ length }, (_, i) => {
       if (done >= (i + 1) / to.length) return to[i] ?? ' ';

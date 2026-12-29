@@ -47,12 +47,7 @@ export class Label {
     if (this.renamed(ms) === 1 && !this.isForgotten(ms)) this.forgottenAt = ms;
   }
 
-  draw(
-    letters: Letters,
-    ms: number,
-    beat: number,
-    markTaken: (x: number, y: number) => void,
-  ): void {
+  draw(letters: Letters, ms: number, markTaken: (x: number, y: number) => void): void {
     const { plain, folder, color } = this;
     const opened = easeOut(progress(ms, this.opensAt, OPEN_MS));
     if (!opened) return;
@@ -75,7 +70,7 @@ export class Label {
         const isScrambled = renamed > 0 && renamed < 1 && renamed < (i + 1) / plain.length;
         const glyph =
           hasText && isScrambled && i < plain.length
-            ? pathGlyph(x, y, beat)
+            ? pathGlyph(x, y, ms, true)
             : glyphOf((hasText && text[i]) || ' ');
         letters.block(x, y, color, 1, glyph);
       }

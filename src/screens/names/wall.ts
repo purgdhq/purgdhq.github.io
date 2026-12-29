@@ -1,6 +1,6 @@
 import { ITEMS } from '../../data/items';
 import { cssLength } from '../../engine/css';
-import { GREEN, pathGlyph } from '../../engine/glyphs';
+import { GREEN, isFlickering, pathGlyph } from '../../engine/glyphs';
 import { Letters } from '../../engine/letters';
 import { clamp, hash, progress } from '../../engine/math';
 import { Pointer } from '../../engine/pointer';
@@ -82,7 +82,6 @@ export class Wall implements Picture {
 
   private paint(ms: number): void {
     const { letters, taken } = this;
-    const beat = Math.floor(ms / 120);
     letters.clear();
     taken.fill(0);
     const markTaken = (x: number, y: number) => {
@@ -90,15 +89,14 @@ export class Wall implements Picture {
     };
     for (const label of this.labels) {
       if (this.ring.strength(ms, label.x + 8, label.y + LABEL_ROWS / 2) > 0.3) label.forget(ms);
-      label.draw(letters, ms, beat, markTaken);
+      label.draw(letters, ms, markTaken);
     }
-    this.paintNames(ms, beat);
+    this.paintNames(ms);
     letters.show();
   }
 
-  private paintNames(ms: number, beat: number): void {
+  private paintNames(ms: number): void {
     const { letters, pointer, isTall } = this;
-    const flicker = Math.floor(ms / 900) * 17;
     const thinned = progress(ms, THIN_OUT_AT, THIN_OUT_MS);
     for (let y = 0; y < letters.rows; y++) {
       for (let x = 0; x < letters.cols; x++) {
@@ -110,8 +108,8 @@ export class Wall implements Picture {
         const ring = this.ring.strength(ms, x, y);
         const light = Math.max(ring * 0.54, pointer.glow(x, y, 10.4) * (isTall ? 0.8 : 1));
         const isChanging =
-          ms < THIN_OUT_AT + luck * THIN_OUT_MS || light > 0.3 || hash(x + flicker, y) < 0.015;
-        const glyph = pathGlyph(x, y, isChanging ? beat : undefined);
+          ms < THIN_OUT_AT + luck * THIN_OUT_MS || light > 0.3 || isFlickering(x, y, ms, 0.015);
+        const glyph = pathGlyph(x, y, ms, isChanging);
         if ((luck < 0.42 && luck > thinned * 0.42) || ring > 0.35 + luck * 0.5) {
           letters.block(x, y, GREEN, ring ? 0.46 : 0.57, glyph);
         } else {

@@ -1,6 +1,5 @@
-import { INK, pathGlyph } from '../engine/glyphs';
+import { INK, isFlickering, pathGlyph } from '../engine/glyphs';
 import type { Letters } from '../engine/letters';
-import { hash } from '../engine/math';
 import type { Pointer } from '../engine/pointer';
 import type { Cell } from './cells';
 
@@ -42,9 +41,8 @@ export class Painter {
   /** The letter at a cell. It changes while the cell appears, near the pointer, and now and then by itself. */
   glyphAt(cell: Cell, x: number, y: number, age: number, glow: number): number {
     const { now } = this;
-    const flicker = Math.floor(now / 900) * 17;
-    const isChanging = age < SETTLE_MS || glow > 0.4 || hash(cell.x + flicker, cell.y) < 0.02;
-    return pathGlyph(x, y, isChanging ? Math.floor(now / 120) : undefined);
+    const isChanging = age < SETTLE_MS || glow > 0.4 || isFlickering(cell.x, cell.y, now, 0.02);
+    return pathGlyph(x, y, now, isChanging);
   }
 
   /** Bright cells are blocks, dark ones only a letter. */

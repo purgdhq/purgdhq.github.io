@@ -18,10 +18,17 @@ export const BLANK = glyphOf(' ');
 
 const PATH_GLYPHS = [...PATHS].map(glyphOf);
 
-/** The glyph at a place in the endless text of paths, or a random one that changes with every `beat`. */
-export const pathGlyph = (x: number, y: number, beat?: number) =>
+/** Letters that change take a new form with every beat. */
+export const beatAt = (ms: number) => Math.floor(ms / 120);
+
+/** Whether a cell changes by itself for a moment. At any time it is this `share` of all cells. */
+export const isFlickering = (x: number, y: number, ms: number, share: number) =>
+  hash(x + Math.floor(ms / 900) * 17, y) < share;
+
+/** The glyph at a place in the endless text of paths. While it `isChanging` it is a random one. */
+export const pathGlyph = (x: number, y: number, ms = 0, isChanging = false) =>
   PATH_GLYPHS[
-    beat === undefined
-      ? (x + y * 37) % PATH_GLYPHS.length
-      : Math.floor(hash(x + beat, y * 5) * PATH_GLYPHS.length)
+    isChanging
+      ? Math.floor(hash(x + beatAt(ms), y * 5) * PATH_GLYPHS.length)
+      : (x + y * 37) % PATH_GLYPHS.length
   ];

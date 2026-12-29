@@ -1,5 +1,5 @@
 import { formatSize, type Item, needsLook } from '../../data/items';
-import { GREEN, INK, pathGlyph } from '../../engine/glyphs';
+import { GREEN, INK, isFlickering, pathGlyph } from '../../engine/glyphs';
 import type { Letters } from '../../engine/letters';
 import { easeOut, hash, progress } from '../../engine/math';
 import type { Pointer } from '../../engine/pointer';
@@ -79,8 +79,6 @@ export class Bar {
     grown: number,
   ): void {
     const { top, isAmber, light } = this;
-    const beat = Math.floor(ms / 120);
-    const flicker = Math.floor(ms / 900) * 17;
     const fullRows = chart.rows - top;
     const firstRow = Math.max(chart.rows - Math.floor(fullRows * grown), top) + 1;
     const left = this.index * chart.pitch;
@@ -89,8 +87,8 @@ export class Bar {
       for (let x = left + 1; x < left + chart.pitch - 2; x++) {
         const luck = hash(x, y);
         const glow = pointer.glow(x, y, 9);
-        const isChanging = grown < 1 || glow > 0.3 || hash(x + flicker, y) < 0.02;
-        const glyph = pathGlyph(x, y, isChanging ? beat : undefined);
+        const isChanging = grown < 1 || glow > 0.3 || isFlickering(x, y, ms, 0.02);
+        const glyph = pathGlyph(x, y, ms, isChanging);
 
         const brightRows = fullRows * (0.22 + 0.8 * light) + 2 * hash(x >> 2, this.index);
         const isBright = row < brightRows && luck < 0.75 - row * 0.09 * (1 - light);

@@ -1,9 +1,8 @@
 import type { CellPicture } from '../../art/cells';
 import { SMALL_WORD, WIDE_WORD } from '../../art/word';
 import { cssLength } from '../../engine/css';
-import { GREEN, INK, PALE, pathGlyph } from '../../engine/glyphs';
+import { GREEN, INK, isFlickering, PALE, pathGlyph } from '../../engine/glyphs';
 import { Letters } from '../../engine/letters';
-import { hash } from '../../engine/math';
 import { Pointer } from '../../engine/pointer';
 import { Ripple } from '../../engine/ripple';
 import type { Picture } from '../../engine/stage';
@@ -58,15 +57,13 @@ export class WordPicture implements Picture {
 
   private paint(): void {
     const { letters, now, word } = this;
-    const beat = Math.floor(now / 120);
-    const flicker = Math.floor(now / 900) * 17;
     letters.clear();
     for (const { x, y, luck, level } of word.cells) {
       const age = now - STARTS_AT - (x / word.cols) * WRITE_MS - luck * MOST_DELAY_MS;
       if (age < 0) continue;
       const light = Math.max(this.wave.strength(now, x, y), this.pointer.glow(x, y, 13));
-      const isChanging = age < SETTLE_MS || light > 0.2 || hash(x + flicker, y) < 0.03;
-      const glyph = pathGlyph(x, y, isChanging ? beat : undefined);
+      const isChanging = age < SETTLE_MS || light > 0.2 || isFlickering(x, y, now, 0.03);
+      const glyph = pathGlyph(x, y, now, isChanging);
       if (level < BLOCK_LEVEL) letters.letter(x, y, INK, 0.45 + light * 0.55, glyph);
       else if (light > 0.15 + luck * 0.3) letters.block(x, y, PALE, 1, glyph, INK);
       else letters.block(x, y, INK, 1 - luck * 0.16, glyph, GREEN);

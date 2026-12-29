@@ -94,6 +94,10 @@ export class SweptPaths {
     private readonly letters: Letters,
   ) {}
 
+  isFlying(now: number): boolean {
+    return this.paths.some(({ startsAt, flyMs }) => now < startsAt + flyMs);
+  }
+
   /** Whether something hangs there to be swept. */
   isReady(now: number): boolean {
     return this.paths.some(({ startsAt, flyMs }) => now >= startsAt + flyMs);
@@ -258,9 +262,5 @@ export class SweptPaths {
     element.ariaHidden = 'true';
     this.canvas.before(element);
     return element;
-  }
-
-  isFlying(now: number): boolean {
-    return this.paths.some(({ startsAt, flyMs }) => now < startsAt + flyMs);
   }
 }

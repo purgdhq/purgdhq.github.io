@@ -1,5 +1,5 @@
 import { DRIVE, DRIVE_COLS, DRIVE_ROWS } from '../../art/drive';
-import { AMBER, GREEN, PALE, pathGlyph } from '../../engine/glyphs';
+import { AMBER, beatAt, GREEN, isFlickering, PALE, pathGlyph } from '../../engine/glyphs';
 import { Letters } from '../../engine/letters';
 import { hash } from '../../engine/math';
 import { Pointer } from '../../engine/pointer';
@@ -45,8 +45,6 @@ export class Drive implements Picture {
 
   private paint(ms: number): void {
     const { letters, pointer, light } = this;
-    const beat = Math.floor(ms / 120);
-    const flicker = Math.floor(ms / 900) * 17;
     const spin = Math.min(1, this.spinSpeed);
     letters.clear();
     for (const cell of DRIVE) {
@@ -57,7 +55,7 @@ export class Drive implements Picture {
       const isSettling = ms < appearsAt + SETTLE_MS;
       let { level } = cell;
       if (isSettling) {
-        level = 2 + Math.floor(hash(x * 3 + beat, y) * 7);
+        level = 2 + Math.floor(hash(x * 3 + beatAt(ms), y) * 7);
       } else if (part === 'platter') {
         const shine = (0.75 + spin * 2) * Math.cos(2 * cell.angle - light);
         level = 8.45 - spin * 1.6 + shine + (luck - 0.5) * 0.4;
@@ -66,8 +64,8 @@ export class Drive implements Picture {
       level = Math.min(9, level + glow * 5);
 
       const isBlurred = part === 'platter' && spin > 0.15;
-      const isChanging = isSettling || glow > 0.3 || isBlurred || hash(x + flicker, y) < 0.02;
-      const glyph = pathGlyph(x, y, isChanging ? beat : undefined);
+      const isChanging = isSettling || glow > 0.3 || isBlurred || isFlickering(x, y, ms, 0.02);
+      const glyph = pathGlyph(x, y, ms, isChanging);
       const color = part === 'arm' ? PALE : cell.isAmber ? AMBER : GREEN;
       if (level >= 7.5) letters.block(x, y, color, level >= 8.5 ? 1 : 0.8, glyph);
       else letters.letter(x, y, color, 0.2 + level * 0.11, glyph);
