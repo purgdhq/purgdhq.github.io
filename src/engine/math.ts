@@ -5,6 +5,7 @@ export const progress = (ms: number, from: number, duration: number) =>
   clamp((ms - from) / duration);
 
 export const easeOut = (t: number) => 1 - (1 - t) ** 3;
+export const easeInOut = (t: number) => t * t * (3 - 2 * t);
 
 /** A random-looking number from 0 to 1 that is always the same for the same input. */
 export function hash(a: number, b: number): number {

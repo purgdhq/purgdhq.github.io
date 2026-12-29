@@ -3,8 +3,8 @@ import { CLEANED_ON, EMPTIED_ON, type Scene } from './story';
 
 const DAYS = 28;
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-/** On a wide window the messages and the folder stand in front of these. */
-const BEHIND = [20, 21, 25, 26, 27, 28];
+/** On a wide window the message and the folder stand in front of these. */
+const BEHIND = [25, 26, 27, 28];
 
 const cleaned = ITEMS.filter((item) => !needsLook(item));
 export const RETURNED = ITEMS.find(({ name }) => name === 'npm cache')!;
@@ -13,20 +13,16 @@ const deleted = cleaned.filter((item) => item !== RETURNED);
 const totalSize = (items: Item[]) =>
   `${(items.reduce((sum, item) => sum + megabytes(item), 0) / 1000).toFixed(1)} GB`;
 
-const NOTES = {
-  plain: '',
-  trash: 'In the Trash',
-  cleaned: `${totalSize(cleaned)} cleaned`,
-  back: `${formatSize(RETURNED)} back`,
-  freed: `${totalSize(deleted)} freed`,
-};
-type DayState = keyof typeof NOTES;
+type DayState = 'future' | 'past' | 'trash' | 'cleaned' | 'back' | 'freed';
 
-function stateOf(day: number, scene: Scene): DayState {
-  if (day === CLEANED_ON) return 'cleaned';
-  if (day === scene.backOn) return 'back';
-  if (day === EMPTIED_ON && scene.isTorn) return 'freed';
-  return day > CLEANED_ON && day <= EMPTIED_ON ? 'trash' : 'plain';
+/** What a day looks like, and what stands on it. */
+function describe(day: number, scene: Scene): [state: DayState, note: string] {
+  if (day > scene.today) return ['future', ''];
+  if (day < CLEANED_ON || !scene.isCleaned) return ['past', ''];
+  if (day === CLEANED_ON) return ['cleaned', `${totalSize(cleaned)} cleaned`];
+  if (day === scene.backOn && scene.isBack) return ['back', `${formatSize(RETURNED)} back`];
+  if (day === EMPTIED_ON && scene.isEmptied) return ['freed', `${totalSize(deleted)} freed`];
+  return ['trash', `${totalSize(day <= scene.backOn ? cleaned : deleted)} in Trash`];
 }
 
 function textElement(tag: string, className: string, text = ''): HTMLElement {
@@ -36,7 +32,7 @@ function textElement(tag: string, className: string, text = ''): HTMLElement {
   return element;
 }
 
-/** Every day on which the npm cache lies in the Trash is a button that brings it back. */
+/** Every day on which the npm cache can come back from the Trash is a button. */
 class Day {
   readonly element: HTMLElement;
   private readonly note = textElement('span', 'day-note');
@@ -57,16 +53,18 @@ class Day {
     this.element.addEventListener('click', () => onPick(number));
   }
 
-  show(state: DayState): void {
+  show(scene: Scene): void {
+    this.element.classList.toggle('is-today', this.number === scene.today);
+    const [state, note] = describe(this.number, scene);
+    if (note !== this.note.textContent) this.note.textContent = note;
     if (state === this.state) return;
     if (this.state) this.element.classList.remove(`is-${this.state}`);
     this.element.classList.add(`is-${state}`);
-    this.note.textContent = NOTES[state];
     this.state = state;
   }
 }
 
-/** A month of days, with the messages that open on it. */
+/** A month that shows what lies in the Trash on each day so far. */
 export class Calendar {
   private readonly days: Day[];
 
@@ -92,12 +90,12 @@ export class Calendar {
   }
 
   show(scene: Scene): void {
-    for (const day of this.days) day.show(stateOf(day.number, scene));
+    for (const day of this.days) day.show(scene);
     const { classList } = this.element;
     classList.toggle('is-told', scene.isTold);
     classList.toggle('is-asking', scene.isAsking);
     classList.toggle('is-pressed', scene.isPressed);
-    classList.toggle('is-torn', scene.isTorn);
+    classList.toggle('is-torn', scene.isEmptied);
     classList.toggle('is-deleted', scene.isDeleted);
   }
 

@@ -1,91 +1,122 @@
-/** The month: something is cleaned on one day, and the Trash is emptied two weeks later. */
+/** The month: things are cleaned on one day, one of them comes back later, and then the Trash is emptied. */
 export const CLEANED_ON = 9;
 export const EMPTIED_ON = 23;
-const BACK_ON = 18;
+const USUALLY_BACK_ON = 18;
 
-/** Milliseconds from the start of a round. */
-const LIFTS_AT = 300;
-const LANDS_AT = 1900;
-const ASKS_AT = 4900;
-const PRESSES_AT = 6750;
-const TEARS_AT = 7200;
-const DELETED_AT = 8000;
-const ENDS_AT = 11500;
-const ROUND_MS = 12000;
+const FIRST_ROUND_AT = 900;
+const QUICK_DAY_MS = 80;
+const DAY_MS = 140;
+const LEAVES_AT = 900;
+const LEFT_AT = 2300;
+const DAYS_PASS_AT = 3200;
 
-/** What the visitor picked is a shorter round: it comes back, and nothing is deleted. */
-const PICKED_ENDS_AT = 7000;
-const PICKED_ROUND_MS = 7900;
+/** When things happen in a round, in milliseconds from its start. It depends on the day the npm cache comes back. */
+function timetable(backOn: number) {
+  const liftsAt = DAYS_PASS_AT + (backOn - CLEANED_ON) * DAY_MS + 300;
+  const landsAt = liftsAt + 1600;
+  const daysPassAgainAt = landsAt + 2700;
+  const asksAt = daysPassAgainAt + (EMPTIED_ON - backOn) * DAY_MS + 300;
+  const pressesAt = asksAt + 1900;
+  const tearsAt = pressesAt + 400;
+  const deletedAt = tearsAt + 800;
+  const endsAt = deletedAt + 2600;
+  const nextRoundAt = endsAt + 700;
+  return {
+    liftsAt,
+    landsAt,
+    daysPassAgainAt,
+    asksAt,
+    pressesAt,
+    tearsAt,
+    deletedAt,
+    endsAt,
+    nextRoundAt,
+  };
+}
 
-const FIRST_ROUND_AT = 2400;
+export interface Flight {
+  day: number;
+  /** 0 on the day, 1 in the folder. */
+  position: number;
+}
 
-/** What can be seen at one moment. */
+/** What can be seen at one moment. Everything follows from what day it is. */
 export interface Scene {
-  /** The day on which the npm cache comes back, once it has. */
-  backOn: number | null;
-  /** The day it flies from, and how far it has come, 0 to 1. */
-  flight: { from: number; progress: number } | null;
+  /** 0 before the month starts. */
+  today: number;
+  backOn: number;
+  flight: Flight | null;
+  isFolderOpen: boolean;
+  isCleaned: boolean;
+  isBack: boolean;
   isTold: boolean;
   isAsking: boolean;
   isPressed: boolean;
-  isTorn: boolean;
+  isEmptied: boolean;
   isDeleted: boolean;
-  /** Milliseconds since it landed in the folder, and until the next round. Negative before that. */
-  sinceLanding: number;
-  untilNext: number;
 }
 
-/** Tells the same story again and again: the npm cache comes back, and the rest is deleted for good. */
+/** Lets a month pass, again and again. */
 export class Story {
   private startedAt = FIRST_ROUND_AT;
-  private pickedDay: number | null = null;
+  private backOn = USUALLY_BACK_ON;
 
-  /** Brings the npm cache back on this day. Afterwards the story starts again. */
+  /** Goes to this day, on which the npm cache comes back. From there the month goes on. */
   pick(day: number, now: number): void {
-    this.pickedDay = day;
-    this.startedAt = now;
+    this.backOn = day;
+    this.startedAt = now - timetable(day).liftsAt + 200;
   }
 
   at(now: number): Scene {
-    if (this.pickedDay !== null && now - this.startedAt >= PICKED_ROUND_MS) {
-      this.pickedDay = null;
-      this.startedAt += PICKED_ROUND_MS;
+    const { nextRoundAt } = timetable(this.backOn);
+    if (now - this.startedAt >= nextRoundAt) {
+      this.startedAt = now;
+      this.backOn = USUALLY_BACK_ON;
     }
-    const isPicked = this.pickedDay !== null;
-    const roundMs = isPicked ? PICKED_ROUND_MS : ROUND_MS;
-    const endsAt = isPicked ? PICKED_ENDS_AT : ENDS_AT;
-    const sinceStart = now - this.startedAt;
-    const t = sinceStart < 0 ? sinceStart : sinceStart % roundMs;
-    const day = this.pickedDay ?? BACK_ON;
-    const during = (from: number, to = endsAt) => t >= from && t < to;
-    const inStory = (from: number, to = endsAt) => !isPicked && during(from, to);
-    return {
-      backOn: during(LIFTS_AT) ? day : null,
-      flight: during(LIFTS_AT, LANDS_AT)
-        ? { from: day, progress: (t - LIFTS_AT) / (LANDS_AT - LIFTS_AT) }
-        : null,
-      isTold: during(LANDS_AT),
-      isAsking: inStory(ASKS_AT, TEARS_AT),
-      isPressed: inStory(PRESSES_AT, TEARS_AT - 150),
-      isTorn: inStory(TEARS_AT),
-      isDeleted: inStory(DELETED_AT),
-      sinceLanding: t - LANDS_AT,
-      untilNext: roundMs - t,
-    };
+    return this.sceneAt(now - this.startedAt);
   }
 
   /** The moment to show without animations: it is back, and the message tells so. */
   still(): Scene {
+    return this.sceneAt(timetable(this.backOn).landsAt);
+  }
+
+  private sceneAt(t: number): Scene {
+    const { backOn } = this;
+    const times = timetable(backOn);
+    const during = (from: number, to = times.endsAt) => t >= from && t < to;
+    const isLeaving = during(LEAVES_AT, LEFT_AT);
+    const isReturning = during(times.liftsAt, times.landsAt);
+    let flight: Flight | null = null;
+    if (isLeaving) {
+      flight = { day: CLEANED_ON, position: 1 - (t - LEAVES_AT) / (LEFT_AT - LEAVES_AT) };
+    } else if (isReturning) {
+      const position = (t - times.liftsAt) / (times.landsAt - times.liftsAt);
+      flight = { day: backOn, position };
+    }
     return {
-      backOn: this.pickedDay ?? BACK_ON,
-      flight: null,
-      isTold: true,
-      isAsking: false,
-      isPressed: false,
-      isTorn: false,
-      isDeleted: false,
-      sinceLanding: 1000,
-      untilNext: 1000,
+      today: during(0) ? this.dayAt(t) : 0,
+      backOn,
+      flight,
+      isFolderOpen: during(0, LEFT_AT - 500) || during(times.liftsAt - 300, times.landsAt),
+      isCleaned: during(LEFT_AT),
+      isBack: during(times.landsAt),
+      isTold: during(times.landsAt, times.daysPassAgainAt),
+      isAsking: during(times.asksAt, times.tearsAt),
+      isPressed: during(times.pressesAt, times.pressesAt + 250),
+      isEmptied: during(times.tearsAt),
+      isDeleted: during(times.deletedAt),
     };
+  }
+
+  private dayAt(t: number): number {
+    const { backOn } = this;
+    const { daysPassAgainAt } = timetable(backOn);
+    const daysSince = (from: number, dayMs: number) => Math.floor((t - from) / dayMs);
+    if (t < DAYS_PASS_AT) return Math.min(CLEANED_ON, 1 + daysSince(0, QUICK_DAY_MS));
+    if (t < daysPassAgainAt) {
+      return Math.min(backOn, CLEANED_ON + 1 + daysSince(DAYS_PASS_AT, DAY_MS));
+    }
+    return Math.min(EMPTIED_ON, backOn + 1 + daysSince(daysPassAgainAt, DAY_MS));
   }
 }
