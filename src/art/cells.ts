@@ -13,6 +13,13 @@ export interface Cell {
   level: number;
 }
 
+/** From this level on a cell is a block, and from `FRAMED_LEVEL` on a letter in a frame. */
+export const BLOCK_LEVEL = 8;
+export const FRAMED_LEVEL = 7.5;
+
+/** Cells that become blocks, in green or amber. */
+const BRIGHT = /[89hi]/;
+
 function parseCell(character: string, x: number, y: number): Cell {
   const isAmber = character >= 'a';
   return {
@@ -47,10 +54,16 @@ export const parsePictures = (text: string): CellPicture[] =>
     });
 
 /** Reads a grid of characters: 0 is empty, 1 to 9 is a brightness, and a to i the same in amber. */
-export const parseCells = (grid: string): Cell[] =>
-  grid
-    .trimEnd()
-    .split('\n')
-    .flatMap((row, y) =>
-      [...row].flatMap((character, x) => (character === '0' ? [] : [parseCell(character, x, y)])),
-    );
+export function parseCells(grid: string): Cell[] {
+  const rows = grid.trimEnd().split('\n');
+  const isBright = (x: number, y: number) => BRIGHT.test(rows[y]?.[x] ?? '');
+  return rows.flatMap((row, y) =>
+    [...row].flatMap((character, x) => {
+      if (character === '0') return [];
+      const cell = parseCell(character, x, y);
+      const isAtShadow = isBright(x, y) && !(isBright(x + 1, y) && isBright(x, y + 1));
+      if (cell.part === 'body' && isAtShadow && cell.luck < 0.7) cell.level = FRAMED_LEVEL;
+      return [cell];
+    }),
+  );
+}

@@ -14,21 +14,21 @@ export interface Spot {
 }
 
 const PLACES = [
-  { angle: 22, radius: 14, size: 2.4 },
-  { angle: 40, radius: 21, size: 3.1 },
-  { angle: 68, radius: 13, size: 1.9 },
-  { angle: 84, radius: 20, size: 3.4 },
-  { angle: 112, radius: 16, size: 2.6 },
-  { angle: 130, radius: 22, size: 2 },
-  { angle: 156, radius: 14, size: 2.9 },
-  { angle: 176, radius: 20, size: 4.4, isAmber: true },
-  { angle: 206, radius: 13, size: 2.1 },
-  { angle: 222, radius: 21, size: 3.3 },
-  { angle: 246, radius: 16, size: 2.4 },
-  { angle: 266, radius: 21.5, size: 2.7 },
-  { angle: 288, radius: 14, size: 3 },
-  { angle: 310, radius: 20, size: 3.5 },
-  { angle: 334, radius: 15, size: 2.2 },
+  { angle: 22, radius: 11.1, size: 1.9 },
+  { angle: 40, radius: 16.7, size: 2.5 },
+  { angle: 68, radius: 10.3, size: 1.5 },
+  { angle: 84, radius: 15.9, size: 2.7 },
+  { angle: 112, radius: 12.7, size: 2.1 },
+  { angle: 130, radius: 17.5, size: 1.6 },
+  { angle: 156, radius: 11.1, size: 2.3 },
+  { angle: 176, radius: 15.9, size: 3.5, isAmber: true },
+  { angle: 206, radius: 10.3, size: 1.7 },
+  { angle: 222, radius: 16.7, size: 2.6 },
+  { angle: 246, radius: 12.7, size: 1.9 },
+  { angle: 266, radius: 17.1, size: 2.1 },
+  { angle: 288, radius: 11.1, size: 2.4 },
+  { angle: 310, radius: 15.9, size: 2.8 },
+  { angle: 334, radius: 11.9, size: 1.8 },
 ];
 
 export const SPOTS: Spot[] = PLACES.map(({ angle, radius, size, isAmber = false }, id) => ({

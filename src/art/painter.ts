@@ -1,7 +1,7 @@
 import { INK, isFlickering, pathGlyph } from '../engine/glyphs';
 import type { Letters } from '../engine/letters';
 import type { Pointer } from '../engine/pointer';
-import type { Cell } from './cells';
+import { BLOCK_LEVEL, type Cell, FRAMED_LEVEL } from './cells';
 
 const SETTLE_MS = 400;
 
@@ -25,7 +25,7 @@ export class Painter {
       const y = cell.y + top;
       const age = this.ageOf(cell, pictureRows);
       if (!this.letters.contains(x, y) || age < 0) continue;
-      const glow = this.pointer.glow(x, y, Math.min(10, this.letters.cols / 4));
+      const glow = this.pointer.glow(x, y, 8);
       const level = Math.min(9, cell.level + glow * 5);
       const glyph = this.glyphAt(cell, x, y, age, glow);
       if (cell.isAmber) this.drawCell(x, y, level, glyph, accent, INK);
@@ -45,7 +45,7 @@ export class Painter {
     return pathGlyph(x, y, now, isChanging);
   }
 
-  /** Bright cells are blocks, dark ones only a letter. */
+  /** Bright cells are blocks, their edges at a shadow have a frame, and dark ones are only a letter. */
   drawCell(
     x: number,
     y: number,
@@ -54,10 +54,8 @@ export class Painter {
     ink = this.ink,
     paper = this.paper,
   ): void {
-    if (level >= 7.5) {
-      this.letters.block(x, y, ink, Math.min(1, 0.72 + (level - 7.5) * 0.2), glyph, paper);
-    } else {
-      this.letters.letter(x, y, ink, 0.16 + level * 0.1, glyph);
-    }
+    if (level >= BLOCK_LEVEL) this.letters.block(x, y, ink, 1, glyph, paper);
+    else if (level >= FRAMED_LEVEL) this.letters.box(x, y, ink, 1, glyph);
+    else this.letters.letter(x, y, ink, 0.2 + level * 0.11, glyph);
   }
 }

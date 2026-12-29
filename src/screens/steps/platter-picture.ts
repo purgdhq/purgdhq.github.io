@@ -1,4 +1,4 @@
-import { DRIVE, DRIVE_ROWS, type DriveCell, onPlatter } from '../../art/drive';
+import { DRIVE, DRIVE_COLS, DRIVE_ROWS, type DriveCell, onPlatter } from '../../art/drive';
 import { AMBER, BLANK, GREEN, INK, PALE } from '../../engine/glyphs';
 import { clamp, easeOut, hash, progress } from '../../engine/math';
 import type { Deck } from './deck';
@@ -34,23 +34,21 @@ abstract class PlatterPicture extends StepPicture {
   private extraTurn = 0;
   private push = 0;
 
-  /** Draws a place where something lies, or returns how bright the bare platter is there. */
+  /** Draws a place where something lies. False if the bare platter shows there. */
   protected abstract drawSpot(
     x: number,
     y: number,
     point: PlatterPoint,
     glyph: number,
     isStill: boolean,
-  ): number | null;
+  ): boolean;
   /** Whether the pointer changes a spot when it is at this place on the platter. */
   protected abstract isTouching(spot: Spot, x: number, y: number, turn: number): boolean;
-  protected abstract bareAlpha(point: PlatterPoint): number;
+  protected abstract drawBare(x: number, y: number, point: PlatterPoint, glyph: number): void;
   protected abstract readonly armColor: number;
-  protected abstract readonly bareLetterAlpha: number;
 
   protected place(textRows: number): void {
-    const { cols } = this.letters;
-    this.left = Math.round((cols - 81) * (cols > 81 ? 0.5 : 0.18));
+    this.left = Math.round((this.letters.cols - DRIVE_COLS) / 2);
     this.top = Math.max(textRows, this.letters.rows - DRIVE_ROWS);
   }
 
@@ -91,7 +89,7 @@ abstract class PlatterPicture extends StepPicture {
     const age = this.painter.ageOf(cell, DRIVE_ROWS);
     if (!this.letters.contains(x, y) || age < 0) return;
 
-    const glow = this.pointer.glow(x, y, 10);
+    const glow = this.pointer.glow(x, y, 8);
     const glyph = this.painter.glyphAt(cell, x, y, age, glow);
     if (cell.part === 'arm') {
       this.painter.drawCell(x, y, 9, glyph, this.armColor);
@@ -130,17 +128,14 @@ abstract class PlatterPicture extends StepPicture {
     glyph: number,
     isStill: boolean,
   ): void {
-    const alpha = point.spot ? this.drawSpot(x, y, point, glyph, isStill) : this.bareAlpha(point);
-    if (alpha === null) return;
-    this.letters.block(x, y, GREEN, alpha, BLANK);
-    this.letters.letter(x, y, this.painter.ink, this.bareLetterAlpha, glyph);
+    if (point.spot && this.drawSpot(x, y, point, glyph, isStill)) return;
+    this.drawBare(x, y, point, glyph);
   }
 }
 
 /** Step 1: things on the disk are found. */
 export class ScanPicture extends PlatterPicture {
   protected readonly armColor = PALE;
-  protected readonly bareLetterAlpha = 0.4;
 
   constructor(deck: Deck, index: number) {
     super(deck, index, GREEN, INK);
@@ -152,27 +147,26 @@ export class ScanPicture extends PlatterPicture {
     point: PlatterPoint,
     glyph: number,
     isStill: boolean,
-  ): number | null {
+  ): boolean {
     const isFound = point.passes < 1 || isStill || this.touched.has(point.spot!, this.now);
-    if (!isFound) return 0.1;
+    if (!isFound) return false;
     const color = point.spot!.isAmber ? AMBER : GREEN;
     this.painter.drawCell(x, y, 9, glyph, point.sinceArm < 14 ? PALE : color);
-    return null;
+    return true;
   }
 
   protected isTouching(spot: Spot, x: number, y: number): boolean {
-    return Math.hypot(x - spot.x, y - spot.y) < spot.size + 2.5;
+    return Math.hypot(x - spot.x, y - spot.y) < spot.size + 2;
   }
 
-  protected bareAlpha({ shine }: PlatterPoint): number {
-    return 0.24 + shine * 0.16;
+  protected drawBare(x: number, y: number, { shine }: PlatterPoint, glyph: number): void {
+    this.letters.block(x, y, GREEN, 0.25 + shine * 0.12, glyph, GREEN);
   }
 }
 
 /** Step 3: the arm wipes the disk clean, except for the amber spot. Later the others grow back, one by one. */
 export class CleanPicture extends PlatterPicture {
   protected readonly armColor = INK;
-  protected readonly bareLetterAlpha = 0.45;
   /** What touches have left of each spot, 0 to 1. */
   private readonly untouched = SPOTS.map(() => 1);
 
@@ -186,19 +180,19 @@ export class CleanPicture extends PlatterPicture {
     point: PlatterPoint,
     glyph: number,
     isStill: boolean,
-  ): number | null {
+  ): boolean {
     const spot = point.spot!;
     if (spot.isAmber) {
       this.painter.drawCell(x, y, 8.9, glyph, AMBER, INK);
-      return null;
+      return true;
     }
     const passes = point.passes + (spot.angle - point.angle) / 360;
     const isWiped = point.passes < 1 || isStill;
     if (isWiped || distanceIn(spot, point.x, point.y) >= this.grown(spot, passes)) {
-      return this.bareAlpha(point);
+      return false;
     }
     this.painter.drawCell(x, y, 8.9, glyph);
-    return null;
+    return true;
   }
 
   /** Only a spot that has fully grown can be wiped away, so that each gets to be seen. */
@@ -220,8 +214,7 @@ export class CleanPicture extends PlatterPicture {
     return easeOut(Math.min(sinceArm, this.untouched[spot.id]));
   }
 
-  protected bareAlpha({ shine, sinceArm }: PlatterPoint): number {
-    const justWiped = sinceArm < 90 ? (1 - sinceArm / 90) * 0.4 : 0;
-    return Math.min(1, 0.5 + shine * 0.22 + justWiped);
+  protected drawBare(x: number, y: number, { sinceArm }: PlatterPoint, glyph: number): void {
+    this.letters.block(x, y, GREEN, 1, sinceArm < 60 ? BLANK : glyph, INK);
   }
 }

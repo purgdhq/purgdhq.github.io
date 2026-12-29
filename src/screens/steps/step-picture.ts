@@ -1,8 +1,7 @@
-import { DRIVE_ROWS } from '../../art/drive';
+import { DRIVE_COLS, DRIVE_ROWS } from '../../art/drive';
 import { Painter } from '../../art/painter';
 import { reducedMotion } from '../../engine/css';
 import { Letters } from '../../engine/letters';
-import { clamp } from '../../engine/math';
 import { Pointer } from '../../engine/pointer';
 import type { Picture } from '../../engine/stage';
 import type { Deck } from './deck';
@@ -10,6 +9,8 @@ import type { Deck } from './deck';
 /** The moment to show without animations: the first item is up and has its plain name. */
 const STILL_MS = 55_000;
 const SMALLEST_CELL = 3.9;
+/** The drive with some room beside it. */
+const FEWEST_COLS = DRIVE_COLS + 8;
 
 /** What the pictures in the three cards share: their size, their colors and their clock. */
 export abstract class StepPicture implements Picture {
@@ -29,7 +30,7 @@ export abstract class StepPicture implements Picture {
   ) {
     this.card = deck.cards[index];
     this.canvas = this.card.querySelector('canvas')!;
-    this.letters = new Letters(this.canvas, 81, 1.4);
+    this.letters = new Letters(this.canvas, DRIVE_COLS, 1.4);
     this.pointer = new Pointer(this.letters);
     this.painter = new Painter(this.letters, this.pointer, ink, paper);
     this.card.addEventListener('click', () => {
@@ -60,9 +61,8 @@ export abstract class StepPicture implements Picture {
         return text.offsetTop + text.offsetHeight;
       }),
     );
-    const colsForShape = clamp(81 - (0.79 - width / height) * 85, 64, 81);
     const colsToFit = (DRIVE_ROWS * letters.ratio * width) / Math.max(1, height - this.textBottom);
-    letters.cols = Math.round(Math.max(colsForShape, Math.min(colsToFit, width / SMALLEST_CELL)));
+    letters.cols = Math.round(Math.max(FEWEST_COLS, Math.min(colsToFit, width / SMALLEST_CELL)));
     letters.fit();
     this.place(Math.ceil(this.textBottom / letters.rowHeight));
   }

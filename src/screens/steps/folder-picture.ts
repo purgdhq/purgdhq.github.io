@@ -1,4 +1,4 @@
-import { FOLDER_FRAMES, FOLDER_ROWS } from '../../art/folder';
+import { FOLDER_COLS, FOLDER_FRAMES, FOLDER_ROWS } from '../../art/folder';
 import { type Item, ITEMS, needsLook } from '../../data/items';
 import { reducedMotion } from '../../engine/css';
 import { AMBER, beatAt, GREEN, INK } from '../../engine/glyphs';
@@ -14,7 +14,7 @@ const LEAVES_AT = 2050;
 /** Between these an item is up and can be read. */
 const [STILL_FROM, STILL_TO] = [550, 1850];
 /** Rows from the top of the picture to the mouth of the folder. */
-const MOUTH = 6.8;
+const MOUTH = 5.4;
 
 /** Step 2: things rise from a folder, get a name one can understand, and go left or right. */
 export class FolderPicture extends StepPicture {
@@ -37,9 +37,9 @@ export class FolderPicture extends StepPicture {
 
   protected place(textRows: number): void {
     const { cols, cell, rowHeight } = this.letters;
-    this.left = Math.round(cols / 2 - 38);
-    this.top = Math.max(textRows + 5, this.letters.rows - 40);
-    this.labelSize = clamp(cell * 2.8, 11, 17);
+    this.left = Math.round((cols - FOLDER_COLS) / 2);
+    this.top = Math.max(textRows + 4, this.letters.rows - 32);
+    this.labelSize = clamp(cell * 2.3, 11, 17);
     this.slot.style.fontSize = `${this.labelSize}px`;
     this.slot.style.height = `${(this.top + MOUTH) * rowHeight}px`;
   }

@@ -60,7 +60,7 @@ export class Drive implements Picture {
         const shine = (0.75 + spin * 2) * Math.cos(2 * cell.angle - light);
         level = 8.45 - spin * 1.6 + shine + (luck - 0.5) * 0.4;
       }
-      const glow = pointer.glow(x, y, 6);
+      const glow = pointer.glow(x, y, 7.5);
       level = Math.min(9, level + glow * 5);
 
       const isBlurred = part === 'platter' && spin > 0.15;
