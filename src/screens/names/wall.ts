@@ -128,12 +128,12 @@ export class Wall implements Picture {
 
         const luck = hash(x, y);
         const ring = this.ringAt(ms, x, y);
-        const light = Math.max(ring * 0.67, pointer.glow(x, y, 10.4)) * (isTall ? 0.8 : 1);
+        const light = Math.max(ring * 0.54, pointer.glow(x, y, 10.4) * (isTall ? 0.8 : 1));
         const isChanging =
           ms < THIN_OUT_AT + luck * THIN_OUT_MS || light > 0.3 || hash(x + flicker, y) < 0.015;
         const glyph = pathGlyph(x, y, isChanging ? beat : undefined);
         if ((luck < 0.42 && luck > thinned * 0.42) || ring > 0.35 + luck * 0.5) {
-          letters.block(x, y, GREEN, ring && isTall ? 0.46 : 0.57, glyph);
+          letters.block(x, y, GREEN, ring ? 0.46 : 0.57, glyph);
         } else {
           const rest = word < 0.16 ? 0.55 : 0.17;
           const alpha = 0.41 + (rest - 0.41) * thinned + light * 0.7;
