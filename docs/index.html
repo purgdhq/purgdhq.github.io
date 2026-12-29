@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>purgd docs</title>
+    <meta
+      name="description"
+      content="How to install and use purgd, bring things back and write your own rules. Every command on one page."
+    />
+    <meta name="theme-color" content="#e0f7e6" />
+    <link rel="canonical" href="https://purgdhq.github.io/docs/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://purgdhq.github.io/docs/" />
+    <meta property="og:title" content="purgd docs" />
+    <meta
+      property="og:description"
+      content="How to install and use purgd, bring things back and write your own rules. Every command on one page."
+    />
+    <meta property="og:image" content="https://purgdhq.github.io/social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/reading/reading.css" />
+    <script type="module" src="/src/reading/main.ts"></script>
+  </head>
+  <body>
+    <div class="screen" id="docs">
+      <div class="inner">
+        <!-- header -->
+        <header>
+          <h1>Five short answers.<br />Then every command.</h1>
+          <p>Pick one, or read from the top.</p>
+        </header>
+        <nav class="questions" aria-label="On this page">
+          <a class="question" href="#install"
+            ><b aria-hidden="true">1</b><span class="name">Install it</span
+            ><span class="answer">One command, no sudo.</span><canvas aria-hidden="true"></canvas
+          ></a>
+          <a class="question is-open" href="#first-clean"
+            ><b aria-hidden="true">2</b><span class="name">Your first clean</span
+            ><span class="answer">See it, then say yes.</span><canvas aria-hidden="true"></canvas
+          ></a>
+          <a class="question" href="#bring-back"
+            ><b aria-hidden="true">3</b><span class="name">Bring something back</span
+            ><span class="answer">It’s in your Trash.</span><canvas aria-hidden="true"></canvas
+          ></a>
+          <a class="question" href="#rules"
+            ><b aria-hidden="true">4</b><span class="name">Make your own rules</span
+            ><span class="answer">Protect it, or let it age.</span
+            ><canvas aria-hidden="true"></canvas
+          ></a>
+          <a class="question" href="#never"
+            ><b aria-hidden="true">5</b><span class="name">What it never touches</span
+            ><span class="answer">Your files stay yours.</span><canvas aria-hidden="true"></canvas
+          ></a>
+        </nav>
+        <main class="chapters">
+          <section class="chapter" id="install">
+            <h2>Install it</h2>
+            <div class="text">
+              <p>
+                Paste this in your terminal. It installs purgd for your user only, without sudo.
+              </p>
+              <div class="command">
+                <code
+                  >curl -fsSL https://raw.githubusercontent.com/purgdhq/purgd/main/install.sh |
+                  sh</code
+                ><button aria-live="polite">Copy</button>
+              </div>
+              <p>
+                It checks the download, then puts purgd in <code>~/.local/bin</code>. To uninstall,
+                delete <code>~/.local/bin/purgd</code>.
+              </p>
+            </div>
+          </section>
+          <section class="chapter" id="first-clean">
+            <h2>Your first clean</h2>
+            <div class="text">
+              <p>Start with a scan. It only looks, and changes nothing.</p>
+              <div class="command">
+                <code>purgd scan</code><button aria-live="polite">Copy</button>
+              </div>
+              <p>Not sure about something? Ask what it is, and what happens if it goes.</p>
+              <div class="command">
+                <code>purgd explain npm</code><button aria-live="polite">Copy</button>
+              </div>
+              <p>
+                Then clean. You see the plan first, untick what you want to keep, and press Enter.
+              </p>
+              <div class="command">
+                <code>purgd clean</code><button aria-live="polite">Copy</button>
+              </div>
+            </div>
+          </section>
+          <section class="chapter" id="bring-back">
+            <h2>Bring something back</h2>
+            <div class="text">
+              <p>
+                Cleaning moves things to your Trash. Pick one there and press <kbd>r</kbd> to
+                restore it.
+              </p>
+              <div class="command">
+                <code>purgd trash</code><button aria-live="polite">Copy</button>
+              </div>
+              <p>
+                They still take space until you delete them. That always asks first, and can’t be
+                undone.
+              </p>
+            </div>
+          </section>
+          <section class="chapter" id="rules">
+            <h2>Make your own rules</h2>
+            <div class="text">
+              <p>
+                Write them in <code>~/.config/purgd/rules.toml</code>. This one keeps purgd away
+                from a folder:
+              </p>
+              <pre>
+[[entry]]
+path = "~/dev/my-app"
+protect = true</pre>
+              <p>This one makes a folder safe to clean after 30 days without a change:</p>
+              <pre>
+[[entry]]
+name = "Old exports"
+path = "~/exports"
+verdict = "safe"
+older-than-days = 30</pre>
+              <p>Then look for mistakes.</p>
+              <div class="command">
+                <code>purgd rules check</code><button aria-live="polite">Copy</button>
+              </div>
+            </div>
+          </section>
+          <section class="chapter" id="never">
+            <h2>What it never touches</h2>
+            <div class="text">
+              <p>
+                Your documents, your photos, the apps you use and system folders are never cleaned.
+              </p>
+              <p>
+                Private places such as <code>~/.ssh</code>, keyrings and browser profiles are only
+                measured. purgd never lists what is inside.
+              </p>
+              <p>It works offline and sends nothing anywhere.</p>
+            </div>
+          </section>
+          <section class="chapter" id="commands">
+            <h2>Every command</h2>
+            <dl>
+              <div>
+                <dt><code>purgd scan</code></dt>
+                <dd>See what takes space</dd>
+              </div>
+              <div>
+                <dt><code>purgd explain &lt;item&gt;</code></dt>
+                <dd>What it is, and what happens if it goes</dd>
+              </div>
+              <div>
+                <dt><code>purgd clean</code></dt>
+                <dd>See the plan, then say yes</dd>
+              </div>
+              <div>
+                <dt><code>purgd clean --yes</code></dt>
+                <dd>Move everything safe without asking</dd>
+              </div>
+              <div>
+                <dt><code>purgd clean --review &lt;item&gt;</code></dt>
+                <dd>Also offer an item that needs a look</dd>
+              </div>
+              <div>
+                <dt><code>purgd trash</code></dt>
+                <dd>Restore or delete what purgd moved</dd>
+              </div>
+              <div>
+                <dt><code>purgd history</code></dt>
+                <dd>What was cleaned, and when</dd>
+              </div>
+              <div>
+                <dt><code>purgd rules</code></dt>
+                <dd>See your own rules</dd>
+              </div>
+            </dl>
+          </section>
+        </main>
+        <!-- footer -->
+      </div>
+    </div>
+  </body>
+</html>

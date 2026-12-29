@@ -7,10 +7,11 @@ TypeScript and CSS, built with Vite. No framework.
 
 ```sh
 npm install
-npm run dev      # the site with live reload
-npm run check    # types and formatting
-npm run format   # formats everything
-npm run build    # the finished site in dist/
+npm run dev       # the site with live reload
+npm run check     # types and formatting
+npm run format    # formats everything
+npm run build     # the finished site in dist/
+npm run changelog # gets the latest changelog of purgd for the What's new page
 ```
 
 ## Credits

@@ -5,14 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && tsc -p build && vite build",
     "preview": "vite preview",
     "format": "prettier --write .",
-    "check": "tsc && prettier --check .",
-    "test": "playwright test"
+    "check": "tsc && tsc -p build && prettier --check .",
+    "test": "playwright test",
+    "changelog": "curl -fsSL -o build/changelog.md https://raw.githubusercontent.com/purgdhq/purgd/main/CHANGELOG.md"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"

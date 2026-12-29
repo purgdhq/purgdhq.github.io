@@ -67,3 +67,14 @@ export function parseCells(grid: string): Cell[] {
     }),
   );
 }
+
+/** Cells without the empty space around them. */
+export function crop(cells: Cell[]): CellPicture {
+  const left = Math.min(...cells.map(({ x }) => x));
+  const top = Math.min(...cells.map(({ y }) => y));
+  return {
+    cells: cells.map((cell) => ({ ...cell, x: cell.x - left, y: cell.y - top })),
+    cols: Math.max(...cells.map(({ x }) => x)) - left + 1,
+    rows: Math.max(...cells.map(({ y }) => y)) - top + 1,
+  };
+}
