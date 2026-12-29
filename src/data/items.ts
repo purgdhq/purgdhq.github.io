@@ -23,8 +23,7 @@ export const ITEMS: Item[] = [
     note: 'Downloaded again when you open them.',
     facts: [
       ['What it is', 'Pictures, videos and files from your chats.'],
-      ['If removed', 'Downloaded again when you open them.'],
-      ['Comes back', 'Yes, as you use it.'],
+      ['If it goes', 'Downloaded again when you open them.'],
     ],
   },
   {
@@ -37,10 +36,9 @@ export const ITEMS: Item[] = [
     facts: [
       ['What it is', 'Packages that npm downloaded.'],
       [
-        'If removed',
+        'If it goes',
         'Downloaded again when needed. Until then npm can’t install without internet.',
       ],
-      ['Comes back', 'Yes, as you use it.'],
     ],
   },
   {
@@ -53,10 +51,9 @@ export const ITEMS: Item[] = [
     facts: [
       ['What it is', 'Rust packages that Cargo downloaded.'],
       [
-        'If removed',
+        'If it goes',
         'Downloaded again on the next build. Until then you can’t build without internet.',
       ],
-      ['Comes back', 'Yes, as you use it.'],
     ],
   },
   {
@@ -69,7 +66,7 @@ export const ITEMS: Item[] = [
     facts: [
       ['What it is', 'What Cargo built for this project.'],
       ['Why ask', 'Only you know whether you still work on this project.'],
-      ['If removed', 'The next build starts from nothing, which can take a while.'],
+      ['If it goes', 'The next build starts from nothing, which can take a while.'],
     ],
   },
   {
@@ -81,8 +78,7 @@ export const ITEMS: Item[] = [
     note: 'Websites load slower once.',
     facts: [
       ['What it is', 'Parts of websites you visited.'],
-      ['If removed', 'Websites load slower once.'],
-      ['Comes back', 'Yes, as you use it.'],
+      ['If it goes', 'Websites load slower once.'],
     ],
   },
 ];

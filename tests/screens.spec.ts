@@ -16,25 +16,26 @@ test('the button copies the install command', async ({ page }) => {
 });
 
 test('nothing moves while the terminal plays', async ({ page }) => {
+  test.setTimeout(60_000);
   await open(page, 'trash');
-  await page.locator('.demo-tab').nth(1).click();
+  await page.locator('.demo-tab').nth(0).click();
   const terminal = page.locator('.terminal');
-  await expect(terminal).toContainText('purgd clean');
+  await expect(terminal).toContainText('purgd scan');
   const places = () =>
     terminal.evaluate((element) =>
       [...element.children].map((row) => Math.round(row.getBoundingClientRect().top)),
     );
-  await expect(terminal).toContainText('Telegram media');
+  await expect(terminal).toContainText('npm cache');
   const before = await places();
-  await expect(terminal).toContainText('Moved 6.0 GB, 16 items to the Trash', { timeout: 20_000 });
+  await expect(terminal).toContainText('Moved 5.6 GB, 10 items to the Trash', { timeout: 40_000 });
   expect(await places()).toEqual(before);
 });
 
 test('the terminal shows its result at once without animations', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'trash');
-  await page.locator('.demo-tab').nth(2).click();
-  await expect(page.locator('.terminal')).toContainText('Restored 1.1 GB, 1 item', {
+  await page.locator('.demo-tab').nth(1).click();
+  await expect(page.locator('.terminal')).toContainText('Restored 650 MB, 1 item', {
     timeout: 500,
   });
 });

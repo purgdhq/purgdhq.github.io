@@ -153,7 +153,7 @@
               <canvas aria-hidden="true"></canvas>
               <div class="slot" aria-hidden="true"><span class="slot-label" hidden></span></div>
               <h3>2. Explain</h3>
-              <code>purgd explain</code>
+              <code>purgd explain npm</code>
               <p>Read what an item is, and what happens if it goes.</p>
             </div>
             <div class="step step-clean">
@@ -181,10 +181,7 @@
           <div class="demo-stage">
             <div class="demo-tabs" role="group" aria-label="Play a command">
               <button class="demo-tab" type="button" aria-pressed="true">
-                <b>Scan</b><span>See what fills your disk.</span>
-              </button>
-              <button class="demo-tab" type="button" aria-pressed="false">
-                <b>Clean</b><span>Say yes, and it moves to your Trash.</span>
+                <b>Scan and clean</b><span>Tick what can go, and it moves to your Trash.</span>
               </button>
               <button class="demo-tab" type="button" aria-pressed="false">
                 <b>Bring it back</b><span>Pick anything, until you empty the Trash.</span>
@@ -194,7 +191,7 @@
               <pre
                 class="terminal"
                 role="img"
-                aria-label="A demonstration of purgd in a terminal. It scans a disk, moves 6.0 GB to the Trash, and brings the npm cache back"
+                aria-label="A demonstration of purgd in a terminal. It lists what takes space, moves 5.6 GB to the Trash, and brings the npm cache back"
               ></pre>
               <kbd class="demo-key" aria-hidden="true"></kbd>
             </div>
@@ -217,8 +214,8 @@
                 </button>
               </h3>
               <p id="answer-1">
-                No. Your Documents, Pictures and Videos folders are never cleaned. No setting
-                changes that.
+                Not on its own. It never ticks them, and your Pictures folder never goes whole. A
+                photo moves to your Trash only if you tick it yourself.
               </p>
               <canvas aria-hidden="true"></canvas>
             </div>

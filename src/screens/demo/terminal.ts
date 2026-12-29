@@ -1,13 +1,15 @@
 import { reducedMotion } from '../../engine/css';
 import { clamp } from '../../engine/math';
 import type { Picture } from '../../engine/stage';
-import { type Row, SCRIPTS, TRASH } from './scripts';
+import { type Row, scripts, TRASH } from './scripts';
 
 const FIRST_LETTER_AT = 600;
 const LETTER_MS = 95;
 const ENTER_AFTER_MS = 350;
 const KEY_SHOWN_MS = 900;
 const STARTS_AFTER_MS = 700;
+/** Where the terminal is a narrow one, as in `demo.css`. */
+const NARROW = matchMedia('(max-aspect-ratio: 11/10), (max-width: 600px), (max-height: 500px)');
 /** How long the end can be read. */
 const STAY_MS = 4500;
 const LEAVE_MS = 500;
@@ -19,6 +21,7 @@ export class Terminal implements Picture {
   private readonly key: HTMLElement;
   private readonly prompt = document.createElement('div');
   private lines: HTMLElement[] = [];
+  private scripts = scripts(NARROW.matches);
   private playing = 0;
   private time = 0;
 
@@ -30,6 +33,10 @@ export class Terminal implements Picture {
     for (const link of document.querySelectorAll(`a[href="#${screen.id}"]`)) {
       link.addEventListener('click', () => this.play(TRASH));
     }
+    NARROW.addEventListener('change', () => {
+      this.scripts = scripts(NARROW.matches);
+      this.play(this.playing);
+    });
     this.play(0);
   }
 
@@ -37,7 +44,7 @@ export class Terminal implements Picture {
 
   draw(_ms: number, elapsed: number): boolean {
     this.time += elapsed;
-    if (this.time >= this.duration) this.play((this.playing + 1) % SCRIPTS.length);
+    if (this.time >= this.duration) this.play((this.playing + 1) % this.scripts.length);
     else this.show();
     return false;
   }
@@ -48,7 +55,7 @@ export class Terminal implements Picture {
   }
 
   private get script() {
-    return SCRIPTS[this.playing];
+    return this.scripts[this.playing];
   }
 
   private get enterAt(): number {
@@ -89,10 +96,9 @@ export class Terminal implements Picture {
     setHtml(this.prompt, `<i class="g">$</i> ${command.slice(0, typed)}${cursor}`);
   }
 
-  private showRow(line: HTMLElement, { at, html, dimAt = Infinity }: Row, now: number): void {
+  private showRow(line: HTMLElement, { at, html }: Row, now: number): void {
     line.classList.toggle('is-shown', now >= at);
-    line.classList.toggle('is-dim', now >= dimAt);
-    setHtml(line, typeof html === 'string' ? html : html(Math.max(0, now)));
+    setHtml(line, html(Math.max(0, now)));
   }
 
   private showKey(now: number): void {

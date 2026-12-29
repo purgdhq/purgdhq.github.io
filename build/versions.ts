@@ -5,6 +5,16 @@ const CHANGELOG = 'build/changelog.md';
 
 /** What matters most in each version. Written by hand, as the changelog lists everything. */
 const HIGHLIGHTS: Record<string, { title: string; items: string[] }> = {
+  '0.2.5': {
+    title: 'One calm list to look, choose and clean.',
+    items: [
+      'Shows all that takes space, known or not',
+      'Clean right from the scan, without a second one',
+      'Open a folder, keep a part, clean the rest',
+      'Looks at one folder only, if you like',
+      'Says what stays, and why',
+    ],
+  },
   '0.2.0': {
     title: 'A calmer terminal, a tidier Downloads.',
     items: [

@@ -2,7 +2,33 @@
 
 All notable changes to purgd are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.5] - 2026-12-30
+
+One calm list of what takes space, to look, choose and clean, without scanning twice.
+
+### Added
+
+- **Everything that takes space:** folders and files that purgd doesn't know are in the list too, by their size, as **Unknown**. purgd never ticks them and never moves them on its own. Open the card, tick it, and it can go to the Trash. Private folders, app data, and main folders such as Documents stay locked.
+- **Clean from the scan:** `purgd scan` is now a list. Space ticks, Enter explains and `c` cleans.
+- **Look inside:** → opens any folder that isn't private, so you can keep a part and clean the rest.
+- **Sort:** `s` goes from largest to safest to oldest.
+- **One folder:** `purgd scan .` or `purgd scan ~/dev` looks only there, and `purgd clean .` cleans only there.
+- **What stays, and why:** `purgd explain` without an item shows what is in use, what belongs to the system and hidden space.
+- **Short options:** `purgd clean -y` for `--yes`, and `-s` to scan first.
+
+### Changed
+
+- **Calmer screens:** at most three columns, and one line about the row that you are on. The question before a clean shows only what goes, and those rows get ✓ as they move. The Trash looks the same.
+- **No second scan:** `purgd clean` and `purgd explain` use your last scan for up to a day, and say how old it is. It only tells them where to look: every item is measured and checked again. New rules or a new version of purgd need a new scan.
+- **`purgd explain npm` needs no scan,** as purgd knows where that is.
+- **Items in use no longer count as Safe to clean,** in `--json` too. `purgd explain` lists them with the programs that use them.
+- **Build output and single files in Downloads can be ticked in the list.** They are never ticked for you. Everything else that needs a look still has to be opened first.
+- **Newer database:** after this version has run once, 0.2.0 can still scan on that computer, but no longer clean or restore.
+
+### Removed
+
+- `purgd scan --all`, as a scan always shows the whole list.
+- `purgd clean --review`, as items that need a look are always in the list.
 
 ## [0.2.0] - 2026-12-29
 
@@ -114,7 +140,7 @@ The first release, for testers. purgd finds what takes space in your home folder
 - Static builds for x86_64 and aarch64 Linux.
 - A one-line installer that checks the download against its checksum and needs no sudo.
 
-[Unreleased]: https://github.com/purgdhq/purgd/compare/v0.2.0...HEAD
+[0.2.5]: https://github.com/purgdhq/purgd/compare/v0.2.0...v0.2.5
 [0.2.0]: https://github.com/purgdhq/purgd/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/purgdhq/purgd/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/purgdhq/purgd/releases/tag/v0.1.0

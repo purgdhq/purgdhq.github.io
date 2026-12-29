@@ -76,23 +76,22 @@
           <section class="answer" id="first-clean">
             <h2>Your first clean</h2>
             <div class="text">
-              <p>Start with a scan. It only looks, and changes nothing.</p>
+              <p>Start with a scan. It lists what takes space, the largest first.</p>
               <div class="command">
                 <code>purgd scan</code><button aria-live="polite">Copy</button>
               </div>
-              <p>Not sure about something? Ask what it is, and what happens if it goes.</p>
-              <div class="command">
-                <code>purgd explain npm</code><button aria-live="polite">Copy</button>
-              </div>
               <p>
-                Then clean. You see the plan first, untick what you want to keep, and press Enter.
+                Only what is safe starts ticked. Move with <kbd>↑</kbd><kbd>↓</kbd>, and tick with
+                <kbd>Space</kbd>. Press <kbd>Enter</kbd> to read what something is, and what happens
+                if it goes.
               </p>
-              <div class="command">
-                <code>purgd clean</code><button aria-live="polite">Copy</button>
-              </div>
               <p>
-                Old installers and copies in Downloads are in the scan too. They always need a look
-                first.
+                Some items are Unknown: purgd can’t tell what they are, so you decide. Open one with
+                <kbd>Enter</kbd> before you tick it.
+              </p>
+              <p>
+                Then press <kbd>c</kbd>. You see what goes and its size, and nothing moves until you
+                say yes.
               </p>
             </div>
           </section>
@@ -100,8 +99,8 @@
             <h2>Bring something back</h2>
             <div class="text">
               <p>
-                Cleaning moves things to your Trash. Pick one there and press <kbd>r</kbd> to
-                restore it.
+                Cleaning moves things to your Trash. Tick what you want back, and press
+                <kbd>r</kbd>.
               </p>
               <div class="command">
                 <code>purgd trash</code><button aria-live="polite">Copy</button>
@@ -144,7 +143,8 @@ older-than-days = 30</pre>
             <h2>What it never touches</h2>
             <div class="text">
               <p>
-                Your documents, your photos, the apps you use and system folders are never cleaned.
+                The apps you use and system folders are never cleaned. purgd never ticks your own
+                files, and folders such as Documents and Pictures never go whole.
               </p>
               <p>
                 Private places such as <code>~/.ssh</code>, keyrings and browser profiles are only
@@ -158,11 +158,19 @@ older-than-days = 30</pre>
             <dl>
               <div>
                 <dt><code>purgd scan</code></dt>
-                <dd>See what takes space</dd>
+                <dd>See what takes space, choose and clean</dd>
+              </div>
+              <div>
+                <dt><code>purgd scan &lt;folder&gt;</code></dt>
+                <dd>Look at one folder only</dd>
               </div>
               <div>
                 <dt><code>purgd explain &lt;item&gt;</code></dt>
                 <dd>What it is, and what happens if it goes</dd>
+              </div>
+              <div>
+                <dt><code>purgd explain</code></dt>
+                <dd>What stays, and why</dd>
               </div>
               <div>
                 <dt><code>purgd explain hidden</code></dt>
@@ -170,15 +178,15 @@ older-than-days = 30</pre>
               </div>
               <div>
                 <dt><code>purgd clean</code></dt>
-                <dd>See the plan, then say yes</dd>
+                <dd>Clean from your last scan</dd>
               </div>
               <div>
-                <dt><code>purgd clean --yes</code></dt>
+                <dt><code>purgd clean -s</code></dt>
+                <dd>Scan first, then clean</dd>
+              </div>
+              <div>
+                <dt><code>purgd clean -y</code></dt>
                 <dd>Move everything safe without asking</dd>
-              </div>
-              <div>
-                <dt><code>purgd clean --review &lt;item&gt;</code></dt>
-                <dd>Also offer an item that needs a look</dd>
               </div>
               <div>
                 <dt><code>purgd trash</code></dt>
@@ -191,6 +199,39 @@ older-than-days = 30</pre>
               <div>
                 <dt><code>purgd rules</code></dt>
                 <dd>See your own rules</dd>
+              </div>
+            </dl>
+          </section>
+          <section class="answer" id="keys">
+            <h2>Keys in the list</h2>
+            <dl>
+              <div>
+                <dt><kbd>↑</kbd> <kbd>↓</kbd></dt>
+                <dd>Move</dd>
+              </div>
+              <div>
+                <dt><kbd>→</kbd> <kbd>←</kbd></dt>
+                <dd>Open a folder, and close it</dd>
+              </div>
+              <div>
+                <dt><kbd>Space</kbd></dt>
+                <dd>Tick or untick</dd>
+              </div>
+              <div>
+                <dt><kbd>Enter</kbd></dt>
+                <dd>Explain</dd>
+              </div>
+              <div>
+                <dt><kbd>s</kbd></dt>
+                <dd>Sort by largest, safest or oldest</dd>
+              </div>
+              <div>
+                <dt><kbd>c</kbd></dt>
+                <dd>Clean what is ticked</dd>
+              </div>
+              <div>
+                <dt><kbd>q</kbd></dt>
+                <dd>Leave</dd>
               </div>
             </dl>
           </section>

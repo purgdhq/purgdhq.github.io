@@ -46,7 +46,7 @@ test('examples and commands are copied as they are typed', async ({ page, browse
   const copied = () => page.evaluate(() => navigator.clipboard.readText());
   await page.locator('#rules .copy-icon').first().click();
   await expect.poll(copied).toBe('[[entry]]\npath = "~/dev/my-app"\nprotect = true\n');
-  await page.locator('#commands .copy-icon').nth(1).click();
+  await page.locator('#commands .copy-icon').nth(2).click();
   await expect.poll(copied).toBe('purgd explain ');
 });
 

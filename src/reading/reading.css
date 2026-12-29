@@ -88,12 +88,12 @@ main {
 }
 
 .highlights li,
-.answer:not(#commands) {
+.answer:not(#keys, #commands) {
   counter-increment: highlight answer;
 }
 
 .highlights li::before,
-.answer:not(#commands) h2::before,
+.answer:not(#keys, #commands) h2::before,
 .question b {
   flex: none;
   display: grid;
@@ -106,7 +106,7 @@ main {
 }
 
 .highlights li::before,
-.answer:not(#commands) h2::before {
+.answer:not(#keys, #commands) h2::before {
   border-color: var(--green);
   background: var(--green);
 }
@@ -115,7 +115,7 @@ main {
   content: counter(highlight);
 }
 
-.answer:not(#commands) h2::before {
+.answer:not(#keys, #commands) h2::before {
   content: counter(answer);
 }
 
