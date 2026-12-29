@@ -294,11 +294,11 @@ main {
 .changes {
   columns: 2;
   column-gap: 64px;
-  padding: 28px 40px 8px;
+  padding: 28px 40px 32px;
 }
 
-.changes section {
-  margin-bottom: 32px;
+.changes section + section {
+  margin-top: 32px;
 }
 
 .changes h3 {
@@ -309,9 +309,12 @@ main {
 }
 
 .changes li {
-  margin-bottom: 12px;
   break-inside: avoid;
   font-size: var(--small);
+}
+
+.changes li + li {
+  margin-top: 12px;
 }
 
 /* Docs: the questions */
@@ -761,7 +764,7 @@ dt {
 
   .changes {
     columns: 1;
-    padding: 20px 20px 0;
+    padding: 20px 20px 32px;
   }
 
   .answers {

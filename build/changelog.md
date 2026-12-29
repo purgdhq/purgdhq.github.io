@@ -4,62 +4,36 @@ All notable changes to purgd are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
 A calmer terminal, old installers and copies in Downloads, and the space that no file accounts for.
 
 ### Added
 
-- **Old installers:** `.deb`, `.rpm`, `.iso` and other installers in Downloads are listed after 30 days. A `.deb` is listed at once if that version or a newer one is installed, or a newer one is next to it.
-- **Unused AppImages** in Downloads, if they can't be started and no menu entry names them.
+- **Old installers:** `.deb`, `.rpm`, `.iso` and other installers in Downloads are listed after 30 days, and unused AppImages too. A `.deb` is listed at once if that version or a newer one is installed, or a newer one is next to it.
 - **Copies:** downloads from 1 MB that you also have in Documents, Pictures or Videos, or twice in Downloads. Every byte is compared before one moves, and the other one always stays.
-- **Hidden space:** `purgd scan` says when much of the used space is in no file it can see. `purgd explain hidden` shows where it is: folders that need root, deleted files that are still open, swap, snapshots, and space kept free for root.
-- **Moved folders:** AI models and Python packages are found where `OLLAMA_MODELS`, `HF_HUB_CACHE`, `TORCH_HOME`, `MAMBA_ROOT_PREFIX` and the conda settings point. In them, purgd only offers what it knows.
-- conda packages in `/opt`, with the command that cleans them, and models of the GPT4All Flatpak.
-- `purgd rules` shows an example if you have no rules yet.
+- **Hidden space:** `purgd explain hidden` shows where space goes that no file accounts for: folders that need root, deleted files that are still open, swap, snapshots, and space kept free for root.
+- **Moved folders:** AI models and Python packages are found where `OLLAMA_MODELS`, `HF_HUB_CACHE`, `TORCH_HOME`, `MAMBA_ROOT_PREFIX` and the conda settings point.
 
-Everything found in Downloads needs a look first.
+Everything found in Downloads or in a moved folder needs a look first.
 
 ### Changed
 
-- **A calmer terminal:** every screen changes in place, and each step stays with how it ended.
-- **A clean keeps its list,** and shows for each item whether it moved, or why it didn't. Items move in the order of the list.
-- **Exit code of `purgd clean`:** 1 if something couldn't be moved, or if an item that you named stayed. Items that a clean without names leaves out, such as those in use, are normal and give 0. Before, it was 0 as soon as one item moved.
-- After you leave `purgd trash`, it says what you restored and what you deleted for good: the names, with one total for each. `purgd trash restore` names the items too.
-- Hints take one line, and appear only where there is a next step. Errors name the command that helps in the same way.
-- purgd says so if a download is open in a program or mounted as a disk, instead of knowing nothing about it.
-- Moved conda, mamba and PyTorch folders always need a look, as other files can be in them.
-- `purgd rules` answers at once if you have no rules, without a scan.
-- The history is kept in a new form. After 0.2.0 has run once, 0.1 can still scan on that computer, but no longer clean or restore.
+- **A calmer terminal:** every screen changes in place, and each step stays with how it ended. Hints take one line, and appear only where there is a next step.
+- **A clean keeps its list,** and shows for each item whether it moved, or why it didn't.
+- **After `purgd trash`,** you see what you restored and what you deleted for good, by name and with a total for each.
+- **Exit code of `purgd clean`:** 1 if something couldn't be moved, or if an item that you named stayed. Before, it was 0 as soon as one item moved.
+- **The history has a new form.** After 0.2.0 has run once, 0.1 can still scan on that computer, but no longer clean or restore.
 
 ### Fixed
 
 - A key that you press before a question is there no longer answers it.
+- Ctrl+C always lets the current item finish, and says what moved. A second Ctrl+C ends purgd at once.
 - `purgd clean` no longer says "All tidy." while items still need a look.
-- Without colours or without a terminal for keys, Ctrl+C lets the current item finish and says what moved, instead of ending purgd in the middle of a move. A second Ctrl+C ends it at once.
-- Ctrl+C while purgd reads the Trash ends it, instead of opening the list.
-- After Ctrl+C, `purgd clean --json` lists what wasn't tried in `left`.
-- With `--json`, the error for a missing word says which one is missing.
-- `purgd clean -q` says what to do about a mistake in your rules.
-- Lists of names read "a, b, c and 2 more" everywhere.
-- Names with emoji like ⭐ or ✅ no longer push a line out of its column.
-- purgd no longer crashes if its errors can't be written.
-- Ctrl+Z works while purgd waits for a key or shows its progress.
-- Before `purgd trash delete` deletes for good, it shows the whole path of the item with the cursor, also if it is too long for the list.
-- Items that were at the same path have their own names in the question before they are deleted.
-- `purgd scan --json` lists its items by path. Before, their order could change from one scan to the next.
-- Items of the same size are listed in the same order on every system.
-- Deleting a very deep folder from the Trash no longer fails with "Too many open files".
-- If the history is damaged, the message says where the file is and what you lose by starting a new one.
-- The first clean works if `~/.local` or `~/.local/share` is a symlink and there is no Trash yet.
+- Before you delete for good, you see the whole path of each item, however long it is.
 - Commands that purgd suggests are quoted, so a path with spaces or special characters is safe to paste.
-- `purgd explain` no longer says that tools, extensions and models come back by themselves if you have to install them again.
-- A rule with `families` is refused with a message, as it had no effect.
-- A separate internal drive, such as `/data`, is no longer called external.
-- The System list only says "Run the command shown" if every item has a command.
-- Your own kernels with "rc" inside a word are no longer taken for test versions.
-- `purgd explain` leaves out what your own rule doesn't say, instead of showing an empty line.
-- Errors with a full stop in a path are shown whole, also in `--json` and in the history.
-- Control codes in file names can't change the terminal in errors and warnings.
-- On zfs, the progress of a scan counts all datasets.
+- Control codes in file names can't change what the terminal shows.
+- Many smaller fixes, for emoji in names, very deep folders, zfs, symlinked Trash folders, damaged histories, and clearer messages.
 
 ## [0.1.1] - 2026-12-28
 
@@ -140,6 +114,7 @@ The first release, for testers. purgd finds what takes space in your home folder
 - Static builds for x86_64 and aarch64 Linux.
 - A one-line installer that checks the download against its checksum and needs no sudo.
 
-[Unreleased]: https://github.com/purgdhq/purgd/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/purgdhq/purgd/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/purgdhq/purgd/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/purgdhq/purgd/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/purgdhq/purgd/releases/tag/v0.1.0
