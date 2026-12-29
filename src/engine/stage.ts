@@ -76,7 +76,9 @@ class Actor {
 }
 
 function moveCoveredScreens(covered: number[]): void {
-  screens.forEach(({ inner }, i) => {
+  screens.forEach(({ element, inner }, i) => {
+    // A page to read moves on its own.
+    if (element.matches('.page')) return;
     const isMoving = !reducedMotion.matches && covered[i] > 0 && covered[i] < 1;
     const up = Math.round(covered[i] * innerHeight * PARALLAX);
     const transform = isMoving && up ? `translateY(${-up}px)` : '';

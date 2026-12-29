@@ -68,8 +68,9 @@
   left: var(--edge);
 }
 
+/* Keeps away from the button to the top. */
 .footer-made {
-  right: var(--edge);
+  right: calc(var(--edge) + 12px);
 }
 
 .reveals:not(.is-revealed) :is(.footer-links, .footer-license, .footer-made) {
@@ -97,7 +98,7 @@
     --cell: calc((100vw - 2 * var(--edge)) / 70);
     --rows: 18;
 
-    bottom: calc(66 * var(--u));
+    bottom: calc(76 * var(--u));
     width: calc(70 * var(--cell));
   }
 
@@ -105,5 +106,12 @@
   .footer-made {
     bottom: calc(26 * var(--u));
     font-size: max(13px, 14 * var(--u));
+  }
+
+  /* Beside them is the button to the top. */
+  .footer-made {
+    right: auto;
+    bottom: calc(50 * var(--u));
+    left: var(--edge);
   }
 }

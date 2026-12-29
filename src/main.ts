@@ -1,5 +1,7 @@
 import { stickAtEnd } from './engine/screens';
 import { play } from './engine/stage';
+import { setUpBar } from './nav/bar';
+import { setUpMenu } from './nav/menu';
 import { createClosing } from './screens/closing';
 import { createDemo } from './screens/demo';
 import { createFooter } from './screens/footer';
@@ -24,5 +26,7 @@ const pictures = [
 ];
 
 stickAtEnd();
+setUpBar(document.querySelector('.top')!, document.querySelector('.to-top')!);
+setUpMenu(document.querySelector('.nav-menu')!);
 setUpScrolling();
 play(pictures);

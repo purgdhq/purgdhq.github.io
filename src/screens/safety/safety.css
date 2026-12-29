@@ -157,7 +157,8 @@
     flex-direction: column;
     gap: calc(8 * var(--u));
     min-height: 0;
-    margin: calc(24 * var(--u)) var(--edge) calc(24 * var(--u));
+    /* The button to the top stands below them. */
+    margin: calc(20 * var(--u)) var(--edge) 64px;
   }
 
   .panel {
@@ -173,13 +174,13 @@
     justify-content: space-between;
     align-items: center;
     bottom: auto;
-    height: max(46px, 80 * var(--u));
+    height: max(46px, 68 * var(--u));
     padding: 0 var(--pad);
     font-size: max(17px, 19 * var(--u));
   }
 
   .panel p {
-    top: max(44px, 68 * var(--u));
+    top: max(44px, 60 * var(--u));
     right: var(--pad);
     width: auto;
     font-size: max(15px, 16 * var(--u));

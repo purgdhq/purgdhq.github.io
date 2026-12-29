@@ -23,39 +23,39 @@
     <link rel="stylesheet" href="/src/reading/reading.css" />
     <script type="module" src="/src/reading/main.ts"></script>
   </head>
-  <body>
-    <div class="screen" id="docs">
-      <!-- header -->
+  <body id="top">
+    <!-- header -->
+    <div class="screen page" id="docs">
       <div class="inner">
         <header>
           <h1>Five short answers.<br />Then every command.</h1>
           <p>Pick one, or read from the top.</p>
         </header>
-        <nav class="questions" aria-label="On this page">
+        <div class="questions">
           <a class="question" href="#install"
             ><b aria-hidden="true">1</b><span class="name">Install it</span
-            ><span class="answer">One command, no sudo.</span><canvas aria-hidden="true"></canvas
+            ><span class="short">One command, no sudo.</span><canvas aria-hidden="true"></canvas
           ></a>
-          <a class="question is-open" href="#first-clean"
+          <a class="question" href="#first-clean"
             ><b aria-hidden="true">2</b><span class="name">Your first clean</span
-            ><span class="answer">See it, then say yes.</span><canvas aria-hidden="true"></canvas
+            ><span class="short">See it, then say yes.</span><canvas aria-hidden="true"></canvas
           ></a>
           <a class="question" href="#bring-back"
             ><b aria-hidden="true">3</b><span class="name">Bring something back</span
-            ><span class="answer">It’s in your Trash.</span><canvas aria-hidden="true"></canvas
+            ><span class="short">It’s in your Trash.</span><canvas aria-hidden="true"></canvas
           ></a>
           <a class="question" href="#rules"
             ><b aria-hidden="true">4</b><span class="name">Make your own rules</span
-            ><span class="answer">Protect it, or let it age.</span
+            ><span class="short">Protect it, or let it age.</span
             ><canvas aria-hidden="true"></canvas
           ></a>
           <a class="question" href="#never"
             ><b aria-hidden="true">5</b><span class="name">What it never touches</span
-            ><span class="answer">Your files stay yours.</span><canvas aria-hidden="true"></canvas
+            ><span class="short">Your files stay yours.</span><canvas aria-hidden="true"></canvas
           ></a>
-        </nav>
-        <main class="chapters">
-          <section class="chapter" id="install">
+        </div>
+        <main class="answers">
+          <section class="answer" id="install">
             <h2>Install it</h2>
             <div class="text">
               <p>
@@ -73,7 +73,7 @@
               </p>
             </div>
           </section>
-          <section class="chapter" id="first-clean">
+          <section class="answer" id="first-clean">
             <h2>Your first clean</h2>
             <div class="text">
               <p>Start with a scan. It only looks, and changes nothing.</p>
@@ -96,7 +96,7 @@
               </p>
             </div>
           </section>
-          <section class="chapter" id="bring-back">
+          <section class="answer" id="bring-back">
             <h2>Bring something back</h2>
             <div class="text">
               <p>
@@ -112,31 +112,35 @@
               </p>
             </div>
           </section>
-          <section class="chapter" id="rules">
+          <section class="answer" id="rules">
             <h2>Make your own rules</h2>
             <div class="text">
               <p>
                 Write them in <code>~/.config/purgd/rules.toml</code>. This one keeps purgd away
                 from a folder:
               </p>
-              <pre>
+              <div class="example">
+                <pre>
 [[entry]]
 path = "~/dev/my-app"
 protect = true</pre>
+              </div>
               <p>This one makes a folder safe to clean after 30 days without a change:</p>
-              <pre>
+              <div class="example">
+                <pre>
 [[entry]]
 name = "Old exports"
 path = "~/exports"
 verdict = "safe"
 older-than-days = 30</pre>
+              </div>
               <p>Then look for mistakes.</p>
               <div class="command">
                 <code>purgd rules check</code><button aria-live="polite">Copy</button>
               </div>
             </div>
           </section>
-          <section class="chapter" id="never">
+          <section class="answer" id="never">
             <h2>What it never touches</h2>
             <div class="text">
               <p>
@@ -149,7 +153,7 @@ older-than-days = 30</pre>
               <p>It works offline and sends nothing anywhere.</p>
             </div>
           </section>
-          <section class="chapter" id="commands">
+          <section class="answer" id="commands">
             <h2>Every command</h2>
             <dl>
               <div>
@@ -191,8 +195,8 @@ older-than-days = 30</pre>
             </dl>
           </section>
         </main>
-        <!-- footer -->
       </div>
     </div>
+    <!-- footer -->
   </body>
 </html>

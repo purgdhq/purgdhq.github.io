@@ -1,5 +1,8 @@
 @import '../styles/base.css';
+@import '../styles/screen.css';
+@import '../styles/reveal.css';
 @import '../nav/nav.css';
+@import '../screens/footer/footer.css';
 @import '../styles/reduced-motion.css';
 
 /* The pages to read: docs and what's new. */
@@ -14,7 +17,7 @@ html {
 
   --line: 1.5px solid var(--paper);
   background: var(--paper);
-  scroll-padding-top: 16px;
+  scroll-padding-top: 88px;
 }
 
 /* Smooth after a click, but not while the page arrives. */
@@ -22,19 +25,21 @@ html:focus-within {
   scroll-behavior: smooth;
 }
 
-body {
+.page {
+  position: relative;
+  background: var(--paper);
   color: var(--ink);
   font-size: var(--text);
   line-height: 1.5;
 }
 
-.inner {
+.page > .inner {
   max-width: 1440px;
   margin: auto;
-  padding: 0 var(--edge);
+  padding: 84px var(--edge) 72px;
 }
 
-:focus-visible {
+.page :focus-visible {
   outline-color: var(--ink);
 }
 
@@ -52,40 +57,14 @@ ul {
   list-style: none;
 }
 
-/* Header and footer */
-
-.nav-links > a:is(:hover, :focus-visible),
-.nav-group > a:is(:hover, :focus-visible),
-.github:hover {
-  background: #06120c12;
-  color: inherit;
-}
-
-.submenu {
-  top: 100%;
-}
-
-.nav-links > [aria-current],
-.nav-links > [aria-current]:is(:hover, :focus-visible) {
-  background: var(--pale);
-}
-
-.nav-install {
-  background: var(--ink);
-  color: var(--pale);
-}
-
-.menu {
-  background: var(--paper);
-  box-shadow: 0 24px 40px #06120c26;
-}
+/* The words at the top */
 
 header {
   display: flex;
   justify-content: space-between;
   align-items: end;
   gap: 40px;
-  padding: 72px 0 48px;
+  padding: 60px 0 48px;
 }
 
 h1 {
@@ -101,27 +80,10 @@ header p {
   text-wrap: balance;
 }
 
-footer,
-footer nav {
-  display: flex;
-  justify-content: space-between;
-  gap: 28px;
-}
-
-footer {
-  padding: 56px 0 40px;
-  font-size: var(--small);
-}
-
-footer a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-/* The number in a square, before a highlight, a question and a chapter */
+/* The number in a square, before a highlight, a question and an answer */
 
 main {
-  counter-reset: chapter;
+  counter-reset: answer;
 }
 
 .highlights {
@@ -129,12 +91,12 @@ main {
 }
 
 .highlights li,
-.chapter:not(#commands) {
-  counter-increment: highlight chapter;
+.answer:not(#commands) {
+  counter-increment: highlight answer;
 }
 
 .highlights li::before,
-.chapter:not(#commands) h2::before,
+.answer:not(#commands) h2::before,
 .question b {
   flex: none;
   display: grid;
@@ -147,7 +109,7 @@ main {
 }
 
 .highlights li::before,
-.chapter:not(#commands) h2::before {
+.answer:not(#commands) h2::before {
   border-color: var(--green);
   background: var(--green);
 }
@@ -156,8 +118,8 @@ main {
   content: counter(highlight);
 }
 
-.chapter:not(#commands) h2::before {
-  content: counter(chapter);
+.answer:not(#commands) h2::before {
+  content: counter(answer);
 }
 
 /* What's new */
@@ -167,6 +129,12 @@ main {
   grid-template-columns: 55fr 45fr;
   margin-bottom: 32px;
   background: var(--pale);
+  transition: grid-template-columns 0.5s var(--ease-out);
+}
+
+/* The full list takes the place of the short one. */
+.version:has([open]) {
+  grid-template-columns: 100fr 0fr;
 }
 
 .release {
@@ -178,6 +146,11 @@ main {
   padding: 40px;
   background: var(--ink);
   color: var(--pale);
+  transition: min-height 0.5s var(--ease-out);
+}
+
+.version:has([open]) .release {
+  min-height: 0;
 }
 
 .version:first-child .release {
@@ -187,6 +160,11 @@ main {
 
 .release canvas {
   width: 100%;
+  transition: width 0.5s var(--ease-out);
+}
+
+.version:has([open]) .release canvas {
+  width: 260px;
 }
 
 .release-words {
@@ -208,11 +186,37 @@ main {
   font-size: var(--small);
 }
 
+.short-list {
+  display: grid;
+  grid-template-rows: 1fr;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  transition:
+    grid-template-rows 0.5s var(--ease-out),
+    opacity 0.3s 0.2s,
+    visibility 0.5s;
+}
+
+.version:has([open]) .short-list {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s;
+}
+
 .highlights {
   display: grid;
   align-content: center;
   gap: 26px;
-  padding: 40px 48px;
+  min-height: 0;
+  padding: 0 48px;
+}
+
+.highlights::before,
+.highlights::after {
+  content: '';
+  height: 14px;
 }
 
 .highlights li {
@@ -247,7 +251,8 @@ main {
 }
 
 /* A plus, and a minus once it is open. */
-.version summary::after {
+.version summary::after,
+.question::after {
   content: '';
   width: 16px;
   height: 16px;
@@ -257,7 +262,8 @@ main {
   transition: background-size 0.5s var(--ease-out);
 }
 
-.version [open] summary::after {
+.version [open] summary::after,
+.question.is-open::after {
   background-size:
     100% 2px,
     2px 0;
@@ -330,12 +336,12 @@ main {
 }
 
 .name,
-.answer {
+.short {
   display: block;
 }
 
 .name {
-  width: 180px;
+  width: min(180px, 100%);
   margin-top: 20px;
   font-size: var(--lead);
   font-weight: 500;
@@ -344,17 +350,17 @@ main {
 }
 
 .is-open .name {
-  width: 300px;
+  width: min(300px, 100%);
   font-size: var(--heading);
 }
 
-.answer {
-  width: 300px;
+.short {
+  width: min(300px, 100%);
   margin-top: 10px;
   opacity: 0;
 }
 
-.is-open .answer {
+.is-open .short {
   opacity: 1;
   transition: opacity 0.2s 0.2s;
 }
@@ -379,46 +385,52 @@ main {
   transform: none;
 }
 
-.question:nth-child(1) canvas {
+.question:nth-of-type(1) canvas {
   --size: 206px;
   --closed: 0.73;
   bottom: 0;
 }
 
-.question:nth-child(1).is-open canvas {
+.question:nth-of-type(1).is-open canvas {
   left: 70%;
 }
 
-.question:nth-child(4) canvas {
+.question:nth-of-type(4) canvas {
   --size: 200px;
   --closed: 0.65;
 }
 
-.question:nth-child(5) canvas {
+.question:nth-of-type(5) canvas {
   --size: 300px;
   --closed: 0.53;
 }
 
+@media (min-width: 1101px) {
+  .question::after {
+    display: none;
+  }
+}
+
 /* Docs: the answers */
 
-.chapters {
+.answers {
   margin-top: 32px;
   padding: 0 48px;
   background: var(--pale);
 }
 
-.chapter {
+.answer {
   display: grid;
   grid-template-columns: 4fr 8fr;
   gap: 40px;
   padding: 56px 0;
 }
 
-.chapter + .chapter {
+.answer + .answer {
   border-top: var(--line);
 }
 
-.chapter h2 {
+.answer h2 {
   display: flex;
   align-items: center;
   align-self: start;
@@ -483,19 +495,45 @@ pre {
   font-size: 14px;
 }
 
+.example {
+  position: relative;
+}
+
+.copy-icon {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.copy-icon.is-copied {
+  color: #0a7a37;
+}
+
 dl {
   font-size: var(--text);
 }
 
 dl div {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
-  padding: 14px 0;
+  align-items: center;
+  min-height: 52px;
+  padding: 10px 52px 10px 0;
 }
 
-dl div:first-child {
-  padding-top: 4px;
+dl .copy-icon {
+  top: 4px;
 }
 
 dl div + div {
@@ -508,11 +546,6 @@ dt {
 
 /* Not after a tap, where the color would stay. */
 @media (hover: hover) {
-  .nav-install:hover {
-    background: var(--green);
-    color: var(--ink);
-  }
-
   .version summary:hover {
     background: var(--ink);
     color: var(--pale);
@@ -521,15 +554,21 @@ dt {
   .command button:hover {
     background: var(--amber);
   }
+
+  .copy-icon:hover {
+    background: var(--green);
+    color: var(--ink);
+  }
 }
 
 @media (max-width: 1100px) {
   .version,
-  .chapter {
+  .version:has([open]),
+  .answer {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .chapter {
+  .answer {
     gap: 24px;
   }
 
@@ -559,11 +598,11 @@ dt {
   }
 
   .question.is-open {
-    height: 290px;
+    height: 170px;
   }
 
   .name,
-  .answer {
+  .short {
     position: absolute;
     left: 64px;
     width: auto;
@@ -577,14 +616,17 @@ dt {
     font-size: var(--lead);
   }
 
-  .answer {
+  .short {
     top: 48px;
   }
 
   .question canvas,
   .question.is-open canvas {
-    --size: 215px;
-    bottom: 16px;
+    --size: 150px;
+
+    right: 52px;
+    bottom: 12px;
+    left: auto;
     transform: none;
     transition: opacity 0.3s;
   }
@@ -593,22 +635,62 @@ dt {
     opacity: 0;
   }
 
-  .question:nth-child(1) canvas {
-    --size: 104px;
-    left: 80%;
+  /* Folds open below its card. */
+  .questions .answer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 0fr;
+    gap: 0;
+    margin-top: -6px;
+    /* A link to it shows its card too. */
+    scroll-margin-top: 170px;
+    padding: 0;
+    border: 0;
+    background: var(--pale);
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.5s var(--ease-out),
+      visibility 0.5s;
+  }
+
+  .question::after {
+    position: absolute;
+    right: 20px;
+    top: 24px;
+  }
+
+  .questions .is-open + .answer {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  .questions .answer h2 {
+    display: none;
+  }
+
+  .questions .text {
+    align-content: start;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 18px;
+  }
+
+  .questions .text::before,
+  .questions .text::after {
+    content: '';
+    height: 6px;
+  }
+
+  .question:nth-of-type(1) canvas {
+    --size: 78px;
     bottom: 0;
   }
 
-  .question:nth-child(1).is-open canvas {
-    left: 80%;
+  .question:nth-of-type(4) canvas {
+    --size: 82px;
   }
 
-  .question:nth-child(4) canvas {
-    --size: 118px;
-  }
-
-  .question:nth-child(5) canvas {
-    --size: 165px;
+  .question:nth-of-type(5) canvas {
+    --size: 116px;
   }
 }
 
@@ -619,9 +701,13 @@ dt {
     --lead: 17px;
   }
 
+  .page > .inner {
+    padding-top: 60px;
+  }
+
   header {
     display: block;
-    padding: 44px 0 28px;
+    padding: 40px 0 28px;
   }
 
   header p {
@@ -648,7 +734,7 @@ dt {
 
   .highlights {
     gap: 18px;
-    padding: 26px 20px;
+    padding: 0 20px;
   }
 
   .highlights li {
@@ -665,17 +751,17 @@ dt {
     padding: 20px 20px 0;
   }
 
-  .chapters {
+  .answers {
     margin: 20px calc(-1 * var(--edge)) 0;
     padding: 0 var(--edge);
   }
 
-  .chapter {
+  .answer {
     gap: 20px;
     padding: 36px 0;
   }
 
-  .chapter h2 {
+  .answer h2 {
     gap: 12px;
   }
 
@@ -698,17 +784,6 @@ dt {
   dl div {
     grid-template-columns: 1fr;
     gap: 2px;
-    padding: 12px 0;
-  }
-
-  footer {
-    flex-direction: column-reverse;
-    gap: 20px;
-    padding: 32px 0 28px;
-  }
-
-  footer nav {
-    justify-content: start;
-    gap: 22px;
+    padding: 12px 52px 12px 0;
   }
 }

@@ -51,7 +51,12 @@ export async function expectScreen(page: Page, name: ScreenName): Promise<void> 
   await waitForRest(page);
   const shown = await page.evaluate(() =>
     [3, innerHeight - 3].map(
-      (y) => document.elementFromPoint(innerWidth / 2, y)?.closest('.screen')?.id,
+      (y) =>
+        // The bar lies over the screens.
+        document
+          .elementsFromPoint(innerWidth / 2, y)
+          .find((element) => element.closest('.screen'))
+          ?.closest('.screen')?.id,
     ),
   );
   expect(shown).toEqual([name, name]);

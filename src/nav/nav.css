@@ -1,16 +1,81 @@
-/* The bar at the top of every page. It takes the colors of the page it is on. */
+/* The bar at the top of every page. It takes the colors of the screen it is on. */
 .top {
-  --nav-top: max(8px, 20 * var(--u));
+  --nav-top: max(4px, 14 * var(--u));
+  --nav-height: 64px;
+  --button: var(--green);
+  --button-text: var(--ink);
+  --button-hover: #6bf09f;
+  --hover: var(--green);
+  --hover-behind: transparent;
 
-  position: relative;
-  z-index: 2;
+  position: fixed;
+  z-index: 3;
+  inset: 0 0 auto;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  height: 64px;
-  margin-top: var(--nav-top);
-  padding: 0 var(--edge);
+  height: calc(var(--nav-top) + var(--nav-height));
+  padding: var(--nav-top) var(--edge) 0;
+  background: linear-gradient(var(--behind) var(--behind-ends), transparent 0);
+  color: var(--pale);
   line-height: normal;
+  transition: color 0.2s;
+}
+
+.top.is-on-light {
+  --button: var(--ink);
+  --button-text: var(--pale);
+  --button-hover: #1a3325;
+  --hover: inherit;
+  --hover-behind: #06120c1a;
+
+  color: var(--ink);
+}
+
+.top.is-on-light :focus-visible {
+  outline-color: var(--ink);
+}
+
+/* The footer has the same links. */
+.top[data-screen='footer'] {
+  visibility: hidden;
+}
+
+.to-top {
+  --size: 44px;
+  --gap: max(6px, (var(--edge) - var(--size)) / 2);
+
+  position: fixed;
+  z-index: 2;
+  right: var(--gap);
+  bottom: calc(var(--gap) + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border: 1.5px solid var(--green);
+  background: var(--ink);
+  color: var(--green);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s,
+    visibility 0.25s,
+    background-color 0.2s,
+    color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.to-top.is-shown {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .to-top:hover {
+    background: var(--green);
+    color: var(--ink);
+  }
 }
 
 .logo {
@@ -31,6 +96,19 @@
   font-weight: 500;
 }
 
+.logo-rings {
+  stroke: currentcolor;
+  transition: stroke 0.2s;
+}
+
+.top:not(.is-on-light) .logo svg {
+  color: var(--green);
+}
+
+.top:not(.is-on-light) .logo-rings {
+  stroke: #46604f;
+}
+
 .nav-links > a,
 .nav-group > a {
   display: block;
@@ -44,7 +122,13 @@
 .nav-links > a:is(:hover, :focus-visible),
 .nav-group > a:is(:hover, :focus-visible),
 .github:hover {
-  color: var(--green);
+  background: var(--hover-behind);
+  color: var(--hover);
+}
+
+.nav-links > [aria-current],
+.nav-links > [aria-current]:is(:hover, :focus-visible) {
+  background: var(--pale);
 }
 
 .nav-actions {
@@ -70,15 +154,20 @@
   height: 44px;
   padding: 0 22px;
   border-radius: 99px;
-  background: var(--green);
-  color: var(--ink);
+  background: var(--button);
+  color: var(--button-text);
   font-size: 15px;
   font-weight: 600;
-  transition: background-color 0.2s;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
 }
 
-.nav-install:hover {
-  background: #6bf09f;
+/* Not after a tap, where the color would stay. */
+@media (hover: hover) {
+  .nav-install:hover {
+    background: var(--button-hover);
+  }
 }
 
 /* Opens below "How it works". */
@@ -89,7 +178,7 @@
 .submenu {
   position: absolute;
   left: -10px;
-  top: 36px;
+  top: 100%;
   width: 330px;
   padding: 6px;
   border-radius: 14px;
@@ -171,10 +260,10 @@
   z-index: -1;
   left: 0;
   right: 0;
-  top: calc(-1 * var(--nav-top));
-  padding: calc(64px + var(--nav-top)) var(--edge) 14px;
-  background: var(--ink);
-  box-shadow: 0 24px 40px var(--ink);
+  top: 0;
+  padding: calc(var(--nav-top) + var(--nav-height)) var(--edge) 14px;
+  background: var(--behind);
+  box-shadow: 0 24px 40px #06120c40;
   font-size: 17px;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -199,6 +288,28 @@
 
 @media (max-aspect-ratio: 11/10), (max-width: 600px) {
   .top {
-    margin-top: calc(8 * var(--u));
+    --nav-top: 4px;
+    --nav-height: 52px;
+  }
+
+  .to-top {
+    --gap: 12px;
+  }
+
+  .top .nav-install {
+    height: 38px;
+    padding: 0 18px;
+  }
+
+  /* The first screen has a large button for it. */
+  .top[data-screen='home'] .nav-install {
+    display: none;
+  }
+}
+
+/* A phone on its side has no room for it over the other screens. */
+@media (max-height: 500px) and (min-aspect-ratio: 11/10) {
+  .top:not([data-screen='home']) {
+    visibility: hidden;
   }
 }

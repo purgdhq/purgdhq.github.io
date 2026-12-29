@@ -25,17 +25,17 @@
 
 /* All screens after the first: a title, a few words, and something to look at. */
 .chapter .inner {
-  padding: calc(88 * var(--u)) var(--edge);
+  padding: max(84px, 108 * var(--u)) var(--edge) 0;
 }
 
 .chapter .title {
-  font-size: max(34px, 76 * var(--u));
+  font-size: max(34px, 66 * var(--u));
 }
 
 .lead {
   position: absolute;
   right: var(--edge);
-  top: calc(104 * var(--u));
+  top: max(90px, 120 * var(--u));
   width: max(270px, 330 * var(--u));
   color: var(--soft);
   font-size: max(16px, 20 * var(--u));
@@ -48,7 +48,7 @@
     display: flex;
     flex-direction: column;
     height: max(100dvh, 560px);
-    padding: calc(64 * var(--u)) 0 0;
+    padding: max(66px, 74 * var(--u)) 0 0;
   }
 
   .chapter .title {
@@ -66,8 +66,13 @@
 }
 
 @media (max-height: 500px) and (min-aspect-ratio: 11/10) {
+  .chapter .inner {
+    padding-top: calc(88 * var(--u));
+  }
+
   .lead {
     width: min(300px, 40vw);
     font-size: 14px;
+    top: calc(104 * var(--u));
   }
 }

@@ -1,5 +1,4 @@
 import type { Picture } from '../../engine/stage';
-import { setUpMenu } from '../../nav/menu';
 import { Drive } from './drive';
 
 export function createHome(screen: HTMLElement): Picture[] {
@@ -14,6 +13,5 @@ export function createHome(screen: HTMLElement): Picture[] {
   };
   update();
   addEventListener('scroll', update, { passive: true });
-  setUpMenu(screen.querySelector('.nav-menu')!);
   return [drive];
 }

@@ -28,10 +28,34 @@ for (const path of ['/docs/', '/whats-new/']) {
     expect(await readBar()).toEqual(bar);
   });
 
-  test(`${path} leads to the install screen`, async ({ page }) => {
+  test(`${path} ends with the same footer as the front page`, async ({ page }) => {
+    const readFooter = () => page.locator('#footer').innerText();
+    await page.goto('/');
+    const footer = await readFooter();
     await page.goto(path);
-    await page.getByRole('link', { name: 'Install', exact: true }).click();
-    await expect(page.locator('#install .command')).toBeInViewport();
+    expect(await readFooter()).toBe(footer);
+  });
+
+  test(`${path} leads to answers in the docs`, async ({ page, isMobile }) => {
+    for (const [name, id] of [
+      ['Safety', '#never'],
+      ['How it works', '#first-clean'],
+    ]) {
+      await page.goto(path);
+      if (isMobile) await page.locator('.nav-menu summary').click();
+      const links = page.locator(isMobile ? '.menu a' : '.nav-links a');
+      await links.filter({ hasText: name }).first().click();
+      await expect(page).toHaveURL(new RegExp(`/docs/${id}$`));
+      await expect(page.locator(`${id} p`).first()).toBeInViewport();
+    }
+  });
+
+  test(`${path} leads back to its top`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('.to-top')).toBeHidden();
+    await page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' }));
+    await page.locator('.to-top').click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   });
 }
 
@@ -41,25 +65,39 @@ test('the first screen leads to both pages', async ({ page }) => {
     ['What’s new', 'What’s new,'],
   ]) {
     await page.goto('/');
-    const href = await page.locator('#home a', { hasText: name }).first().getAttribute('href');
+    const href = await page.locator('.top a', { hasText: name }).first().getAttribute('href');
     await page.goto(href!);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(title);
   }
 });
 
-test('every question leads to its answer', async ({ page }) => {
+test('every question leads to its answer', async ({ page, isMobile }) => {
   await page.goto('/docs/');
   const questions = page.locator('.question');
   await expect(questions).toHaveCount(5);
+  await expect(page.locator('.question.is-open')).toHaveCount(isMobile ? 0 : 1);
   for (const question of await questions.all()) {
-    const id = (await question.getAttribute('href'))!;
-    await expect(page.locator(id).getByRole('heading')).toHaveText(
-      await question.locator('.name').innerText(),
-    );
+    await question.click();
+    await expect(question).toHaveClass(/is-open/);
+    await expect(page.locator('.question.is-open')).toHaveCount(1);
+    const answer = page.locator((await question.getAttribute('href'))!);
+    await expect(answer.locator('p').first()).toBeInViewport();
   }
-  await questions.nth(3).click();
-  await expect(questions.nth(3)).toHaveClass(/is-open/);
-  await expect(page.locator('#rules h2')).toBeInViewport();
+  if (!isMobile) return;
+  await questions.last().click();
+  await expect(page.locator('.question.is-open')).toHaveCount(0);
+  await expect(page.locator('#never p').first()).toBeHidden();
+});
+
+test('examples and commands are copied as they are typed', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium lets a test read the clipboard');
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/docs/#rules');
+  const copied = () => page.evaluate(() => navigator.clipboard.readText());
+  await page.locator('#rules .copy-icon').first().click();
+  await expect.poll(copied).toBe('[[entry]]\npath = "~/dev/my-app"\nprotect = true\n');
+  await page.locator('#commands .copy-icon').nth(1).click();
+  await expect.poll(copied).toBe('purgd explain ');
 });
 
 test('a version shows as many changes as it says', async ({ page }) => {
@@ -70,6 +108,7 @@ test('a version shows as many changes as it says', async ({ page }) => {
     const changes = version.locator('.changes li');
     await expect(changes.first()).toBeVisible();
     await expect(page.locator('.version details[open]')).toHaveCount(1);
+    await expect(version.locator('.highlights')).toBeHidden();
     await expect(summary).toHaveText(`All ${await changes.count()} changes`);
   }
 });

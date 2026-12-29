@@ -13,7 +13,7 @@ const SIZES = [
   [1920, 1080],
 ];
 
-test.describe('words', () => {
+test.describe('no words are cut off', () => {
   test.skip(
     ({ browserName, isMobile }) => browserName !== 'chromium' || isMobile,
     'once is enough',
@@ -21,11 +21,21 @@ test.describe('words', () => {
   test.use({ reducedMotion: 'reduce' });
 
   for (const [width, height] of SIZES) {
-    test(`fit in a window of ${width} by ${height}`, async ({ page }) => {
+    test(`in a window of ${width} by ${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       for (const name of SCREENS) {
         await open(page, name);
         expect(await page.evaluate(findProblems, name), name).toEqual([]);
+      }
+    });
+  }
+
+  for (const name of ['docs', 'whats-new']) {
+    test(`on the page ${name}`, async ({ page }) => {
+      await page.goto(`/${name}/`);
+      for (const width of [360, 402, 768, 1101, 1383, 1920]) {
+        await page.setViewportSize({ width, height: 800 });
+        expect(await page.evaluate(findProblems, name), `at ${width}`).toEqual([]);
       }
     });
   }
@@ -35,7 +45,8 @@ test.describe('words', () => {
 function findProblems(name: string): string[] {
   const screen = document.getElementById(name)!;
   /** These cut or cover words on purpose, or show them over each other. */
-  const ignored = '.terminal, .submenu, .menu, .card, .step, .swept, .demo-key, .slot';
+  const ignored =
+    '.terminal, .submenu, .menu, .card, .step, .swept, .demo-key, .slot, .command, pre, details';
   const words: { text: string; parent: Element; box: DOMRect }[] = [];
   const walker = document.createTreeWalker(screen, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
@@ -59,7 +70,7 @@ function findProblems(name: string): string[] {
     return false;
   };
   const overlap = (a: (typeof words)[number], b: (typeof words)[number]) =>
-    !(a.parent.closest('.title') && b.parent.closest('.title')) &&
+    !(a.parent.closest('h1, .title') && b.parent.closest('h1, .title')) &&
     a.box.left < b.box.right - 1 &&
     b.box.left < a.box.right - 1 &&
     a.box.top < b.box.bottom - 5 &&

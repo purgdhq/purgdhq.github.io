@@ -29,7 +29,7 @@ export const sharedParts = (): Plugin => ({
     handler: (html, { path }) => ({
       html: html
         .replace('<!-- header -->', () => header(path))
-        .replace('<!-- footer -->', () => footer)
+        .replace('<!-- footer -->', () => footer(path))
         .replace('<!-- versions -->', () => versions()),
       tags: [
         { tag: 'style', children: SLIDE },

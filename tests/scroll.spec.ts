@@ -55,6 +55,8 @@ test.describe('with keys and a wheel', () => {
 
   test('Tab only stops at things in view', async ({ page }) => {
     await open(page);
+    // Past the bar, which is always in view.
+    await page.locator('.nav-install').focus();
     const stops: string[] = [];
     for (;;) {
       await page.keyboard.press('Tab');
