@@ -47,7 +47,8 @@ export function keepInPlace(line: HTMLElement, lowest = Infinity): void {
     scrollToNow(place);
   };
   for (const type of ['wheel', 'touchmove', 'keydown']) {
-    addEventListener(type, () => letGo(), { signal: hands.signal, passive: true });
+    // First of all, so that whatever scrolls starts from the right place.
+    addEventListener(type, () => letGo(), { signal: hands.signal, passive: true, capture: true });
   }
   frame = requestAnimationFrame(hold);
 }
