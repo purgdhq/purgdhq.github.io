@@ -88,10 +88,8 @@ function show({ name, date, groups }: Version): string {
         </div>
       </div>
       <div class="short-list"><ol class="highlights">${list(highlights.items)}</ol></div>
-      <details name="changes">
-        <summary>All ${count} changes</summary>
-        <div class="fold"><div class="changes">${sections.join('')}</div></div>
-      </details>
+      <button class="all-changes" type="button" aria-expanded="false">All ${count} changes</button>
+      <div class="fold"><div class="changes-window"><div class="changes">${sections.join('')}</div></div></div>
     </article>`;
 }
 

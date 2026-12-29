@@ -7,8 +7,8 @@ import { createFooter } from '../screens/footer';
 import { revealOnScroll } from '../scroll/reveal';
 import { ArtPicture } from './art-picture';
 import { createCards } from './cards';
-import { keepInPlace } from './folds';
 import { glideLinks } from './links';
+import { setUpVersions } from './versions';
 
 const one = (selector: string) => document.querySelector<HTMLElement>(selector)!;
 const all = <T extends HTMLElement>(selector: string) => [
@@ -30,9 +30,7 @@ for (const command of all('#commands dt')) {
   const text = command.textContent!.trim().replace(/<.*/, '');
   addCopyButton(command, text, text.trim());
 }
-for (const summary of all('.version summary')) {
-  summary.addEventListener('click', () => keepInPlace(summary));
-}
+setUpVersions(all('.version'));
 
 setUpBar(one('.top'), one('.to-top'));
 setUpMenu(document.querySelector('.nav-menu')!);

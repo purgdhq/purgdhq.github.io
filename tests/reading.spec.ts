@@ -53,28 +53,56 @@ test('examples and commands are copied as they are typed', async ({ page, browse
 test('a version shows as many changes as it says', async ({ page }) => {
   await page.goto('/whats-new/');
   for (const version of await page.locator('.version').all()) {
-    const summary = version.locator('summary');
-    await summary.click();
+    const button = version.locator('.all-changes');
+    await button.click();
     const changes = version.locator('.changes li');
     await expect(changes.first()).toBeVisible();
-    await expect(page.locator('.version details[open]')).toHaveCount(1);
+    await expect(page.locator('.version.is-open')).toHaveCount(1);
     await expect(version.locator('.highlights')).toBeHidden();
-    await expect(summary).toHaveText(`All ${await changes.count()} changes`);
+    await expect(button).toHaveText(`All ${await changes.count()} changes`);
   }
 });
 
-test('the clicked line stays in place while the list above it closes', async ({ page }) => {
-  await page.goto('/whats-new/');
-  const [first, second] = await page.locator('.version summary').all();
-  await first.click();
-  await page.waitForTimeout(800);
-  await second.scrollIntoViewIfNeeded();
-  const { y } = (await second.boundingBox())!;
-  await second.click();
-  await expect(page.locator('.version details').nth(0)).not.toHaveAttribute('open');
-  await page.waitForTimeout(800);
-  expect(Math.abs((await second.boundingBox())!.y - y)).toBeLessThan(3);
-});
+for (const [path, line] of [
+  ['/whats-new/', '.all-changes'],
+  ['/docs/', '.question'],
+]) {
+  test(`a clicked line on ${path} stands still while lists open and close`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(path === '/docs/' && !isMobile, 'beside each other the questions are links');
+    await page.goto(path);
+    // The first is too close to the top of the page to stand still.
+    for (const nth of [0, 1, 1]) {
+      const { moved, scrolls } = await page.evaluate(
+        async ([selector, i]) => {
+          const element = document.querySelectorAll<HTMLElement>(selector)[i];
+          const topOf = () => element.getBoundingClientRect().top;
+          // With room to scroll, and to show what opens.
+          scrollBy({ top: topOf() - 200, behavior: 'instant' });
+          const top = topOf();
+          let moved = 0;
+          const places = new Set([scrollY]);
+          element.click();
+          for (const end = performance.now() + 900; performance.now() < end;) {
+            await new Promise(requestAnimationFrame);
+            // After everything else that this frame does.
+            await new Promise((resolve) => setTimeout(resolve));
+            moved = Math.max(moved, Math.abs(topOf() - top));
+            places.add(scrollY);
+          }
+          return { moved, scrolls: places.size - 1 };
+        },
+        [line, nth] as const,
+      );
+      if (nth === 0) continue;
+      expect(moved, `line ${nth}`).toBeLessThan(3);
+      // Phones scroll apart from the rest, so scrolling along with every frame shakes the page.
+      expect(scrolls, `line ${nth}`).toBeLessThan(2);
+    }
+  });
+}
 
 test('every link on the site leads to something', async ({ page }) => {
   const missing: string[] = [];

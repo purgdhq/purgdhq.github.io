@@ -18,6 +18,8 @@ html {
   --line: 1.5px solid var(--paper);
   background: var(--paper);
   scroll-padding-top: 88px;
+  /* The page holds its place by itself. */
+  overflow-anchor: none;
 }
 
 .page {
@@ -120,6 +122,7 @@ main {
 /* What's new */
 
 .version {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: 55fr 45fr;
   margin-bottom: 32px;
@@ -128,7 +131,7 @@ main {
 }
 
 /* The full list takes the place of the short one. */
-.version:has([open]) {
+.version.is-open {
   grid-template-columns: 100fr 0fr;
 }
 
@@ -144,7 +147,7 @@ main {
   transition: min-height 0.5s var(--ease-out);
 }
 
-.version:has([open]) .release {
+.version.is-open .release {
   min-height: 0;
 }
 
@@ -158,7 +161,7 @@ main {
   transition: width 0.5s var(--ease-out);
 }
 
-.version:has([open]) .release canvas {
+.version.is-open .release canvas {
   width: 260px;
 }
 
@@ -189,21 +192,20 @@ main {
   overflow: hidden;
   transition:
     grid-template-rows 0.5s var(--ease-out),
-    opacity 0.3s 0.2s,
     visibility 0.5s;
 }
 
-.version:has([open]) .short-list {
+.version.is-open .short-list {
   grid-template-rows: 0fr;
-  opacity: 0;
   visibility: hidden;
-  transition-delay: 0s;
 }
 
 .highlights {
   display: grid;
   align-content: center;
   gap: 26px;
+  /* Always as wide as when it is shown, so that its words stay where they are. */
+  width: 45cqw;
   min-height: 0;
   padding: 0 48px;
 }
@@ -221,19 +223,19 @@ main {
   line-height: 1.35;
 }
 
-.version details {
+.all-changes {
   grid-column: 1 / -1;
-  border-top: var(--line);
-}
-
-.version summary {
   display: flex;
   justify-content: space-between;
   align-items: center;
   height: 68px;
   padding: 0 40px;
+  border: 0;
+  border-top: var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
   font-weight: 600;
-  list-style: none;
   cursor: pointer;
   transition:
     background-color 0.2s,
@@ -241,12 +243,8 @@ main {
   -webkit-tap-highlight-color: transparent;
 }
 
-.version summary::-webkit-details-marker {
-  display: none;
-}
-
 /* A plus, and a minus once it is open. */
-.version summary::after,
+.all-changes::after,
 .question::after {
   content: '';
   width: 16px;
@@ -257,7 +255,7 @@ main {
   transition: background-size 0.5s var(--ease-out);
 }
 
-.version [open] summary::after,
+.version.is-open .all-changes::after,
 .question.is-open::after {
   background-size:
     100% 2px,
@@ -265,21 +263,32 @@ main {
 }
 
 /* The lists of changes fold open and closed. */
-.version details::details-content {
+.fold {
+  grid-column: 1 / -1;
   display: grid;
   grid-template-rows: 0fr;
+  /* Not on what is inside: that folds faster. */
+  overflow: hidden;
+  visibility: hidden;
   transition:
     grid-template-rows 0.5s var(--ease-out),
-    content-visibility 0.5s allow-discrete;
+    visibility 0.5s;
 }
 
-.version [open]::details-content {
+.is-open .fold {
   grid-template-rows: 1fr;
+  visibility: visible;
 }
 
-.fold {
+@media (scripting: none) {
+  .fold {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+}
+
+.changes-window {
   min-height: 0;
-  overflow: hidden;
 }
 
 .changes {
@@ -541,7 +550,7 @@ dt {
 
 /* Not after a tap, where the color would stay. */
 @media (hover: hover) {
-  .version summary:hover {
+  .all-changes:hover {
     background: var(--ink);
     color: var(--pale);
   }
@@ -558,7 +567,7 @@ dt {
 
 @media (max-width: 1100px) {
   .version,
-  .version:has([open]),
+  .version.is-open,
   .answer {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -573,6 +582,15 @@ dt {
 
   .release {
     min-height: 0;
+  }
+
+  .highlights {
+    width: auto;
+  }
+
+  /* As wide open as closed. */
+  .version.is-open .release canvas {
+    width: 100%;
   }
 
   /* The questions stand below each other, and only the open one has room for its picture. */
@@ -641,6 +659,7 @@ dt {
     padding: 0;
     border: 0;
     background: var(--pale);
+    overflow: hidden;
     visibility: hidden;
     transition:
       grid-template-rows 0.5s var(--ease-out),
@@ -665,7 +684,6 @@ dt {
   .questions .text {
     align-content: start;
     min-height: 0;
-    overflow: hidden;
     padding: 0 18px;
   }
 
@@ -736,7 +754,7 @@ dt {
     gap: 14px;
   }
 
-  .version summary {
+  .all-changes {
     height: 60px;
     padding: 0 20px;
   }

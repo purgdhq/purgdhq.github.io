@@ -54,7 +54,7 @@ function findProblems(name: string): string[] {
   const screen = document.getElementById(name)!;
   /** These cut or cover words on purpose, or show them over each other. */
   const ignored =
-    '.terminal, .submenu, .menu, .card, .step, .swept, .demo-key, .slot, .command, pre, details';
+    '.terminal, .submenu, .menu, .card, .step, .swept, .demo-key, .slot, .command, pre';
   const words: { text: string; parent: Element; box: DOMRect }[] = [];
   const walker = document.createTreeWalker(screen, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
