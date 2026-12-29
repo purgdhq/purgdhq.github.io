@@ -1,3 +1,4 @@
+import { formatSize, ITEMS, needsLook } from '../../data/items';
 import { easeInOut, progress } from '../../engine/math';
 
 /** Times are in milliseconds after the command has started. */
@@ -83,11 +84,12 @@ function scan(): Script {
   };
 }
 
-const ITEMS = [
-  ['2.3 GB', 'Telegram media', '~/.var/app/…/temp_data'],
-  ['1.1 GB', 'npm cache', '~/.npm/_cacache'],
-  ['930 MB', 'Cargo packages', '~/.cargo/registry'],
-  ['422 MB', 'Firefox cache', '~/.cache/mozilla'],
+const LISTED = [
+  ...ITEMS.filter((item) => !needsLook(item)).map((item) => [
+    formatSize(item),
+    item.name,
+    item.folder,
+  ]),
   ['314 MB', 'Slack web cache', '~/.config/Slack/Cache'],
   ['249 MB', 'uv cache', '~/.cache/uv'],
   ['133 MB', 'pip cache', '~/.cache/pip'],
@@ -95,15 +97,15 @@ const ITEMS = [
 ];
 const COUNT = 16;
 const LIST_AT = 700;
-const LIST_ENDS = LIST_AT + (ITEMS.length + 1) * LINE_MS;
+const LIST_ENDS = LIST_AT + (LISTED.length + 1) * LINE_MS;
 
 const title = (name: string, text: string, more: string): Row => ({
   at: 250,
   html: `   ${span('v', ` ${name} `)}  ${span('d', text + wide(more))}`,
 });
 const more = (dimAt?: number): Row => ({
-  at: LIST_AT + ITEMS.length * LINE_MS,
-  html: `${' '.repeat(18)}${span('d', `${ITEMS.length} of ${COUNT}, ↑↓ for more`)}`,
+  at: LIST_AT + LISTED.length * LINE_MS,
+  html: `${' '.repeat(18)}${span('d', `${LISTED.length} of ${COUNT}, ↑↓ for more`)}`,
   dimAt,
 });
 
@@ -118,7 +120,7 @@ function clean(): Script {
       blank,
       title('Plan', '16 safe items, 6.0 GB.', ' Space toggles, Enter confirms.'),
       blank,
-      ...ITEMS.map(([size, name, path], i) => ({
+      ...LISTED.map(([size, name, path], i) => ({
         at: LIST_AT + i * LINE_MS,
         html: `   ${span('g', '[✓]')}  ${span('b', size.padStart(7))}   ${span('b', name.padEnd(18))}${wide(span('d', path))}`,
         dimAt: from + (i + 1) * eachMs,
@@ -162,7 +164,7 @@ function trash(): Script {
       blank,
       title('Trash', '16 items, 6.0 GB.', ' They still take space until deleted.'),
       blank,
-      ...ITEMS.map(([size, name, path], i) => ({
+      ...LISTED.map(([size, name, path], i) => ({
         at: LIST_AT + i * LINE_MS,
         html: (now: number) => {
           const current = now < downAt + KEY_WORKS_MS ? 0 : chosen;
