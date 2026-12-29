@@ -22,7 +22,7 @@ export class Terminal implements Picture {
   private playing = 0;
   private time = 0;
 
-  constructor(private readonly screen: HTMLElement) {
+  constructor(screen: HTMLElement) {
     this.canvas = screen.querySelector('pre')!;
     this.key = screen.querySelector('.demo-key')!;
     this.tabs = [...screen.querySelectorAll<HTMLElement>('.demo-tab')];
@@ -79,7 +79,7 @@ export class Terminal implements Picture {
     this.script.rows.forEach((row, i) => this.showRow(this.lines[i], row, now));
     this.showKey(now);
     this.canvas.classList.toggle('is-leaving', this.time > this.duration - LEAVE_MS);
-    this.screen.style.setProperty('--played', String(this.time / this.duration));
+    this.tabs[this.playing].style.setProperty('--played', String(this.time / this.duration));
   }
 
   private showPrompt(): void {
