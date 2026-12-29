@@ -8,9 +8,14 @@ export class Deck {
   private readonly screen;
   private readonly secondStop: HTMLElement;
   private readonly marks: HTMLElement[];
-  private isStacked = false;
+  /** How far to scroll for one card, or 0 when they lie side by side. */
+  private step = -1;
   /** 0 when the first card is on top, 2 for the last. */
   private position = 0;
+
+  private get isStacked(): boolean {
+    return this.step > 0;
+  }
 
   constructor(element: HTMLElement) {
     this.screen = screens.find((screen) => screen.element === element)!;
@@ -37,10 +42,12 @@ export class Deck {
 
   private update(): void {
     const step = this.secondStop.offsetTop;
-    this.isStacked = step > 0;
     const scrolled = scrollY - pageTop(this.screen) - overflow(this.screen);
-    const position = this.isStacked ? clamp(scrolled / step, 0, this.cards.length - 1) : 0;
-    this.position = reducedMotion.matches ? Math.round(position) : position;
+    const exact = step > 0 ? clamp(scrolled / step, 0, this.cards.length - 1) : 0;
+    const position = reducedMotion.matches ? Math.round(exact) : exact;
+    if (step === this.step && position === this.position) return;
+    this.step = step;
+    this.position = position;
     this.cards.forEach((card, i) => this.moveCard(card, i - this.position));
     this.marks.forEach((mark, i) => {
       mark.style.transform = `scaleX(${clamp(1 + this.position - i)})`;

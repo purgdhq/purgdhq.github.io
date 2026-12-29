@@ -29,6 +29,7 @@ export class Bar {
   private readonly isAmber: boolean;
   private readonly growsAt: number;
   private light = 0;
+  private height = -1;
 
   constructor(
     readonly item: Item,
@@ -61,8 +62,11 @@ export class Bar {
 
   private resize(letters: Letters, grown: number, counted: number): void {
     const height = (letters.canvas.clientHeight - this.top * letters.rowHeight) * grown;
-    this.element.style.height = `${height}px`;
-    this.element.style.opacity = grown ? '' : '0';
+    if (height !== this.height) {
+      this.height = height;
+      this.element.style.height = `${height}px`;
+      this.element.style.opacity = grown ? '' : '0';
+    }
     const size = formatSize(this.item, counted);
     if (this.sizeElement.textContent !== size) this.sizeElement.textContent = size;
   }
