@@ -33,8 +33,8 @@ const bar = (share: number, color = 'g') =>
   `<i class="bar ${color}"><i style="transform:scaleX(${share.toFixed(4)})"></i></i>`;
 
 const hint = (at: number, title: string, command: string, text: string): Row[] => [
-  { at, html: span('g', `┃ ${title}`) },
-  { at: at + LINE_MS, html: `${span('g', '┃')} ${span('b', command)}   ${span('d', text)}` },
+  { at, html: `${span('hint-bar', '')}  ${span('g', title)}` },
+  { at, html: `  ${span('b', command)}   ${span('d', text)}` },
 ];
 
 function step(at: number, until: number, doing: string, did: string, detail: string): Row {

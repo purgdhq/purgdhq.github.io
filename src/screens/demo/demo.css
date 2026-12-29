@@ -168,6 +168,15 @@
   transform-origin: left;
 }
 
+/* One bar beside the two lines of a hint. */
+.terminal .hint-bar {
+  position: absolute;
+  width: 0.2em;
+  height: 2lh;
+  margin-left: 0.2em;
+  background: var(--green);
+}
+
 .terminal .b {
   color: #fff;
   font-weight: 600;
