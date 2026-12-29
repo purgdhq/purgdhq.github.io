@@ -1,6 +1,7 @@
 import { stickAtEnd } from './engine/screens';
 import { play } from './engine/stage';
 import { createClosing } from './screens/closing';
+import { createFooter } from './screens/footer';
 import { createHome } from './screens/home';
 import { createNames } from './screens/names';
 import { createSafety } from './screens/safety';
@@ -19,6 +20,7 @@ const pictures = [
   ...createUndo(screen('trash')),
   ...createSafety(screen('safety')),
   ...createClosing(screen('install')),
+  ...createFooter(screen('footer')),
 ];
 
 stickAtEnd();

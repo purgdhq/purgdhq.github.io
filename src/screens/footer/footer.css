@@ -1,0 +1,109 @@
+.footer {
+  background: var(--green);
+  color: var(--ink);
+}
+
+.footer .title {
+  font-size: max(26px, 40 * var(--u));
+}
+
+.footer :focus-visible {
+  outline-color: var(--ink);
+}
+
+.footer-links {
+  position: absolute;
+  right: var(--edge);
+  top: calc(84 * var(--u));
+  display: grid;
+  grid-template-columns: repeat(3, max(132px, 176 * var(--u)));
+  font-size: max(15px, 16 * var(--u));
+  line-height: 1;
+}
+
+.footer-links h3 {
+  margin-bottom: max(5px, 9 * var(--u));
+  font: inherit;
+  font-weight: 600;
+}
+
+.footer-links ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-links a {
+  display: inline-block;
+  padding: max(7px, 10 * var(--u)) 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* As wide as the window allows, but never up into the links. */
+.footer canvas {
+  --cell: min((100vw - 2 * var(--edge)) / 160, (100svh - max(240px, 330 * var(--u))) / 59);
+
+  position: absolute;
+  left: var(--edge);
+  bottom: calc(78 * var(--u));
+  width: calc(160 * var(--cell));
+  height: calc(var(--rows) * 1.4 * var(--cell));
+  --rows: 42;
+}
+
+.footer-license,
+.footer-made {
+  position: absolute;
+  bottom: calc(32 * var(--u));
+  font-size: max(14px, 16 * var(--u));
+  line-height: 1;
+}
+
+.footer-license {
+  left: var(--edge);
+}
+
+.footer-made {
+  right: var(--edge);
+}
+
+.reveals:not(.is-revealed) :is(.footer-links, .footer-license, .footer-made) {
+  opacity: 0;
+}
+
+.is-revealed :is(.footer-links, .footer-license, .footer-made) {
+  animation: appear 0.7s 0.6s backwards;
+}
+
+@media (max-aspect-ratio: 11/10), (max-width: 600px) {
+  .footer .title {
+    font-size: calc(32 * var(--u));
+  }
+
+  .footer-links {
+    position: static;
+    grid-template-columns: 1fr 1fr;
+    row-gap: calc(26 * var(--u));
+    margin: calc(44 * var(--u)) var(--edge) 0;
+    font-size: max(15px, 17 * var(--u));
+  }
+
+  .footer canvas {
+    --cell: calc((100vw - 2 * var(--edge)) / 70);
+    --rows: 18;
+
+    bottom: calc(66 * var(--u));
+    width: calc(70 * var(--cell));
+  }
+
+  .footer-license,
+  .footer-made {
+    bottom: calc(26 * var(--u));
+    font-size: max(13px, 14 * var(--u));
+  }
+}

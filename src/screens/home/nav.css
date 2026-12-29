@@ -1,4 +1,4 @@
-nav {
+.home nav {
   --nav-top: max(8px, 20 * var(--u));
 
   position: absolute;
@@ -198,7 +198,7 @@ details[open] path:last-child {
 }
 
 @media (max-aspect-ratio: 11/10), (max-width: 600px) {
-  nav {
+  .home nav {
     margin-top: calc(8 * var(--u));
   }
 
