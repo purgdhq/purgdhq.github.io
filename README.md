@@ -13,15 +13,25 @@ npm run build    # the finished site in dist/
 
 ## Where things are
 
-| Folder         | What it does                                                                |
-| -------------- | --------------------------------------------------------------------------- |
-| `index.html`   | All screens and their words, from top to bottom                             |
-| `src/screens/` | One folder per screen, with its pictures and styles                         |
-| `src/scroll/`  | Moves the page one screen at a time: links, wheel, touchpad and finger      |
-| `src/engine/`  | Draws pictures made of letters, and decides when each one is drawn          |
-| `src/art/`     | The drive, the folder, the penguin and other things, as grids of characters |
-| `src/data/`    | The five example items. Their words come from purgd's catalog and match it  |
-| `src/styles/`  | Colors, sizes and what all screens share                                    |
+| Folder         | What it does                                                                 |
+| -------------- | ---------------------------------------------------------------------------- |
+| `index.html`   | All screens and their words, from top to bottom                              |
+| `src/screens/` | One folder per screen, with its pictures and styles                          |
+| `src/scroll/`  | Moves the page one screen at a time: links, keys, wheel, touchpad and finger |
+| `src/engine/`  | Draws pictures made of letters, and decides when each one is drawn           |
+| `src/art/`     | The drive, the folder, the penguin and other things, as grids of characters  |
+| `src/data/`    | The five example items. Their words come from purgd's catalog and match it   |
+| `src/styles/`  | Colors, sizes and what all screens share                                     |
+
+## Window shapes
+
+The styles know three shapes, always with the same media queries:
+
+- **Wide:** no media query.
+- **Upright**, for phones and tablets: `(max-aspect-ratio: 11/10), (max-width: 600px)`
+- **A phone on its side:** `(max-height: 500px) and (min-aspect-ratio: 11/10)`
+
+Sizes are in `--u`, one pixel of the design, which grows with the window.
 
 ## Adding a screen
 
@@ -37,6 +47,13 @@ one frame, and `drawStill` draws it for people who have animations turned off. `
 
 `src/screens/demo/scripts.ts` is a made-up session, written to be easy to follow. It isn't a recording. Keep its words
 and steps the same as what purgd does.
+
+## Going online
+
+Every push to `main` is checked, built and put online by `.github/workflows/deploy.yml`. Pull requests are only checked
+and built.
+
+`public/social.png` is the picture that is shown when someone shares the link.
 
 ## Credits
 
