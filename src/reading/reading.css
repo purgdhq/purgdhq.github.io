@@ -139,16 +139,10 @@ main {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 40px;
-  min-height: 470px;
+  gap: 48px;
   padding: 40px;
   background: var(--ink);
   color: var(--pale);
-  transition: min-height 0.5s var(--ease-out);
-}
-
-.version.is-open .release {
-  min-height: 0;
 }
 
 .version:first-child .release {
@@ -158,6 +152,7 @@ main {
 
 .release canvas {
   width: 100%;
+  margin-block: auto;
   transition: width 0.5s var(--ease-out);
 }
 
@@ -581,10 +576,6 @@ dt {
 
   .command code {
     font-size: 13.5px;
-  }
-
-  .release {
-    min-height: 0;
   }
 
   .highlights {
