@@ -28,8 +28,9 @@ const span = (name: string, text: string) => `<i class="${name}">${text}</i>`;
 const wide = (text: string) => span('wide', text);
 const blank: Row = { at: 0, html: '' };
 
-const spinner = (now: number) => span('g spinner', SPINNER[Math.floor(now / 110) % SPINNER.length]);
-const done = span('g', '✓');
+const spinner = (now: number) => span('g sign', SPINNER[Math.floor(now / 110) % SPINNER.length]);
+const tick = span('g sign', '✓');
+const ticked = `${span('g', '[')}${tick}${span('g', ']')}`;
 const bar = (share: number, color = 'g') =>
   `<i class="bar ${color}"><i style="transform:scaleX(${share.toFixed(4)})"></i></i>`;
 
@@ -44,7 +45,7 @@ function step(at: number, until: number, doing: string, did: string, detail: str
     html: (now) =>
       now < until
         ? `${spinner(now)}  ${span('b', doing)}`
-        : `${done}  ${span('b', did.padEnd(27))}${span('d', detail)}`,
+        : `${tick}  ${span('b', did.padEnd(27))}${span('d', detail)}`,
   };
 }
 
@@ -65,7 +66,7 @@ function scan(): Script {
         at: from,
         html: (now) => {
           const share = easeInOut(progress(now, from, until - from));
-          const sign = share < 1 ? spinner(now) : done;
+          const sign = share < 1 ? spinner(now) : tick;
           const name = (share < 1 ? 'Scanning' : 'Scanned').padEnd(27);
           const percent = `${Math.floor(share * 100)}%`.padStart(4);
           return `${sign}  ${span('b', name)}${bar(share)} ${span('b', percent)}`;
@@ -122,7 +123,7 @@ function clean(): Script {
       blank,
       ...LISTED.map(([size, name, path], i) => ({
         at: LIST_AT + i * LINE_MS,
-        html: `   ${span('g', '[✓]')}  ${span('b', size.padStart(7))}   ${span('b', name.padEnd(18))}${wide(span('d', path))}`,
+        html: `   ${ticked}  ${span('b', size.padStart(7))}   ${span('b', name.padEnd(18))}${wide(span('d', path))}`,
         dimAt: from + (i + 1) * eachMs,
       })),
       more(until),
@@ -131,7 +132,7 @@ function clean(): Script {
         at: LIST_ENDS + 300,
         html: (now) => {
           if (now < from) return `?  Move ${span('b', '16 items, 6.0 GB')} to the Trash?`;
-          if (now >= until) return `${done}  ${span('b', 'Moved 6.0 GB, 16 items to the Trash')}`;
+          if (now >= until) return `${tick}  ${span('b', 'Moved 6.0 GB, 16 items to the Trash')}`;
           const moved = Math.floor((now - from) / eachMs);
           return `${spinner(now)}  ${span('b', 'Moving to the Trash')}  ${span('d', `${moved} of ${COUNT}`)}`;
         },
@@ -167,7 +168,7 @@ function trash(): Script {
         html: (now: number) => {
           const current = now < downAt + KEY_WORKS_MS ? 0 : chosen;
           const isTicked = i === chosen && now >= spaceAt + KEY_WORKS_MS;
-          const box = isTicked ? span('g', '[✓]') : span('d', '[ ]');
+          const box = isTicked ? ticked : span('d', '[ ]');
           return ` ${i === current ? '›' : ' '} ${box}  ${span('b', size.padStart(7))}   ${path.padEnd(26)}${wide(span('d', name))}`;
         },
         dimAt: i === chosen ? until : undefined,
@@ -181,7 +182,7 @@ function trash(): Script {
         html: (now) => {
           if (now < from) return `   ${span('b', 'Restore 1')}`;
           if (now < until) return `${spinner(now)}  ${span('b', 'Restoring')}`;
-          return `${done}  ${span('b', 'Restored 1.1 GB, 1 item')}`;
+          return `${tick}  ${span('b', 'Restored 1.1 GB, 1 item')}`;
         },
       },
     ],

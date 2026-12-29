@@ -19,6 +19,9 @@ const FIRST_OPEN = 1;
 /** The cards stand below each other, and each one holds its answer. */
 const stacked = matchMedia('(max-width: 1100px)');
 
+/** A card with the start of its answer, in pixels. */
+const ROOM_FOR_ANSWER = 380;
+
 const answerOf = (card: HTMLAnchorElement) => document.querySelector<HTMLElement>(card.hash)!;
 
 /** The questions at the top of the docs. Side by side they lead to the answers below, and the one that somebody points at is open. */
@@ -68,7 +71,7 @@ export function createCards(cards: HTMLAnchorElement[]): ArtPicture[] {
       if (!stacked.matches || event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
       const opens = !isOpen(card);
-      keepInPlace(card);
+      keepInPlace(card, opens ? innerHeight - ROOM_FOR_ANSWER : undefined);
       open(opens ? card : undefined);
       history.replaceState(null, '', opens ? card.hash : location.pathname);
     });

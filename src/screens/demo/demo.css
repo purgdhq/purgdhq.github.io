@@ -147,7 +147,8 @@
   font-style: normal;
 }
 
-.terminal .spinner {
+/* From another font, so its width differs. */
+.terminal .sign {
   display: inline-block;
   width: 1ch;
 }
@@ -167,7 +168,6 @@
   transform-origin: left;
 }
 
-/* One bar beside the two lines of a hint. */
 .terminal .hint-bar {
   position: absolute;
   width: 0.2em;
