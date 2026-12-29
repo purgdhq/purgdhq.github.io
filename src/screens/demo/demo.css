@@ -171,7 +171,7 @@
 .terminal .hint-bar {
   position: absolute;
   width: 0.2em;
-  height: 2lh;
+  height: 1lh;
   margin-left: 0.2em;
   background: var(--green);
 }

@@ -33,10 +33,10 @@ const done = span('g', '✓');
 const bar = (share: number, color = 'g') =>
   `<i class="bar ${color}"><i style="transform:scaleX(${share.toFixed(4)})"></i></i>`;
 
-const hint = (at: number, title: string, command: string, text: string): Row[] => [
-  { at, html: `${span('hint-bar', '')}  ${span('g', title)}` },
-  { at, html: `  ${span('b', command)}   ${span('d', text)}` },
-];
+const hint = (at: number, title: string, command: string): Row => ({
+  at,
+  html: `${span('hint-bar', '')}  ${span('g', title)}  ${span('b', command)}`,
+});
 
 function step(at: number, until: number, doing: string, did: string, detail: string): Row {
   return {
@@ -77,7 +77,7 @@ function scan(): Script {
       total(9800, 'y', 'Needs a look', '1.4 GB', span('d', ' 2 items')),
       total(10200, 'd', 'Kept', '18.0 GB', span('d', 'your files')),
       blank,
-      ...hint(11000, 'Ready to free 6.0 GB?', 'purgd clean', 'See the plan first.'),
+      hint(11000, 'Ready to free 6.0 GB?', 'purgd clean'),
     ],
     keys: [],
     end: 11200,
@@ -143,11 +143,9 @@ function clean(): Script {
             ? `   ${span('r v', '[ Move to Trash ]')}   Cancel`
             : `   ${bar(progress(now, from, until - from))}`,
       },
-      blank,
-      ...hint(until + 700, 'Changed your mind?', 'purgd trash', 'Bring anything back.'),
     ],
     keys: [{ at: enterAt, name: 'Enter' }],
-    end: until + 900,
+    end: until + 200,
   };
 }
 
