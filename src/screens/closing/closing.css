@@ -164,11 +164,16 @@ p.on-phone {
     content: none;
   }
 
+  /* The words stand in the middle of the room above the penguin. */
+  .closing .inner {
+    padding-bottom: calc(378 * var(--u));
+  }
+
   .closing-words {
     position: relative;
     left: auto;
     bottom: auto;
-    margin: 0 var(--edge);
+    margin: auto var(--edge);
   }
 
   .closing .title {
