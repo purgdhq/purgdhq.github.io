@@ -67,7 +67,7 @@
 
 @media (max-height: 500px) and (min-aspect-ratio: 11/10) {
   .lead {
-    width: 300px;
+    width: min(300px, 40vw);
     font-size: 14px;
   }
 }

@@ -119,8 +119,8 @@ p.on-phone {
   animation-delay: 1.1s;
 }
 
-/* On phones the button copies the command without showing it. */
-@media (max-aspect-ratio: 11/10), (max-width: 600px), (max-height: 500px) {
+/* Where there is no room for the command, the button copies it without showing it. */
+@media (max-aspect-ratio: 11/10), (max-width: 720px), (max-height: 500px) {
   .command {
     width: 100%;
     padding: 0;

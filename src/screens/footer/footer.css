@@ -16,7 +16,7 @@
   right: var(--edge);
   top: calc(84 * var(--u));
   display: grid;
-  grid-template-columns: repeat(3, max(132px, 176 * var(--u)));
+  grid-template-columns: repeat(3, max(min(132px, 18vw), 176 * var(--u)));
   font-size: max(15px, 16 * var(--u));
   line-height: 1;
 }

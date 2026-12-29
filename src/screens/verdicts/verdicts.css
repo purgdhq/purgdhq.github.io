@@ -174,11 +174,13 @@
   color: var(--dim);
 }
 
-@media (max-aspect-ratio: 11/10), (max-width: 600px) {
+@media (max-aspect-ratio: 11/10), (max-width: 800px) {
   .verdicts br {
     display: inline;
   }
+}
 
+@media (max-aspect-ratio: 11/10), (max-width: 600px) {
   .chart {
     position: relative;
     inset: auto;
