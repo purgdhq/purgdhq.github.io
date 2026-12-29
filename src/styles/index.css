@@ -7,4 +7,5 @@
 @import '../screens/verdicts/verdicts.css';
 @import '../screens/steps/steps.css';
 @import '../screens/undo/undo.css';
+@import '../screens/safety/safety.css';
 @import './reduced-motion.css';

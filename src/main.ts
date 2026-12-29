@@ -2,6 +2,7 @@ import { stickAtEnd } from './engine/screens';
 import { play } from './engine/stage';
 import { createHome } from './screens/home';
 import { createNames } from './screens/names';
+import { createSafety } from './screens/safety';
 import { createSteps } from './screens/steps';
 import { createUndo } from './screens/undo';
 import { createVerdicts } from './screens/verdicts';
@@ -15,6 +16,7 @@ const pictures = [
   ...createVerdicts(screen('verdicts')),
   ...createSteps(screen('how')),
   ...createUndo(screen('trash')),
+  ...createSafety(screen('safety')),
 ];
 
 stickAtEnd();

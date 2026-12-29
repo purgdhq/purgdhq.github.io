@@ -31,9 +31,10 @@ export class Pointer {
   }
 
   private move(event: PointerEvent): void {
-    const { canvas, cell, rowHeight } = this.letters;
+    const { canvas, cols, ratio } = this.letters;
     const box = canvas.getBoundingClientRect();
-    this.position = [(event.clientX - box.left) / cell, (event.clientY - box.top) / rowHeight];
+    const cell = box.width / cols;
+    this.position = [(event.clientX - box.left) / cell, (event.clientY - box.top) / (cell * ratio)];
     this.tappedAt = event.pointerType === 'mouse' ? 0 : performance.now();
   }
 }
