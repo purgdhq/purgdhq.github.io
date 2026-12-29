@@ -19,7 +19,7 @@ export function createCards(cards: HTMLElement[]): ArtPicture[] {
   const pictures = cards.map((card, i) => {
     const openColor = i === PENGUIN ? 'pale' : 'ink';
     const color = () => (isOpen(card) ? openColor : 'green');
-    return new ArtPicture(card.querySelector('canvas')!, ART[i], color);
+    return new ArtPicture(card.querySelector('canvas')!, ART[i], color, card);
   });
   const open = (card: HTMLElement) => {
     if (isOpen(card)) return;

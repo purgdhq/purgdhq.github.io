@@ -1,6 +1,6 @@
 import type { Picture } from '../../engine/stage';
+import { setUpMenu } from '../../nav/menu';
 import { Drive } from './drive';
-import { setUpMenu } from './menu';
 
 export function createHome(screen: HTMLElement): Picture[] {
   const drive = new Drive(screen.querySelector('canvas')!);
@@ -14,6 +14,6 @@ export function createHome(screen: HTMLElement): Picture[] {
   };
   update();
   addEventListener('scroll', update, { passive: true });
-  setUpMenu(screen.querySelector('details')!);
+  setUpMenu(screen.querySelector('.nav-menu')!);
   return [drive];
 }

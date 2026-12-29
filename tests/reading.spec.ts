@@ -12,6 +12,22 @@ for (const path of ['/docs/', '/whats-new/']) {
     }
   });
 
+  test(`${path} has the same bar as the front page`, async ({ page, isMobile }) => {
+    // On a phone, the front page has a large button instead of the small one.
+    const parts = isMobile ? '.logo, .nav-menu' : '.nav-links > *, .logo, .github, .nav-install';
+    const readBar = () =>
+      page.locator(parts).evaluateAll((links) =>
+        links.map((link) => {
+          const { x, y, width } = link.getBoundingClientRect();
+          return [link.textContent, Math.round(x), Math.round(y), Math.round(width)];
+        }),
+      );
+    await page.goto('/');
+    const bar = await readBar();
+    await page.goto(path);
+    expect(await readBar()).toEqual(bar);
+  });
+
   test(`${path} leads to the install screen`, async ({ page }) => {
     await page.goto(path);
     await page.getByRole('link', { name: 'Install', exact: true }).click();
@@ -53,6 +69,32 @@ test('a version shows as many changes as it says', async ({ page }) => {
     await summary.click();
     const changes = version.locator('.changes li');
     await expect(changes.first()).toBeVisible();
+    await expect(page.locator('.version details[open]')).toHaveCount(1);
     await expect(summary).toHaveText(`All ${await changes.count()} changes`);
   }
+});
+
+test('the clicked line stays in place while the list above it closes', async ({ page }) => {
+  await page.goto('/whats-new/');
+  const [first, second] = await page.locator('.version summary').all();
+  await first.click();
+  await page.waitForTimeout(800);
+  await second.scrollIntoViewIfNeeded();
+  const { y } = (await second.boundingBox())!;
+  await second.click();
+  await expect(page.locator('.version details').nth(0)).not.toHaveAttribute('open');
+  await page.waitForTimeout(800);
+  expect(Math.abs((await second.boundingBox())!.y - y)).toBeLessThan(3);
+});
+
+test('the install command stands on one line', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/docs/');
+  const command = page.locator('#install code').first();
+  const [height, hidden] = await command.evaluate((code) => [
+    code.clientHeight,
+    code.scrollWidth - code.clientWidth,
+  ]);
+  expect(height).toBeLessThan(60);
+  expect(hidden).toBe(0);
 });

@@ -1,15 +1,16 @@
-.home nav {
+/* The bar at the top of every page. It takes the colors of the page it is on. */
+.top {
   --nav-top: max(8px, 20 * var(--u));
 
-  position: absolute;
+  position: relative;
   z-index: 2;
-  inset: 0 0 auto;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   height: 64px;
   margin-top: var(--nav-top);
   padding: 0 var(--edge);
+  line-height: normal;
 }
 
 .logo {
@@ -26,7 +27,6 @@
 .nav-links {
   display: flex;
   gap: 4px;
-  color: var(--pale);
   font-size: 15px;
   font-weight: 500;
 }
@@ -36,11 +36,14 @@
   display: block;
   padding: 12px 14px;
   border-radius: 99px;
-  transition: color 0.2s;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
 }
 
 .nav-links > a:is(:hover, :focus-visible),
-.nav-group > a:is(:hover, :focus-visible) {
+.nav-group > a:is(:hover, :focus-visible),
+.github:hover {
   color: var(--green);
 }
 
@@ -59,10 +62,6 @@
   height: 44px;
   border-radius: 99px;
   transition: color 0.2s;
-}
-
-.github:hover {
-  color: var(--green);
 }
 
 .nav-install {
@@ -95,6 +94,7 @@
   padding: 6px;
   border-radius: 14px;
   background: var(--panel);
+  color: var(--grey);
   visibility: hidden;
   clip-path: inset(0 0 100%);
   transition:
@@ -133,11 +133,11 @@
 }
 
 /* The menu of narrow windows. */
-details {
+.nav-menu {
   display: none;
 }
 
-summary {
+.nav-menu summary {
   display: grid;
   place-items: center;
   width: 44px;
@@ -148,21 +148,21 @@ summary {
   cursor: pointer;
 }
 
-summary::-webkit-details-marker {
+.nav-menu summary::-webkit-details-marker {
   display: none;
 }
 
-summary path {
+.nav-menu path {
   transform-origin: center;
   transform-box: fill-box;
   transition: transform 0.25s;
 }
 
-details[open] path:first-child {
+.nav-menu[open] path:first-child {
   transform: translateY(4px) rotate(45deg);
 }
 
-details[open] path:last-child {
+.nav-menu[open] path:last-child {
   transform: translateY(-4px) rotate(-45deg);
 }
 
@@ -192,17 +192,13 @@ details[open] path:last-child {
     display: none;
   }
 
-  details {
+  .nav-menu {
     display: block;
   }
 }
 
 @media (max-aspect-ratio: 11/10), (max-width: 600px) {
-  .home nav {
+  .top {
     margin-top: calc(8 * var(--u));
-  }
-
-  .nav-install {
-    display: none;
   }
 }

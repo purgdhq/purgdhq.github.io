@@ -1,6 +1,7 @@
 import { INK, isFlickering, pathGlyph } from '../engine/glyphs';
 import type { Letters } from '../engine/letters';
 import type { Pointer } from '../engine/pointer';
+import type { Ripple } from '../engine/ripple';
 import { BLOCK_LEVEL, type Cell, FRAMED_LEVEL } from './cells';
 
 const SETTLE_MS = 400;
@@ -9,6 +10,8 @@ const SETTLE_MS = 400;
 export class Painter {
   /** Milliseconds since the picture started. */
   now = 0;
+  /** Turns the cells that it runs over into blocks of this color. */
+  wave: { ripple: Ripple; ink: number } | null = null;
 
   constructor(
     private readonly letters: Letters,
@@ -28,9 +31,14 @@ export class Painter {
       const glow = this.pointer.glow(x, y, 8);
       const level = Math.min(9, cell.level + glow * 5);
       const glyph = this.glyphAt(cell, x, y, age, glow);
-      if (cell.isAmber) this.drawCell(x, y, level, glyph, accent, INK);
+      if (this.isInWave(cell, x, y)) this.drawCell(x, y, BLOCK_LEVEL, glyph, this.wave!.ink, INK);
+      else if (cell.isAmber) this.drawCell(x, y, level, glyph, accent, INK);
       else this.drawCell(x, y, level, glyph);
     }
+  }
+
+  private isInWave({ luck }: Cell, x: number, y: number): boolean {
+    return this.wave !== null && this.wave.ripple.strength(this.now, x, y) > 0.15 + luck * 0.3;
   }
 
   /** Milliseconds since a cell appeared, from the bottom of the picture up, each a little early or late. */

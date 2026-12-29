@@ -61,7 +61,6 @@
 html {
   background: var(--ink);
   scrollbar-width: none;
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
 

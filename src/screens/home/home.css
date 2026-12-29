@@ -5,6 +5,11 @@
   --side: max(var(--edge), 50% - var(--drive-reach) - 4 * var(--title-size));
 }
 
+.home .top {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
 .home .title {
   font-size: var(--title-size);
 }
@@ -142,6 +147,11 @@
 }
 
 @media (max-aspect-ratio: 11/10), (max-width: 600px) {
+  /* The big button below leads there. */
+  .home .nav-install {
+    display: none;
+  }
+
   .home .inner {
     display: flex;
     flex-direction: column;
