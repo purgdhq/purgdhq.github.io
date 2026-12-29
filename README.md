@@ -35,8 +35,8 @@ one frame, and `drawStill` draws it for people who have animations turned off. `
 
 ## The terminal
 
-`src/screens/demo/recordings.json` holds what purgd really printed on a made-up system, in a wide and in a small
-terminal. Record it again when the output of purgd changes. Don't edit the words by hand.
+`src/screens/demo/scripts.ts` is a made-up session, written to be easy to follow. It isn't a recording. Keep its words
+and steps the same as what purgd does.
 
 ## Credits
 
