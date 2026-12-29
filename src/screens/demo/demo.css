@@ -212,7 +212,7 @@
 
 @media (max-aspect-ratio: 11/10), (max-width: 600px) {
   .demo-stage {
-    --letter: min((100vw - 2 * var(--edge)) / 32.4, 14.4 * var(--u));
+    --letter: min((100vw - 2 * var(--edge)) / 29.4, 16 * var(--u));
 
     position: static;
     flex-direction: column;
@@ -242,7 +242,7 @@
   .terminal {
     box-sizing: border-box;
     width: 100%;
-    height: calc(23 * 1.4em + 2.4em);
+    height: calc(20 * 1.4em + 2.4em);
     padding: 1.2em;
     line-height: 1.4;
   }
@@ -252,7 +252,15 @@
   }
 
   .terminal .bar {
-    --bar: 14ch;
+    --bar: 10ch;
+  }
+
+  .demo-key {
+    min-width: 4.4em;
+    height: 2.5em;
+    padding: 0 0.9em;
+    border-radius: 0.65em;
+    font-size: max(15px, 1.2 * var(--letter));
   }
 }
 
@@ -263,7 +271,7 @@
   }
 
   .demo-stage {
-    --letter: calc((100svh - 32px) / 34.6);
+    --letter: calc((100svh - 32px) / 30.4);
 
     bottom: 16px;
     align-items: flex-end;
@@ -278,8 +286,8 @@
   }
 
   .terminal {
-    width: 50ch;
-    height: calc(23 * 1.4em);
+    width: 45ch;
+    height: calc(20 * 1.4em);
     padding: 1.2em;
     line-height: 1.4;
   }
@@ -289,6 +297,14 @@
   }
 
   .terminal .bar {
-    --bar: 14ch;
+    --bar: 10ch;
+  }
+
+  .demo-key {
+    min-width: 4.4em;
+    height: 2.5em;
+    padding: 0 0.9em;
+    border-radius: 0.65em;
+    font-size: max(15px, 1.2 * var(--letter));
   }
 }
