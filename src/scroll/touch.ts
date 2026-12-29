@@ -1,6 +1,6 @@
 import { reducedMotion } from '../engine/css';
 import { clamp } from '../engine/math';
-import { glideTo, scrolling, scrollToNow, stopGliding } from './glide';
+import { glideTo, scrolling, scrollPlace, scrollToNow, stopGliding } from './glide';
 import { canScrollInside, currentPlace, isZoomed, NUDGE, placesAround } from './places';
 import { settleSoon } from './settle';
 
@@ -64,11 +64,15 @@ class Drag {
   private decide(event: TouchEvent, x: number, y: number): void {
     const delta = this.startY - y;
     if (!delta && x === this.startX) return;
-    this.place = currentPlace();
+    const from = scrollPlace();
+    this.place = currentPlace(from);
     const isVertical = Math.abs(delta) >= Math.abs(x - this.startX);
     const goal = delta > 0 ? this.place.next : this.place.previous;
     const isOurs =
-      event.cancelable && isVertical && !canScrollInside(this.place, delta) && goal !== undefined;
+      event.cancelable &&
+      isVertical &&
+      !canScrollInside(this.place, delta, from) &&
+      goal !== undefined;
     this.owner = isOurs ? 'page' : 'browser';
     if (!isOurs) return;
     stopGliding();

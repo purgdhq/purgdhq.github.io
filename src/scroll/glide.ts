@@ -1,12 +1,16 @@
 import { clamp } from '../engine/math';
 
-const FULL_SCREEN_MS = 1000;
+const FULL_SCREEN_MS = 800;
+/** The soft end of a glide, in window heights. From here on the next swipe counts. */
+const ARRIVING = 0.1;
 
 /** What the page is doing right now. All ways to scroll read and change it. */
 export const scrolling = {
   isGliding: false,
   /** Pixels per millisecond during a glide. */
   speed: 0,
+  /** Where the last glide leads. */
+  goal: 0,
   isDown: true,
   /** A finger is on the screen. */
   isHeld: false,
@@ -15,6 +19,12 @@ export const scrolling = {
 let frame = 0;
 
 export const scrollToNow = (top: number) => scrollTo({ top, behavior: 'instant' });
+
+export const isArriving = () =>
+  scrolling.isGliding && Math.abs(scrolling.goal - scrollY) < innerHeight * ARRIVING;
+
+/** Where the page is for someone who scrolls on: when it has almost arrived, at its goal. */
+export const scrollPlace = () => (isArriving() ? scrolling.goal : scrollY);
 
 /** Ends softly. `push` is the speed at the start: 1 for a page that stood still. */
 const glideCurve = (t: number, push: number) => 1 - (1 - t) ** 3 * (1 + (3 - push) * t);
@@ -37,6 +47,7 @@ export function glideTo(top: number, startSpeed = scrolling.speed): void {
 
   stopGliding();
   scrolling.isGliding = true;
+  scrolling.goal = top;
   scrolling.isDown = distance > 0;
 
   const step = (now: number) => {

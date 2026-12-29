@@ -1,9 +1,9 @@
 import { reducedMotion } from '../engine/css';
-import { glideTo, scrolling, scrollToNow } from './glide';
+import { glideTo, isArriving, scrolling, scrollPlace, scrollToNow } from './glide';
 import { canScrollInside, currentPlace, NUDGE } from './places';
 
 const LINE_HEIGHT = 16;
-const NEW_SWIPE_PAUSE_MS = 150;
+const NEW_SWIPE_PAUSE_MS = 200;
 
 /** One swipe on a touchpad or one turn of the wheel, with the events a touchpad keeps sending afterwards. */
 interface Swipe {
@@ -44,7 +44,7 @@ export function handleWheel(event: WheelEvent): void {
   swipe.lastDelta = Math.abs(delta);
   swipe.distance += delta;
 
-  const place = currentPlace();
+  const place = currentPlace(scrollPlace());
   if (!scrolling.isGliding && !swipe.changedPlace && canScrollInside(place, delta)) {
     swipe.isUsed = true;
     const edge = delta > 0 ? place.end : place.start;
@@ -55,7 +55,7 @@ export function handleWheel(event: WheelEvent): void {
   }
 
   event.preventDefault();
-  const isOnTheWay = scrolling.isGliding && delta > 0 === scrolling.isDown;
+  const isOnTheWay = scrolling.isGliding && !isArriving() && delta > 0 === scrolling.isDown;
   if (swipe.isUsed || Math.abs(swipe.distance) <= NUDGE || isOnTheWay) return;
   swipe.isUsed = true;
   const goal = delta > 0 ? place.next : place.previous;

@@ -36,11 +36,11 @@ function allPlaces(): Place[] {
   });
 }
 
-/** The place that is being read, and where a step up or down leads. */
-export function currentPlace(): CurrentPlace {
+/** The place that is being read at `y`, and where a step up or down leads. */
+export function currentPlace(y = scrollY): CurrentPlace {
   const places = allPlaces();
-  const i = Math.max(0, places.filter(({ start }) => scrollY >= start - 1).length - 1);
-  const isLeaving = scrollY > places[i].end + 1;
+  const i = Math.max(0, places.filter(({ start }) => y >= start - 1).length - 1);
+  const isLeaving = y > places[i].end + 1;
   return {
     ...places[i],
     previous: isLeaving ? places[i].end : places[i - 1]?.end,
@@ -56,7 +56,7 @@ export function placesAround(): { above: number; below: number } | null {
 }
 
 /** Whether a screen taller than the window has more to show in that direction. */
-export const canScrollInside = ({ start, end }: Place, delta: number) =>
-  delta > 0 ? scrollY < end - 1 : scrollY > start + 1 && scrollY <= end + 1;
+export const canScrollInside = ({ start, end }: Place, delta: number, y = scrollY) =>
+  delta > 0 ? y < end - 1 : y > start + 1 && y <= end + 1;
 
 export const isZoomed = () => (visualViewport?.scale ?? 1) > 1.01;
