@@ -26,7 +26,7 @@ test('nothing moves while the terminal plays', async ({ page }) => {
     );
   await expect(terminal).toContainText('Telegram media');
   const before = await places();
-  await expect(terminal).toContainText('Moved 6.0 GB, 16 items, to the Trash', { timeout: 20_000 });
+  await expect(terminal).toContainText('Moved 6.0 GB, 16 items to the Trash', { timeout: 20_000 });
   expect(await places()).toEqual(before);
 });
 

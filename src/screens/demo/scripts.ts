@@ -130,8 +130,8 @@ function clean(): Script {
       {
         at: LIST_ENDS + 300,
         html: (now) => {
-          if (now < from) return `?  Move ${span('b', '16 items, 6.0 GB,')} to the Trash?`;
-          if (now >= until) return `${done}  ${span('b', 'Moved 6.0 GB, 16 items, to the Trash')}`;
+          if (now < from) return `?  Move ${span('b', '16 items, 6.0 GB')} to the Trash?`;
+          if (now >= until) return `${done}  ${span('b', 'Moved 6.0 GB, 16 items to the Trash')}`;
           const moved = Math.floor((now - from) / eachMs);
           return `${spinner(now)}  ${span('b', 'Moving to the Trash')}  ${span('d', `${moved} of ${COUNT}`)}`;
         },
