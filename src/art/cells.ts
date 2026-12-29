@@ -30,6 +30,22 @@ function parseCell(character: string, x: number, y: number): Cell {
   };
 }
 
+export interface CellPicture {
+  cells: Cell[];
+  cols: number;
+  rows: number;
+}
+
+/** Reads the pictures in a text file, which are apart by an empty line. */
+export const parsePictures = (text: string): CellPicture[] =>
+  text
+    .trimEnd()
+    .split('\n\n')
+    .map((grid) => {
+      const rows = grid.split('\n');
+      return { cells: parseCells(grid), cols: rows[0].length, rows: rows.length };
+    });
+
 /** Reads a grid of characters: 0 is empty, 1 to 9 is a brightness, and a to i the same in amber. */
 export const parseCells = (grid: string): Cell[] =>
   grid

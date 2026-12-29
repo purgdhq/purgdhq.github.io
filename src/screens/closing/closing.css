@@ -1,0 +1,198 @@
+.penguin {
+  --cell: calc(10.2 * var(--u));
+
+  position: absolute;
+  right: calc(-37 * var(--u));
+  bottom: 0;
+  width: calc(83 * var(--cell));
+  height: calc(51 * 1.4 * var(--cell));
+}
+
+.penguin canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Behind the canvas, so that a flipper takes it behind the belly. */
+.swept {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.55em 0.6em;
+  background: #22272e;
+  color: var(--pale);
+  font: 600 max(11px, 14 * var(--u)) / 1 var(--mono);
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.swept::before {
+  content: '~/';
+}
+
+.closing-words {
+  position: absolute;
+  left: var(--edge);
+  bottom: calc(66 * var(--u));
+}
+
+.closing .title {
+  font-size: calc(92 * var(--u));
+}
+
+.closing-promise {
+  margin-top: calc(28 * var(--u));
+  color: var(--soft);
+  font-size: max(16px, 20 * var(--u));
+  line-height: 1.45;
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  height: max(48px, 64 * var(--u));
+  margin-top: calc(32 * var(--u));
+  padding-left: max(14px, 20 * var(--u));
+  background: var(--panel);
+  /* Keeps it apart from the penguin on narrow windows. */
+  box-shadow: 0 0 0 calc(10 * var(--u)) var(--ink);
+}
+
+.command code {
+  margin-right: max(12px, 20 * var(--u));
+  font: 500 max(clamp(11.5px, 1.04vw, 13.4px), 13.4 * var(--u)) / 1.5 var(--mono);
+  white-space: nowrap;
+}
+
+.command button {
+  align-self: stretch;
+  min-width: max(88px, 110 * var(--u));
+  border: 0;
+  background: var(--green);
+  color: var(--ink);
+  font: inherit;
+  font-size: max(16px, 16 * var(--u));
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .command button:hover {
+    background: var(--pale);
+  }
+}
+
+.closing-hint {
+  margin-top: calc(16 * var(--u));
+  color: var(--dim);
+  font-size: max(14px, 16 * var(--u));
+  line-height: 1.45;
+}
+
+p.on-phone {
+  display: none;
+}
+
+/* Still read out on a laptop, where the command stands beside the button. */
+.command .on-phone {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.reveals:not(.is-revealed) :is(.closing-promise, .command, .closing-hint) {
+  opacity: 0;
+}
+
+.is-revealed :is(.closing-promise, .command, .closing-hint) {
+  animation: appear 0.7s 0.7s backwards;
+}
+
+.is-revealed .command {
+  animation-delay: 0.9s;
+}
+
+.is-revealed .closing-hint {
+  animation-delay: 1.1s;
+}
+
+/* On phones the button copies the command without showing it. */
+@media (max-aspect-ratio: 11/10), (max-width: 600px), (max-height: 500px) {
+  .command {
+    width: 100%;
+    padding: 0;
+    background: none;
+  }
+
+  .command code,
+  .on-laptop {
+    display: none;
+  }
+
+  p.on-phone {
+    display: block;
+    text-align: center;
+  }
+
+  .command button {
+    flex: 1;
+    font-size: 17px;
+  }
+
+  .command .on-phone {
+    position: static;
+    clip-path: none;
+  }
+}
+
+@media (max-aspect-ratio: 11/10), (max-width: 600px) {
+  .penguin {
+    --cell: calc(5.3 * var(--u));
+
+    right: auto;
+    left: calc(50% - 41.9 * var(--cell));
+  }
+
+  .swept {
+    font-size: max(10px, 10 * var(--u));
+  }
+
+  .swept::before {
+    content: none;
+  }
+
+  .closing-words {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    margin: 0 var(--edge);
+  }
+
+  .closing .title {
+    margin: 0;
+    font-size: calc(47 * var(--u));
+  }
+
+  .closing-promise {
+    margin-top: calc(16 * var(--u));
+  }
+
+  .command {
+    height: max(48px, 54 * var(--u));
+    margin-top: calc(18 * var(--u));
+  }
+
+  .closing-hint {
+    margin-top: calc(12 * var(--u));
+  }
+}
+
+@media (max-height: 500px) and (min-aspect-ratio: 11/10) {
+  .closing-words {
+    bottom: 28px;
+    width: 340px;
+  }
+}

@@ -39,3 +39,8 @@ The Trash, its sheets and the four objects on the safety screen are made from th
 Framed Picture, Key, Hourglass Not Done and Electric Plug emoji of
 [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft, under the
 [MIT License](src/art/fluent-emoji-license.txt).
+
+The drive and the penguin are made from two photos in the public domain:
+[Open hard-drive](https://commons.wikimedia.org/wiki/File:Open_hard-drive.jpg) by Zzubnik and
+[Emperor Penguin 35](https://commons.wikimedia.org/wiki/File:2007_Snow-Hill-Island_Luyten-De-Hauwere-Emperor-Penguin-35.jpg)
+by Denis Luyten.

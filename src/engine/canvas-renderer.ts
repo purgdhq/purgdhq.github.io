@@ -1,5 +1,5 @@
 import { GLYPHS, PALETTE } from './glyphs';
-import { drawGlyphSheet, GLYPH_BYTES, type Renderer } from './renderer';
+import { drawGlyphSheet, GLYPH_BYTES, PARTS_OF_CELL, type Renderer } from './renderer';
 
 export const canvasRenderer: Renderer<HTMLCanvasElement> = {
   generation: 0,
@@ -9,8 +9,8 @@ export const canvasRenderer: Renderer<HTMLCanvasElement> = {
     const height = sheet.height / PALETTE.length;
     target.clearRect(0, 0, grid.width, grid.height);
     for (let at = 0; at < count * GLYPH_BYTES; at += GLYPH_BYTES) {
-      const x = glyphs[at] + (glyphs[at + 1] << 8);
-      const y = glyphs[at + 2] + (glyphs[at + 3] << 8);
+      const x = (glyphs[at] + (glyphs[at + 1] << 8)) / PARTS_OF_CELL;
+      const y = (glyphs[at + 2] + (glyphs[at + 3] << 8)) / PARTS_OF_CELL;
       const [glyph, color, alpha, onBlock] = glyphs.subarray(at + 4, at + 8);
       const left = Math.round(x * grid.cellWidth);
       const top = Math.round(y * grid.cellHeight);

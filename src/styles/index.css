@@ -8,4 +8,5 @@
 @import '../screens/steps/steps.css';
 @import '../screens/undo/undo.css';
 @import '../screens/safety/safety.css';
+@import '../screens/closing/closing.css';
 @import './reduced-motion.css';

@@ -1,8 +1,8 @@
 import { GLYPHS, PALETTE } from './glyphs';
-import { drawGlyphSheet, GLYPH_BYTES, type Grid, type Renderer } from './renderer';
+import { drawGlyphSheet, GLYPH_BYTES, PARTS_OF_CELL, type Grid, type Renderer } from './renderer';
 
 const VERTEX_SHADER = `#version 300 es
-layout(location = 0) in uvec2 cell;
+layout(location = 0) in uvec2 place;
 layout(location = 1) in uvec4 look; // glyph, color, alpha, color on a block + 1
 uniform vec2 canvasSize, cellSize;
 uniform vec3 palette[4];
@@ -13,8 +13,9 @@ flat out vec4 onBlock;
 
 void main() {
   vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
-  vec2 from = floor(vec2(cell) * cellSize + .5);
-  vec2 to = floor((vec2(cell) + 1.) * cellSize + .5);
+  vec2 cell = vec2(place) / ${PARTS_OF_CELL}.;
+  vec2 from = floor(cell * cellSize + .5);
+  vec2 to = floor((cell + 1.) * cellSize + .5);
   vec2 at = mix(from, to, corner);
   inside = at - from;
   glyph = int(look.x);

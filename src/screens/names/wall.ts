@@ -4,6 +4,7 @@ import { GREEN, pathGlyph } from '../../engine/glyphs';
 import { Letters } from '../../engine/letters';
 import { clamp, hash, progress } from '../../engine/math';
 import { Pointer } from '../../engine/pointer';
+import { Ripple } from '../../engine/ripple';
 import type { Picture } from '../../engine/stage';
 import { Label, LABEL_ROWS } from './label';
 import { Scatter } from './scatter';
@@ -23,15 +24,7 @@ const FIRST_LABEL_AT = 1700;
 const NEXT_LABEL_MS = 350;
 const DONE_AT = FIRST_LABEL_AT + ITEMS.length * NEXT_LABEL_MS + 1100;
 
-const RING_SPEED = 0.085;
-const RING_WIDTH = 6.6;
-const RING_REACH = 160;
-
-interface Ring {
-  x: number;
-  y: number;
-  startedAt: number;
-}
+const RING = { speed: 0.085, width: 6.6, reach: 160 };
 
 /** A wall of folder names that thins out until five labels are left. A click sends a ring over it. */
 export class Wall implements Picture {
@@ -41,7 +34,7 @@ export class Wall implements Picture {
     (item, i) => new Label(item, FIRST_LABEL_AT + i * NEXT_LABEL_MS),
   );
   private readonly scatter = new Scatter(this.labels.length);
-  private ring: Ring | null = null;
+  private readonly ring: Ripple;
   private now = 0;
   private isTall = false;
   private taken = new Uint8Array();
@@ -49,10 +42,8 @@ export class Wall implements Picture {
   constructor(readonly canvas: HTMLCanvasElement) {
     this.letters = new Letters(canvas, 1, 1.61);
     this.pointer = new Pointer(this.letters);
-    canvas.addEventListener('click', () => {
-      const { at } = this.pointer;
-      if (at) this.ring = { x: at[0], y: at[1], startedAt: this.now };
-    });
+    this.ring = new Ripple(this.letters, this.pointer, RING);
+    canvas.addEventListener('click', () => this.ring.start(this.now));
   }
 
   fit(): void {
@@ -79,25 +70,14 @@ export class Wall implements Picture {
   draw(ms: number): boolean {
     this.now = ms;
     this.paint(ms);
-    if (this.ring && ms - this.ring.startedAt > RING_REACH / RING_SPEED) this.ring = null;
-    const isBusy = this.ring !== null || this.pointer.at !== null;
+    const isBusy = this.ring.isRunning(ms) || this.pointer.at !== null;
     return ms < DONE_AT || isBusy || this.labels.some((label) => label.isForgotten(ms));
   }
 
   drawStill(): void {
-    this.ring = null;
+    this.ring.stop();
     for (const label of this.labels) label.remember();
     this.paint(1e6);
-  }
-
-  /** How strong the ring is at a letter, 0 to 1. */
-  private ringAt(ms: number, x: number, y: number): number {
-    if (!this.ring) return 0;
-    const reach = (ms - this.ring.startedAt) * RING_SPEED;
-    const distance = Math.hypot(x - this.ring.x, (y - this.ring.y) * this.letters.ratio);
-    return (
-      Math.max(0, 1 - Math.abs(distance - reach) / RING_WIDTH) * Math.max(0, 1 - reach / RING_REACH)
-    );
   }
 
   private paint(ms: number): void {
@@ -109,7 +89,7 @@ export class Wall implements Picture {
       if (y < letters.rows) taken[y * letters.cols + x] = 1;
     };
     for (const label of this.labels) {
-      if (this.ringAt(ms, label.x + 8, label.y + LABEL_ROWS / 2) > 0.3) label.forget(ms);
+      if (this.ring.strength(ms, label.x + 8, label.y + LABEL_ROWS / 2) > 0.3) label.forget(ms);
       label.draw(letters, ms, beat, markTaken);
     }
     this.paintNames(ms, beat);
@@ -127,7 +107,7 @@ export class Wall implements Picture {
         if (isGap || this.taken[y * letters.cols + x]) continue;
 
         const luck = hash(x, y);
-        const ring = this.ringAt(ms, x, y);
+        const ring = this.ring.strength(ms, x, y);
         const light = Math.max(ring * 0.54, pointer.glow(x, y, 10.4) * (isTall ? 0.8 : 1));
         const isChanging =
           ms < THIN_OUT_AT + luck * THIN_OUT_MS || light > 0.3 || hash(x + flicker, y) < 0.015;

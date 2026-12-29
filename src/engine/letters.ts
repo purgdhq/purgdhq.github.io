@@ -1,6 +1,6 @@
 import { canvasRenderer } from './canvas-renderer';
 import { BLANK, INK } from './glyphs';
-import { GLYPH_BYTES, type Grid, type Renderer } from './renderer';
+import { GLYPH_BYTES, PARTS_OF_CELL, type Grid, type Renderer } from './renderer';
 import { createWebGLRenderer } from './webgl-renderer';
 
 const renderer: Renderer = createWebGLRenderer() ?? canvasRenderer;
@@ -103,10 +103,12 @@ export class Letters {
       this.glyphs = larger;
     }
     const { glyphs } = this;
-    glyphs[at] = x;
-    glyphs[at + 1] = x >> 8;
-    glyphs[at + 2] = y;
-    glyphs[at + 3] = y >> 8;
+    const left = Math.round(x * PARTS_OF_CELL);
+    const top = Math.round(y * PARTS_OF_CELL);
+    glyphs[at] = left;
+    glyphs[at + 1] = left >> 8;
+    glyphs[at + 2] = top;
+    glyphs[at + 3] = top >> 8;
     glyphs[at + 4] = glyph;
     glyphs[at + 5] = color;
     glyphs[at + 6] = alpha * 255;

@@ -1,4 +1,4 @@
-import type { DrawnObject } from '../../art/objects';
+import type { CellPicture } from '../../art/cells';
 import { Painter } from '../../art/painter';
 import { GREEN, INK } from '../../engine/glyphs';
 import { Letters } from '../../engine/letters';
@@ -17,7 +17,7 @@ export class ObjectPicture implements Picture {
   constructor(
     private readonly panels: Panels,
     private readonly index: number,
-    private readonly object: DrawnObject,
+    private readonly object: CellPicture,
   ) {
     const panel = panels.elements[index];
     this.canvas = panel.querySelector('canvas')!;
