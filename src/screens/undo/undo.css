@@ -212,11 +212,18 @@ button.day:not(.is-today, .is-back):focus-visible .day-offer {
   font: 600 max(12px, 14 * var(--u)) / 1.2 var(--mono);
 }
 
-.message,
 .ask,
 .scraps,
 .deleted {
   grid-area: 6 / 2 / auto / span 2;
+}
+
+/* As wide as two days, right beside the folder. */
+.message {
+  grid-area: 6 / 1 / auto / -1;
+  justify-self: end;
+  width: calc((200% - 40 * var(--u)) / 7);
+  margin-right: calc(276 * var(--u));
 }
 
 .scraps {
@@ -417,6 +424,11 @@ button.day:not(.is-today, .is-back):focus-visible .day-offer {
     grid-area: 7 / 1 / auto / -1;
   }
 
+  .message {
+    width: 100%;
+    margin-right: 0;
+  }
+
   .message,
   .ask,
   .scraps {
@@ -468,6 +480,10 @@ button.day:not(.is-today, .is-back):focus-visible .day-offer {
   .ask,
   .scraps {
     height: 50px;
+  }
+
+  .message {
+    margin-right: 158px;
   }
 
   .message code,
