@@ -9,7 +9,10 @@ npm run dev      # the site with live reload
 npm run check    # types and formatting
 npm run format   # formats everything
 npm run build    # the finished site in dist/
+npm test         # opens the finished site in Chromium and Firefox and tries it
 ```
+
+The tests need their browsers once: `npx playwright install chromium firefox`
 
 ## Where things are
 
@@ -22,6 +25,7 @@ npm run build    # the finished site in dist/
 | `src/art/`     | The drive, the folder, the penguin and other things, as grids of characters  |
 | `src/data/`    | The five example items. Their words come from purgd's catalog and match it   |
 | `src/styles/`  | Colors, sizes and what all screens share                                     |
+| `tests/`       | Scrolling, keys, words that don't fit, the terminal and the install button   |
 
 ## Window shapes
 
@@ -50,8 +54,8 @@ and steps the same as what purgd does.
 
 ## Going online
 
-Every push to `main` is checked, built and put online by `.github/workflows/deploy.yml`. Pull requests are only checked
-and built.
+Every push to `main` is checked, built, tested and put online by `.github/workflows/deploy.yml`. Pull requests are only checked,
+built and tested.
 
 `public/social.png` is the picture that is shown when someone shares the link.
 
