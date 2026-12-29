@@ -5,6 +5,7 @@ export const NUDGE = 40;
 
 /** A place where the page can rest: a screen, or one card of the deck. Only a screen taller than the window has two ends. */
 interface Place {
+  element: HTMLElement;
   start: number;
   end: number;
 }
@@ -30,11 +31,15 @@ function allPlaces(): Place[] {
     const end = start + overflow(screen);
     const stops = [...screen.element.querySelectorAll<HTMLElement>('.stop')]
       .filter((stop) => stop.offsetTop > 0)
-      .map((stop) => stopTop(screen, stop))
-      .map((top) => ({ start: top, end: top }));
-    return [{ start, end }, ...stops];
+      .map((stop) => {
+        const top = stopTop(screen, stop);
+        return { element: stop, start: top, end: top };
+      });
+    return [{ element: screen.element, start, end }, ...stops];
   });
 }
+
+export const lastPlace = () => allPlaces().at(-1)!.start;
 
 /** The place that is being read at `y`, and where a step up or down leads. */
 export function currentPlace(y = scrollY): CurrentPlace {

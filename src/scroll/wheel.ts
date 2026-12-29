@@ -1,5 +1,5 @@
 import { reducedMotion } from '../engine/css';
-import { glideTo, isArriving, scrolling, scrollPlace, scrollToNow } from './glide';
+import { glideTo, isOnTheWay, scrolling, scrollPlace, scrollToNow } from './glide';
 import { canScrollInside, currentPlace, NUDGE } from './places';
 
 const LINE_HEIGHT = 16;
@@ -55,8 +55,7 @@ export function handleWheel(event: WheelEvent): void {
   }
 
   event.preventDefault();
-  const isOnTheWay = scrolling.isGliding && !isArriving() && delta > 0 === scrolling.isDown;
-  if (swipe.isUsed || Math.abs(swipe.distance) <= NUDGE || isOnTheWay) return;
+  if (swipe.isUsed || Math.abs(swipe.distance) <= NUDGE || isOnTheWay(delta)) return;
   swipe.isUsed = true;
   const goal = delta > 0 ? place.next : place.previous;
   if (goal === undefined) return;

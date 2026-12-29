@@ -9,6 +9,9 @@ export const screens: Screen[] = [...document.querySelectorAll<HTMLElement>('.sc
   (element) => ({ element, inner: element.querySelector<HTMLElement>('.inner')! }),
 );
 
+export const screenOf = (target: Element) =>
+  screens.find(({ element }) => element.contains(target));
+
 /** Where a screen starts in the page. Screens are sticky, so only the heights before it tell. */
 export function pageTop(screen: Screen): number {
   return screens

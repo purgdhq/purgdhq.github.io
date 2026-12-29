@@ -1,3 +1,4 @@
+import { reducedMotion } from '../engine/css';
 import { clamp } from '../engine/math';
 
 const FULL_SCREEN_MS = 800;
@@ -25,6 +26,10 @@ export const isArriving = () =>
 
 /** Where the page is for someone who scrolls on: when it has almost arrived, at its goal. */
 export const scrollPlace = () => (isArriving() ? scrolling.goal : scrollY);
+
+/** Whether a glide already leads there. */
+export const isOnTheWay = (delta: number) =>
+  scrolling.isGliding && !isArriving() && delta > 0 === scrolling.isDown;
 
 /** Ends softly. `push` is the speed at the start: 1 for a page that stood still. */
 const glideCurve = (t: number, push: number) => 1 - (1 - t) ** 3 * (1 + (3 - push) * t);
@@ -62,3 +67,6 @@ export function glideTo(top: number, startSpeed = scrolling.speed): void {
   };
   frame = requestAnimationFrame(step);
 }
+
+/** Glides there, or jumps for people who have animations turned off. */
+export const goTo = (top: number) => (reducedMotion.matches ? scrollToNow(top) : glideTo(top));
