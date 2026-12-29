@@ -19,7 +19,7 @@ const FOLDER_MOUTH = { x: 36, y: 25 };
 const FOLDER_RIGHT = 69;
 const FOLDER_BOTTOM = 44;
 /** From the left side of the Trash to that of the folder, where there is room for it. */
-const TRASH_TO_FOLDER = 98;
+const TRASH_TO_FOLDER = 110;
 
 const ALMOST_SHUT = 0.25;
 const FOLD_MS = 170;
