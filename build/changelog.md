@@ -2,6 +2,26 @@
 
 What changed in each version of purgd, the newest first.
 
+## [Unreleased]
+
+### Added
+
+- **70 more known places,** such as Playwright browsers, Steam's graphics cache, ccache, Deno, Bazel and more browsers.
+- **Old versions of tools:** Node.js, Rust, Python, Ruby and Java versions that a newer one replaced and no project names. They are never ticked for you.
+- **The cache of each Flatpak app,** by the name of the app.
+
+## [0.2.6] - 2026-12-30
+
+A safety fix. Please update if you have 0.2.5 or older.
+
+### Fixed
+
+- **13 places that were Safe now need a look,** as they can hold something of yours. They are never ticked for you any more.
+- **Edits and history:** the JetBrains cache, which has Local History, and the build files of yay and paru.
+- **Chats, logs and crash reports** of your apps and your system.
+- **Offline data of apps,** and Telegram media.
+- **Developer tools:** the pnpm store, PyTorch models, and two folders of Codex.
+
 ## [0.2.5] - 2026-12-30
 
 One list to look, choose and clean.
@@ -90,6 +110,7 @@ The first release.
 - **Your own rules,** to protect a folder or mark it as safe.
 - **For scripts:** `--json` on every command.
 
+[0.2.6]: https://github.com/purgdhq/purgd/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/purgdhq/purgd/compare/v0.2.0...v0.2.5
 [0.2.0]: https://github.com/purgdhq/purgd/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/purgdhq/purgd/compare/v0.1.0...v0.1.1

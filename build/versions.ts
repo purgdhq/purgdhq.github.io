@@ -5,6 +5,16 @@ const CHANGELOG = 'build/changelog.md';
 
 /** What matters most in each version. Written by hand, as the changelog lists everything. */
 const HIGHLIGHTS: Record<string, { title: string; items: string[] }> = {
+  '0.2.6': {
+    title: 'A safety fix.',
+    items: [
+      '13 places that were Safe now need a look',
+      'They are never ticked for you any more',
+      'JetBrains: Local History stays unless you choose',
+      'App logs can hold chats, so you decide',
+      'Please update if you have an older version',
+    ],
+  },
   '0.2.5': {
     title: 'One calm list to look, choose and clean.',
     items: [

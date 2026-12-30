@@ -15,15 +15,15 @@ export interface Item {
 
 export const ITEMS: Item[] = [
   {
-    name: 'Telegram media',
-    folder: '~/.var/app/…/temp_data',
+    name: 'Chrome cache',
+    folder: '~/.cache/google-chrome',
     size: 2.3,
     unit: 'GB',
     verdict: 'Safe',
-    note: 'Downloaded again when you open them.',
+    note: 'Websites load slower once.',
     facts: [
-      ['What it is', 'Pictures, videos and files from your chats.'],
-      ['If it goes', 'Downloaded again when you open them.'],
+      ['What it is', 'Parts of websites you visited.'],
+      ['If it goes', 'Websites load slower once.'],
     ],
   },
   {
