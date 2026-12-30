@@ -5,6 +5,16 @@ const CHANGELOG = 'build/changelog.md';
 
 /** What matters most in each version. Written by hand, as the changelog lists everything. */
 const HIGHLIGHTS: Record<string, { title: string; items: string[] }> = {
+  '0.3.0': {
+    title: 'Remove an app, and what it leaves.',
+    items: [
+      'Removes an app, and you choose what goes',
+      'Finds what apps left when you removed them',
+      'Finds duplicates, and always keeps one',
+      'Finds old versions of Node.js, Rust and Python',
+      'Tells you about updates, and installs them',
+    ],
+  },
   '0.2.6': {
     title: 'A safety fix.',
     items: [

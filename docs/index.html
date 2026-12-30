@@ -68,8 +68,8 @@
                 ><button aria-live="polite">Copy</button>
               </div>
               <p>
-                It checks the download, then puts purgd in <code>~/.local/bin</code>. To uninstall,
-                delete <code>~/.local/bin/purgd</code>.
+                It checks the download, then puts purgd in <code>~/.local/bin</code>. To update, run
+                <code>purgd update</code>. To uninstall, delete <code>~/.local/bin/purgd</code>.
               </p>
             </div>
           </section>
@@ -194,12 +194,24 @@ older-than-days = 30</pre>
                 <dd>Restore or delete what purgd moved</dd>
               </div>
               <div>
+                <dt><code>purgd remove &lt;app&gt;</code></dt>
+                <dd>Remove an app, and choose what goes</dd>
+              </div>
+              <div>
+                <dt><code>purgd remove</code></dt>
+                <dd>Find what removed apps left</dd>
+              </div>
+              <div>
                 <dt><code>purgd history</code></dt>
                 <dd>What was cleaned, and when</dd>
               </div>
               <div>
                 <dt><code>purgd rules</code></dt>
                 <dd>See your own rules</dd>
+              </div>
+              <div>
+                <dt><code>purgd update</code></dt>
+                <dd>Get the newest purgd</dd>
               </div>
             </dl>
           </section>

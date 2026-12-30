@@ -64,7 +64,7 @@ interface Item {
 /** The home that purgd was started in to write these screens down, the largest first. */
 const FOUND: Item[] = [
   { box: 'free', size: '4.5 GB', name: 'Games', when: 'yesterday', opens: true },
-  { box: 'free', size: '1.6 GB', name: 'VirtualBox VMs', when: '5 months ago', opens: true },
+  { box: 'look', size: '1.6 GB', name: 'VirtualBox machines', when: '5 months ago' },
   { box: 'none', size: '1.1 GB', name: 'Videos', when: '3 weeks ago', opens: true },
   { box: 'safe', size: '650 MB', name: 'npm cache', when: 'today' },
   { box: 'free', size: '480 MB', name: 'dev', when: 'today', opens: true },
@@ -72,13 +72,13 @@ const FOUND: Item[] = [
   { box: 'none', size: '290 MB', name: 'Pictures', when: 'today', opens: true },
   { box: 'safe', size: '210 MB', name: 'Cargo packages', when: 'today' },
   { box: 'look', size: '170 MB', name: 'Rust build output', when: '12 months ago' },
-  { box: 'safe', size: '78 MB', name: 'Slack web cache', when: 'yesterday' },
+  { box: 'safe', size: '78 MB', name: 'Yarn cache', when: 'yesterday' },
   { box: 'safe', size: '64 MB', name: 'uv cache', when: '5 days ago' },
   { box: 'safe', size: '51 MB', name: 'pip cache', when: '3 weeks ago' },
   { box: 'safe', size: '32 MB', name: 'Thumbnails', when: 'today' },
-  { box: 'safe', size: '29 MB', name: 'Discord web cache', when: 'yesterday' },
+  { box: 'safe', size: '29 MB', name: 'Go build cache', when: '3 days ago' },
   { box: 'safe', size: '21 MB', name: 'Bun cache', when: '4 weeks ago' },
-  { box: 'safe', size: '18 MB', name: 'Gradle cache', when: '5 months ago' },
+  { box: 'look', size: '18 MB', name: 'Gradle cache', when: '5 months ago' },
 ];
 const SAFEST = [
   ...FOUND.filter(({ box }) => box === 'safe'),
@@ -89,13 +89,12 @@ const MOVED = [
   ['4.5 GB', 'Games'],
   ['650 MB', 'npm cache'],
   ['210 MB', 'Cargo packages'],
-  ['78 MB', 'Slack web cache'],
+  ['78 MB', 'Yarn cache'],
   ['64 MB', 'uv cache'],
   ['51 MB', 'pip cache'],
   ['32 MB', 'Thumbnails'],
-  ['29 MB', 'Discord web cache'],
+  ['29 MB', 'Go build cache'],
   ['21 MB', 'Bun cache'],
-  ['18 MB', 'Gradle cache'],
 ];
 
 /**
@@ -168,7 +167,7 @@ function clean(isNarrow: boolean): Script {
   const scanned = `${done}  Scanned 27.3 GB in 2.4 s`;
 
   const sums = [
-    `   ${span('g', 'Safe')} ${bold('1.2 GB')}   ${span('y', 'Needs a look')} ${bold('170 MB')}   Unknown ${bold('8.2 GB')}`,
+    `   ${span('g', 'Safe')} ${bold('1.1 GB')}   ${span('y', 'Needs a look')} ${bold('1.8 GB')}   Unknown ${bold('6.7 GB')}`,
     '',
   ];
   const keys = isNarrow
@@ -256,14 +255,14 @@ function clean(isNarrow: boolean): Script {
       [
         { at: scanFrom, lines: ['', scanning, '', stop] },
         { at: scanUntil, lines: ['', explaining, '', stop] },
-        { at: listAt, lines: list(SAFEST, '9 items, 1.2 GB', 'Size   Item, safest first') },
-        { at: sortedAt, lines: list(FOUND, '9 items, 1.2 GB') },
+        { at: listAt, lines: list(SAFEST, '8 items, 1.1 GB', 'Size   Item, safest first') },
+        { at: sortedAt, lines: list(FOUND, '8 items, 1.1 GB') },
         { at: cardAt, lines: card },
-        { at: tickedAt, lines: list(ticked, '10 items, 5.6 GB') },
+        { at: tickedAt, lines: list(ticked, '9 items, 5.6 GB') },
         {
           at: askAt,
           lines: going([
-            `${bold('?')}  Move ${bold('10 items, 5.6 GB')} to the Trash?`,
+            `${bold('?')}  Move ${bold('9 items, 5.6 GB')} to the Trash?`,
             `  ${span('r v', '[ Move to Trash ]')}    Cancel`,
             '',
             dim('   Enter confirms, Esc edits the list'),
@@ -273,7 +272,7 @@ function clean(isNarrow: boolean): Script {
         {
           at: movedAt,
           lines: going([
-            `${done}  ${bold('Moved 5.6 GB, 10 items to the Trash')}`,
+            `${done}  ${bold('Moved 5.6 GB, 9 items to the Trash')}`,
             '',
             ...(isNarrow ? [hint(next), hint(command)] : [hint(`${next} ${command}`)]),
           ]),
