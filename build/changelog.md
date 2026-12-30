@@ -10,16 +10,15 @@ One calm list of what takes space, to look, choose and clean, without scanning t
 
 - **Everything that takes space:** folders and files that purgd doesn't know are in the list too, by their size, as **Unknown**. purgd never ticks them and never moves them on its own. Open the card, tick it, and it can go to the Trash. Private folders, app data, and main folders such as Documents stay locked.
 - **Clean from the scan:** `purgd scan` is now a list. Space ticks, Enter explains and `c` cleans.
-- **Look inside:** → opens any folder that isn't private, one at a time, so you can keep a part and clean the rest.
+- **Look inside:** ▶ is before every folder that opens. → opens it, one at a time, so you can keep a part and clean the rest.
 - **Sort:** `s` goes from largest to safest to oldest, and purgd remembers your choice.
-- **What can't go has a red dot,** and its card says why.
 - **One folder:** `purgd scan .` or `purgd scan ~/dev` looks only there, and `purgd clean .` cleans only there.
-- **What stays, and why:** `purgd explain` without an item shows what is in use, what belongs to the system and hidden space.
+- **What stays, and why:** `purgd explain` without an item shows all that isn't in the list: what is in use, the system, your programs and app data, small things and hidden space.
 - **Short options:** `purgd clean -y` for `--yes`, and `-s` to scan first.
 
 ### Changed
 
-- **Calmer screens:** at most three columns, and one line about the row that you are on. The question before a clean shows only what goes, and those rows get ✓ as they move. The Trash looks the same.
+- **Calmer screens:** at most three columns, and one line about the row that you are on. The question before a clean shows only what goes, and those rows get ✓ as they move. The Trash looks the same, `s` sorts it, and → shows what is in a folder.
 - **No second scan:** `purgd clean` and `purgd explain` use your last scan for up to a day, and say how old it is. It only tells them where to look: every item is measured and checked again. New rules or a new version of purgd need a new scan.
 - **`purgd explain npm` needs no scan,** as purgd knows where that is.
 - **Items in use no longer count as Safe to clean,** in `--json` too. `purgd explain` lists them with the programs that use them.
