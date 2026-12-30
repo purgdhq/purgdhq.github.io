@@ -49,9 +49,9 @@ abstract class PlatterPicture extends StepPicture {
   protected abstract drawBare(x: number, y: number, point: PlatterPoint, glyph: number): void;
   protected abstract readonly armColor: number;
 
-  protected place(textRows: number): void {
+  protected place(textRows: number, space: number): void {
     this.left = Math.round((this.letters.cols - DRIVE_COLS) / 2);
-    this.top = Math.max(textRows, this.letters.rows - DRIVE_ROWS);
+    this.top = textRows + Math.max(0, Math.floor((space - DRIVE_ROWS) / 2));
   }
 
   protected handleClick(): void {

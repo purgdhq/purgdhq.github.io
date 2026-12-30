@@ -13,6 +13,8 @@ const ITEM_MS = 2600;
 const LEAVES_AT = 2050;
 /** Between these an item is up and can be read. */
 const [STILL_FROM, STILL_TO] = [550, 1850];
+/** The rows of the picture that the open folder fills. */
+const [FIRST_ROW, LAST_ROW] = [7, 35];
 /** Rows from the top of the picture to the mouth of the folder. */
 const MOUTH = 5.4;
 
@@ -35,10 +37,11 @@ export class FolderPicture extends StepPicture {
     return Math.max(0, this.now - FIRST_ITEM_AT) + this.skipped;
   }
 
-  protected place(textRows: number): void {
+  protected place(textRows: number, space: number): void {
     const { cols, cell, rowHeight } = this.letters;
     this.left = Math.round((cols - FOLDER_COLS) / 2);
-    this.top = Math.max(textRows + 4, this.letters.rows - 32);
+    const above = (space - (LAST_ROW - FIRST_ROW + 1)) / 2;
+    this.top = textRows + Math.max(4, Math.floor(above) - FIRST_ROW);
     this.labelSize = clamp(cell * 2.3, 11, 17);
     this.slot.style.fontSize = `${this.labelSize}px`;
     this.slot.style.height = `${(this.top + MOUTH) * rowHeight}px`;

@@ -42,7 +42,8 @@ export abstract class StepPicture implements Picture {
   protected abstract handleClick(): void;
   protected abstract paint(isStill: boolean): void;
   protected abstract advance(elapsed: number): boolean;
-  protected abstract place(textRows: number): void;
+  /** `space` is how many rows there are below the text. */
+  protected abstract place(textRows: number, space: number): void;
 
   protected get now(): number {
     return this.painter.now;
@@ -64,7 +65,10 @@ export abstract class StepPicture implements Picture {
     const colsToFit = (DRIVE_ROWS * letters.ratio * width) / Math.max(1, height - this.textBottom);
     letters.cols = Math.round(Math.max(FEWEST_COLS, Math.min(colsToFit, width / SMALLEST_CELL)));
     letters.fit();
-    this.place(Math.ceil(this.textBottom / letters.rowHeight));
+    this.place(
+      Math.ceil(this.textBottom / letters.rowHeight),
+      (height - this.textBottom) / letters.rowHeight,
+    );
   }
 
   draw(ms: number, elapsed: number): boolean {
