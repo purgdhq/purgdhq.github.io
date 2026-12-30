@@ -42,6 +42,8 @@ const title = (name: string) => `   ${span('v', ` ${name} `)}`;
 
 const BOX = {
   none: '   ',
+  /** It can never be ticked itself. */
+  locked: ` ${span('r sign', '●')} `,
   free: dim('[ ]'),
   look: span('y', '[!]'),
   safe: span('g', `[${tick}]`),
@@ -60,13 +62,13 @@ interface Item {
 const FOUND: Item[] = [
   { box: 'free', size: '4.5 GB', name: 'Games', when: 'yesterday' },
   { box: 'none', size: '1.6 GB', name: 'VirtualBox VMs', when: '5 months ago' },
-  { box: 'none', size: '1.1 GB', name: 'Videos', when: '3 weeks ago' },
+  { box: 'locked', size: '1.1 GB', name: 'Videos', when: '3 weeks ago' },
   { box: 'safe', size: '650 MB', name: 'npm cache', when: 'today' },
   { box: 'none', size: '480 MB', name: 'dev', when: 'today' },
-  { box: 'none', size: '310 MB', name: 'Downloads', when: 'last week' },
-  { box: 'none', size: '300 MB', name: 'TelegramDesktop', when: 'yesterday' },
-  { box: 'none', size: '300 MB', name: 'editor', when: '3 days ago' },
-  { box: 'none', size: '290 MB', name: 'Pictures', when: 'today' },
+  { box: 'locked', size: '310 MB', name: 'Downloads', when: 'last week' },
+  { box: 'locked', size: '300 MB', name: 'TelegramDesktop', when: 'yesterday' },
+  { box: 'locked', size: '300 MB', name: 'editor', when: '3 days ago' },
+  { box: 'locked', size: '290 MB', name: 'Pictures', when: 'today' },
   { box: 'safe', size: '210 MB', name: 'Cargo packages', when: 'today' },
   { box: 'look', size: '170 MB', name: 'Rust build output', when: '12 months ago' },
 ];
@@ -84,14 +86,25 @@ const MOVED = [
 ];
 
 /** The list as purgd draws it. A narrow window has no room for when things changed. */
-function table(items: Item[], current: number, when: string, isNarrow: boolean): string[] {
+function table(
+  items: Item[],
+  current: number,
+  [size, when]: string[],
+  isNarrow: boolean,
+): string[] {
   const last = (text: string) => (isNarrow ? '' : dim(text));
   const rows = items.map(
     ({ box, size, name, when }, i) =>
-      ` ${i === current ? bold('›') : ' '} ${BOX[box]}${size.padStart(8)}  ${name.padEnd(30)}${last(when)}`,
+      ` ${i === current ? bold('›') : ' '} ${BOX[box]}${size.padStart(8)}   ${name.padEnd(30)}${last(when)}`,
   );
-  return [`${' '.repeat(10)}${dim('Size  Item'.padEnd(36))}${last(when)}`, ...rows];
+  return [`${' '.repeat(10)}${dim(`${size.padEnd(7)}Item`.padEnd(37))}${last(when)}`, ...rows];
 }
+
+/** The keys come before the hint. A low window has no empty line between them. */
+const aboutKeys = (keys: string[], isNarrow: boolean) => [
+  ...keys.map((text) => dim(`   ${text}`)),
+  ...(isNarrow ? [] : ['']),
+];
 
 /** The first lines are there at once, the others fade in with the list. Then they only change where they are. */
 function play(scenes: Scene[], listAt: number, atOnce = 0): Row[] {
@@ -135,7 +148,7 @@ function clean(isNarrow: boolean): Script {
   const sums = [
     `   ${span('g', 'Safe to clean')}     ${bold('1.2 GB')}${dim('    9 items')}`,
     `   ${span('y', 'Needs a look')}      ${bold('170 MB')}${dim('     1 item')}`,
-    `   Unknown           ${bold('8.2 GB')}${dim("   purgd can't tell, you decide")}`,
+    `   Unknown           ${bold('8.2 GB')}${dim('   you decide')}`,
     '',
   ];
   const keys = isNarrow
@@ -146,13 +159,13 @@ function clean(isNarrow: boolean): Script {
     scanned,
     '',
     ...(isNarrow ? [] : sums),
-    ...table(items, 0, 'Last changed', isNarrow),
-    dim(`${' '.repeat(16)}${items.length} of 18, largest first`),
+    ...table(items.slice(0, isNarrow ? 11 : 10), 0, ['Size ↓', 'Last changed'], isNarrow),
+    dim(`${' '.repeat(17)}↓`),
     '',
     dim('   ~/Games, → opens its 4 folders'),
     '',
+    ...aboutKeys(keys, isNarrow),
     hint(span('g b', `c cleans ${cleans}`)),
-    ...keys.map((text) => dim(`   ${text}`)),
   ];
 
   const fact = (name: string, [text, ...more]: string[]) => [
@@ -207,7 +220,7 @@ function clean(isNarrow: boolean): Script {
     ...MOVED.map(([size, name], i): Line => {
       const movesAt = moveAt + (i + 1) * MOVE_MS;
       const sign = (now: number) => (now >= movesAt ? ` ${done} ` : '   ');
-      return (now) => `   ${sign(now)}${size.padStart(8)}  ${name}`;
+      return (now) => `   ${sign(now)}${size.padStart(8)}   ${name}`;
     }),
     '',
     ...below,
@@ -285,18 +298,18 @@ function trash(isNarrow: boolean): Script {
     });
     return [
       ...head('5.6 GB'),
-      ...table(items, current, 'Moved', isNarrow),
-      dim(`${' '.repeat(16)}10 items`),
+      ...table(items, current, ['Size', 'Moved'], isNarrow),
+      '',
       '',
       dim(`   Was at ${place}`),
       '',
+      ...aboutKeys(keys, isNarrow),
       next,
-      ...keys.map((text) => dim(`   ${text}`)),
     ];
   };
-  const tickFirst = dim('   Tick what you want back, then r restores it');
+  const tickFirst = dim('   Tick it, then r restores it');
   const restores = hint(span('g b', 'r restores 1 item, 650 MB'));
-  const npm = ' 650 MB  ~/.npm/_cacache';
+  const npm = ' 650 MB   ~/.npm/_cacache';
   const restoring: Line = (now) =>
     `${spinner(now)}  ${bold('Restoring')}  ${dim('0 of 1')}  ${bar(0, 20)}`;
 
