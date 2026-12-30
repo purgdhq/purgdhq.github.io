@@ -11,7 +11,7 @@ One calm list of what takes space, to look, choose and clean, without scanning t
 - **Everything that takes space:** folders and files that purgd doesn't know are in the list too, by their size, as **Unknown**. purgd never ticks them and never moves them on its own. Open the card, tick it, and it can go to the Trash. Private folders, app data, and main folders such as Documents stay locked.
 - **Clean from the scan:** `purgd scan` is now a list. Space ticks, Enter explains and `c` cleans.
 - **Look inside:** ▶ is before every folder that opens. → opens it, one at a time, so you can keep a part and clean the rest.
-- **Sort:** `s` goes from largest to safest to oldest, and purgd remembers your choice.
+- **Sort:** the list starts with what is safe. `s` goes on to largest and oldest, always with the largest first among equal ones.
 - **One folder:** `purgd scan .` or `purgd scan ~/dev` looks only there, and `purgd clean .` cleans only there.
 - **What stays, and why:** `purgd explain` without an item shows all that isn't in the list: what is in use, the system, your programs and app data, small things and hidden space.
 - **Short options:** `purgd clean -y` for `--yes`, and `-s` to scan first.

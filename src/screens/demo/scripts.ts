@@ -61,7 +61,7 @@ interface Item {
   opens?: boolean;
 }
 
-/** The home that purgd was started in to write these screens down. */
+/** The home that purgd was started in to write these screens down, the largest first. */
 const FOUND: Item[] = [
   { box: 'free', size: '4.5 GB', name: 'Games', when: 'yesterday', opens: true },
   { box: 'free', size: '1.6 GB', name: 'VirtualBox VMs', when: '5 months ago', opens: true },
@@ -77,6 +77,13 @@ const FOUND: Item[] = [
   { box: 'safe', size: '51 MB', name: 'pip cache', when: '3 weeks ago' },
   { box: 'safe', size: '32 MB', name: 'Thumbnails', when: 'today' },
   { box: 'safe', size: '29 MB', name: 'Discord web cache', when: 'yesterday' },
+  { box: 'safe', size: '21 MB', name: 'Bun cache', when: '4 weeks ago' },
+  { box: 'safe', size: '18 MB', name: 'Gradle cache', when: '5 months ago' },
+];
+const SAFEST = [
+  ...FOUND.filter(({ box }) => box === 'safe'),
+  ...FOUND.filter(({ box }) => box === 'look'),
+  ...FOUND.filter(({ box }) => box === 'free' || box === 'none'),
 ];
 const MOVED = [
   ['4.5 GB', 'Games'],
@@ -101,6 +108,7 @@ function table(
   when: string,
   isNarrow: boolean,
   hasMore = false,
+  titles = 'Size ↓ Item',
 ): string[] {
   const last = (text: string) => (isNarrow ? '' : dim(text.padEnd(16)));
   const rows = items.map(({ box, size, name, when, opens }, i) => {
@@ -109,7 +117,7 @@ function table(
     const cells = `${size.padStart(8)}${opens ? OPENS : '   '}${name.padEnd(isNarrow ? 26 : 30)}`;
     return ` ${here} ${BOX[box]}${cells}${last(when)}${more}`;
   });
-  return [`${' '.repeat(10)}${dim('Size ↓ Item'.padEnd(37))}${last(when)}`, ...rows];
+  return [`${' '.repeat(10)}${dim(titles.padEnd(37))}${last(when)}`, ...rows];
 }
 
 /** The keys come before the hint. A low window has no empty line between them. */
@@ -134,7 +142,9 @@ function clean(isNarrow: boolean): Script {
   const scanFrom = 200;
   const scanUntil = scanFrom + 2400;
   const listAt = scanUntil + 700;
-  const cardKey = listAt + 25 * LINE_MS + 1800;
+  const sortKey = listAt + 25 * LINE_MS + 1800;
+  const sortedAt = sortKey + KEY_WORKS_MS;
+  const cardKey = sortedAt + 2200;
   const cardAt = cardKey + KEY_WORKS_MS;
   const tickKey = cardAt + 4000;
   const tickedAt = tickKey + KEY_WORKS_MS;
@@ -164,14 +174,14 @@ function clean(isNarrow: boolean): Script {
   const keys = isNarrow
     ? ['↑↓ move, → opens, Space ticks,', 'Enter explains, s sorts, q leaves']
     : ['↑↓ move, → opens, Space ticks, Enter explains, s sorts, q leaves'];
-  const list = (items: Item[], cleans: string) => [
+  const list = (items: Item[], cleans: string, titles?: string) => [
     '',
     scanned,
     '',
     ...(isNarrow ? [] : sums),
-    ...table(items.slice(0, isNarrow ? 13 : 14), 0, 'Last changed', isNarrow, true),
+    ...table(items.slice(0, isNarrow ? 13 : 14), 0, 'Last changed', isNarrow, true, titles),
     '',
-    dim('   ~/Games, → opens its 4 folders'),
+    dim(items[0].name === 'Games' ? '   ~/Games, → opens its 4 folders' : '   ~/.npm/_cacache'),
     ...aboutKeys(keys, isNarrow),
     hint(span('g b', `c cleans ${cleans}`)),
   ];
@@ -246,7 +256,8 @@ function clean(isNarrow: boolean): Script {
       [
         { at: scanFrom, lines: ['', scanning, '', stop] },
         { at: scanUntil, lines: ['', explaining, '', stop] },
-        { at: listAt, lines: list(FOUND, '9 items, 1.2 GB') },
+        { at: listAt, lines: list(SAFEST, '9 items, 1.2 GB', 'Size   Item, safest first') },
+        { at: sortedAt, lines: list(FOUND, '9 items, 1.2 GB') },
         { at: cardAt, lines: card },
         { at: tickedAt, lines: list(ticked, '10 items, 5.6 GB') },
         {
@@ -272,6 +283,7 @@ function clean(isNarrow: boolean): Script {
       4,
     ),
     keys: [
+      { at: sortKey, name: 's' },
       { at: cardKey, name: 'Enter' },
       { at: tickKey, name: 'Space' },
       { at: cleanKey, name: 'c' },
