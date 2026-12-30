@@ -65,7 +65,7 @@ export const ITEMS: Item[] = [
     note: 'Only you know if you still work on it.',
     facts: [
       ['What it is', 'What Cargo built for this project.'],
-      ['Why ask', 'Only you know whether you still work on this project.'],
+      ['Why not safe', 'Only you know whether you still work on this project.'],
       ['If it goes', 'The next build starts from nothing, which can take a while.'],
     ],
   },
