@@ -38,6 +38,10 @@
   --grey: #b9c9bf;
   --dim: #93a89b;
 
+  /* The terminal is black, like a real one. */
+  --terminal: #0b0d0f;
+  --terminal-dim: #97989a;
+
   --mono: 'JetBrains Mono', monospace;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 

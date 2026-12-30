@@ -96,7 +96,7 @@
   padding: 0 0.9em;
   border: 1px solid rgb(255 255 255 / 0.1);
   border-radius: 0.65em;
-  background: #14251c;
+  background: #1e2126;
   color: #e6e7ea;
   font-family: inherit;
   font-size: max(15px, 1.2 * var(--letter));
@@ -121,7 +121,7 @@
   margin: 0;
   padding: 1.5em 1.7em;
   overflow: hidden;
-  background: var(--ink);
+  background: var(--terminal);
   color: #e6e7ea;
   font: 500 var(--letter) / 1.36 var(--mono);
   font-variant-ligatures: none;
@@ -177,7 +177,7 @@
 }
 
 .terminal .d {
-  color: var(--dim);
+  color: var(--terminal-dim);
 }
 
 .terminal .g {
@@ -194,7 +194,7 @@
 
 .terminal .v {
   background: #e6e7ea;
-  color: var(--ink);
+  color: var(--terminal);
 }
 
 .terminal .r.v {
@@ -243,7 +243,7 @@
   }
 
   .demo-tab[aria-pressed='true'] {
-    background: var(--ink);
+    background: var(--terminal);
     color: #fff;
   }
 
