@@ -90,7 +90,7 @@
                 <kbd>Enter</kbd> before you tick it.
               </p>
               <p>
-                Then press <kbd>c</kbd>. You see what goes and its size, and nothing moves until you
+                Then press <kbd>c</kbd>. You see what goes and its size, and nothing goes until you
                 say yes.
               </p>
             </div>
@@ -99,7 +99,7 @@
             <h2>Bring something back</h2>
             <div class="text">
               <p>
-                Cleaning moves things to your Trash. Tick what you want back, and press
+                Cleaning moves your files to the Trash. Tick what you want back, and press
                 <kbd>r</kbd>.
               </p>
               <div class="command">
@@ -109,6 +109,7 @@
                 They still take space until you delete them. That always asks first, and can’t be
                 undone.
               </p>
+              <p>System files, such as old kernels and logs, go for good after your password.</p>
             </div>
           </section>
           <section class="answer" id="rules">
@@ -143,13 +144,17 @@ older-than-days = 30</pre>
             <h2>What it never touches</h2>
             <div class="text">
               <p>
-                The apps you use and system folders are never cleaned. For your own files, you’re in
-                control: they only move if you choose them. Folders such as Documents and Pictures
-                never go whole.
+                Apps only go if you remove them. Of the system, only files such as old kernels and
+                logs can go, and only if you choose them.
+              </p>
+              <p>
+                For your own files, you’re in control: they only move if you choose them. Folders
+                such as Documents and Pictures never go whole.
               </p>
               <p>
                 Private places such as <code>~/.ssh</code>, keyrings and browser profiles are only
-                measured. purgd never lists what is inside.
+                measured. purgd never lists what is inside. A browser profile can only go when you
+                remove that browser, and only if you choose it.
               </p>
               <p>Local first: your files, and what purgd finds, stay on your computer.</p>
             </div>
@@ -168,6 +173,7 @@ older-than-days = 30</pre>
                 Save it as <code>purgd/SKILL.md</code> in the folder where your agent looks for
                 skills. If it has none, add the guide to your <code>AGENTS.md</code>.
               </p>
+              <p>For Claude Code, save it as <code>~/.claude/skills/purgd/SKILL.md</code>.</p>
             </div>
           </section>
           <section class="answer" id="commands">
@@ -186,14 +192,6 @@ older-than-days = 30</pre>
                 <dd>What it is, and what happens if it goes</dd>
               </div>
               <div>
-                <dt><code>purgd explain</code></dt>
-                <dd>What stays, and why</dd>
-              </div>
-              <div>
-                <dt><code>purgd explain hidden</code></dt>
-                <dd>Where space goes that no file accounts for</dd>
-              </div>
-              <div>
                 <dt><code>purgd clean</code></dt>
                 <dd>Clean from your last scan</dd>
               </div>
@@ -204,6 +202,10 @@ older-than-days = 30</pre>
               <div>
                 <dt><code>purgd clean -y</code></dt>
                 <dd>Move everything safe without asking</dd>
+              </div>
+              <div>
+                <dt><code>purgd clean duplicates</code></dt>
+                <dd>Choose from files you have more than once</dd>
               </div>
               <div>
                 <dt><code>purgd trash</code></dt>

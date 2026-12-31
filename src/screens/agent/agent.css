@@ -165,7 +165,7 @@
 
 /* Keys can reach the answers before they appear. */
 .is-revealed .chat-choices:focus-within {
-  animation: none;
+  --at: 0s;
 }
 
 @media (max-aspect-ratio: 11/10), (max-width: 600px) {
