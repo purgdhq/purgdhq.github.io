@@ -6,6 +6,12 @@
   padding-bottom: calc(66 * var(--u));
 }
 
+.bot {
+  width: calc(360 * var(--u));
+  /* The room for its glitches stands out, so that the bot itself lines up with the title. */
+  margin: auto 0 auto calc(-24 * var(--u));
+}
+
 /* As Claude Code looks in a terminal. */
 .chat {
   --letter: max(12px, 17 * var(--u));
@@ -255,6 +261,10 @@
     padding-bottom: 0;
   }
 
+  .bot {
+    display: none;
+  }
+
   .chat {
     --letter: max(11px, 11.9 * var(--u));
     --gap: max(7px, 12 * var(--u));
@@ -324,6 +334,10 @@
 @media (max-height: 500px) and (min-aspect-ratio: 11/10) {
   .agent .inner {
     padding-bottom: 16px;
+  }
+
+  .bot {
+    display: none;
   }
 
   .agent .title {
