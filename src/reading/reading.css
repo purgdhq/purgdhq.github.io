@@ -489,15 +489,6 @@ kbd {
   cursor: pointer;
 }
 
-.command:has(.copy-guide) {
-  background: none;
-}
-
-.command .copy-guide {
-  flex: 0 1 342px;
-  height: 50px;
-}
-
 pre {
   margin: 0;
   padding: 18px 20px;

@@ -9,7 +9,7 @@ export interface Row {
   html: (now: number) => string;
 }
 
-export interface Script {
+interface Script {
   command: string;
   rows: Row[];
   keys: { at: number; name: string }[];

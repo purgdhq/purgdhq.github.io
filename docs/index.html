@@ -162,18 +162,17 @@ older-than-days = 30</pre>
           <section class="answer" id="agent">
             <h2>Use it with an agent</h2>
             <div class="text">
-              <p>
-                With this guide, a coding agent cleans only what is safe, and asks you about the
-                rest.
-              </p>
+              <p>Paste this to Claude Code, Codex or another coding agent:</p>
               <div class="command">
-                <button class="copy-guide" aria-live="polite">Copy the guide for your agent</button>
+                <code
+                  >Install this skill:
+                  https://raw.githubusercontent.com/purgdhq/purgd/main/skills/purgd/SKILL.md</code
+                ><button aria-live="polite">Copy</button>
               </div>
               <p>
-                Save it as <code>purgd/SKILL.md</code> in the folder where your agent looks for
-                skills. If it has none, add the guide to your <code>AGENTS.md</code>.
+                Then ask it "My disk is full. What can go?" It cleans only what is safe, and asks
+                you about the rest.
               </p>
-              <p>For Claude Code, save it as <code>~/.claude/skills/purgd/SKILL.md</code>.</p>
             </div>
           </section>
           <section class="answer" id="commands">

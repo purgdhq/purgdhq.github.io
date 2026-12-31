@@ -10,7 +10,7 @@
     "format": "prettier --write .",
     "check": "tsc && tsc -p build && prettier --check .",
     "test": "playwright test",
-    "changelog": "curl -fsSL -o build/changelog.md https://raw.githubusercontent.com/purgdhq/purgd/main/CHANGELOG.md -o build/guide.md https://raw.githubusercontent.com/purgdhq/purgd/main/skills/purgd/SKILL.md"
+    "changelog": "curl -fsSL -o build/changelog.md https://raw.githubusercontent.com/purgdhq/purgd/main/CHANGELOG.md"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

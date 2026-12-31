@@ -1,4 +1,4 @@
-/* The title stands right above the guide. */
+/* The title stands right above the button. */
 .agent .inner {
   display: flex;
   flex-direction: column;
@@ -183,7 +183,7 @@
   }
 }
 
-.agent-guide {
+.agent-set-up {
   margin-top: calc(28 * var(--u));
   width: max(270px, 430 * var(--u));
   color: var(--soft);
@@ -192,7 +192,7 @@
   text-wrap: balance;
 }
 
-.copy-guide {
+.copy-line {
   height: max(48px, 64 * var(--u));
   min-width: max(270px, 330 * var(--u));
   margin: calc(28 * var(--u)) 0 calc(16 * var(--u));
@@ -210,12 +210,14 @@
 }
 
 @media (hover: hover) {
-  .copy-guide:hover {
+  .copy-line:hover {
     background: var(--pale);
   }
 }
 
-.agent-guide a {
+.agent-set-up a {
+  display: block;
+  width: fit-content;
   color: var(--dim);
   font-size: max(14px, 16 * var(--u));
   text-decoration: underline;
@@ -223,11 +225,11 @@
 }
 
 /* One line after the other, and again after the screen has been away. */
-.reveals:not(.is-revealed) :is(.chat > *, .agent-guide) {
+.reveals:not(.is-revealed) :is(.chat > *, .agent-set-up) {
   opacity: 0;
 }
 
-.is-revealed :is(.chat > *, .agent-guide) {
+.is-revealed :is(.chat > *, .agent-set-up) {
   animation: appear 0.6s var(--at, 0.5s) backwards;
 }
 
@@ -292,19 +294,18 @@
   }
 
   /* The button to the top stands below it. */
-  .agent-guide {
+  .agent-set-up {
     width: auto;
     margin: 0 var(--edge) 64px;
   }
 
-  .copy-guide {
+  .copy-line {
     width: 100%;
     margin: 0 0 calc(8 * var(--u));
   }
 
-  .agent-guide a {
-    display: block;
-    text-align: center;
+  .agent-set-up a {
+    margin-inline: auto;
   }
 }
 

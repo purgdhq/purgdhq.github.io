@@ -40,7 +40,7 @@ test('the terminal shows its result at once without animations', async ({ page }
   });
 });
 
-test('the agent waits for an answer, and its guide can be copied', async ({ page }) => {
+test('the agent waits for an answer, and its line can be copied', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: async (text: string) => void (document.body.dataset.copied = text) },
@@ -57,11 +57,14 @@ test('the agent waits for an answer, and its guide can be copied', async ({ page
   await expect(replies.filter({ visible: true })).toContainText('purgd clean ~/dev/old-app/target');
   await page.getByRole('button', { name: 'Keep it' }).click();
   await expect(replies.filter({ visible: true })).toContainText('old-app stays');
-  await page.locator('.copy-guide').click();
-  await expect(page.locator('.copy-guide')).toHaveText('Copied');
+  await page.locator('.copy-line').click();
+  await expect(page.locator('.copy-line')).toHaveText('Copied');
   // They stay when the focus leaves them.
   await expect(page.locator('.chat-text', { has: choices })).toHaveCSS('opacity', '1', {
     timeout: 100,
   });
-  await expect(page.locator('body')).toHaveAttribute('data-copied', /^---\nname: purgd\n/);
+  await expect(page.locator('body')).toHaveAttribute(
+    'data-copied',
+    /^Install this skill: https:.*\/SKILL\.md$/,
+  );
 });

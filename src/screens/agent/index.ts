@@ -1,7 +1,9 @@
-import guide from '../../../build/guide.md?raw';
 import { setUpCopyButton } from '../../engine/copy';
 import type { Picture } from '../../engine/stage';
 import { BotPicture } from './bot-picture';
+
+const LINE =
+  'Install this skill: https://raw.githubusercontent.com/purgdhq/purgd/main/skills/purgd/SKILL.md';
 
 /** A chat that waits for the visitor's answer. They can change it. */
 export function createAgent(screen: HTMLElement): Picture[] {
@@ -13,6 +15,6 @@ export function createAgent(screen: HTMLElement): Picture[] {
       replies.forEach((reply, i) => reply.classList.toggle('is-shown', i === chosen));
     }),
   );
-  setUpCopyButton(screen.querySelector('.copy-guide')!, guide);
+  setUpCopyButton(screen.querySelector('.copy-line')!, LINE);
   return [new BotPicture(screen.querySelector('.bot')!)];
 }
