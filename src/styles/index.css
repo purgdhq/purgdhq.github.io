@@ -7,6 +7,7 @@
 @import '../screens/verdicts/verdicts.css';
 @import '../screens/steps/steps.css';
 @import '../screens/demo/demo.css';
+@import '../screens/agent/agent.css';
 @import '../screens/safety/safety.css';
 @import '../screens/closing/closing.css';
 @import '../screens/footer/footer.css';

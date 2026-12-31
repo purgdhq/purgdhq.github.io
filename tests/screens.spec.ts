@@ -39,3 +39,21 @@ test('the terminal shows its result at once without animations', async ({ page }
     timeout: 500,
   });
 });
+
+test('the agent waits for an answer, and its guide can be copied', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text: string) => void (document.body.dataset.copied = text) },
+    });
+  });
+  await open(page, 'agent');
+  const replies = page.locator('.chat-reply');
+  await expect(replies.filter({ visible: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'It can go' }).click();
+  await expect(replies.filter({ visible: true })).toContainText('purgd clean ~/dev/old-app/target');
+  await page.getByRole('button', { name: 'Keep it' }).click();
+  await expect(replies.filter({ visible: true })).toContainText('Then it stays');
+  await page.locator('.copy-guide').click();
+  await expect(page.locator('.copy-guide')).toHaveText('Copied');
+  await expect(page.locator('body')).toHaveAttribute('data-copied', /^---\nname: purgd\n/);
+});

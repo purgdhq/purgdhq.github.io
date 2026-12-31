@@ -2,6 +2,7 @@ import { stickAtEnd } from './engine/screens';
 import { play } from './engine/stage';
 import { setUpBar } from './nav/bar';
 import { setUpMenu } from './nav/menu';
+import { setUpAgent } from './screens/agent';
 import { createClosing } from './screens/closing';
 import { createDemo } from './screens/demo';
 import { createFooter } from './screens/footer';
@@ -25,6 +26,7 @@ const pictures = [
   ...createFooter(screen('footer')),
 ];
 
+setUpAgent(screen('agent'));
 stickAtEnd();
 setUpBar(document.querySelector('.top')!, document.querySelector('.to-top')!);
 setUpMenu(document.querySelector('.nav-menu')!);

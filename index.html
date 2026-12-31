@@ -199,6 +199,54 @@
         </div>
       </section>
 
+      <section class="screen chapter agent" id="agent" tabindex="-1">
+        <div class="inner">
+          <h2 class="title">
+            <span class="line"><span class="words">Your agent guesses.</span></span>
+            <span class="line"><span class="words">purgd knows.</span></span>
+          </h2>
+          <div class="chat" role="group" aria-label="A chat with an agent that has the guide">
+            <p class="chat-user">My disk is full. What can go?</p>
+            <code
+              ><b>$ purgd scan</b><br /><span class="safe">Safe</span> <b>6.2 GB</b>
+              <span class="look">Needs a look</span> <b>8.4 GB</b></code
+            >
+            <p>
+              6.2 GB is safe<span class="on-wide"
+                >: package caches, which come back by themselves</span
+              >.
+            </p>
+            <p>
+              Only you know about the other 8.4 GB<span class="on-wide"
+                >, the build output of old-app</span
+              >. Do you still work on old-app?
+            </p>
+            <div class="chat-choices">
+              <button type="button" aria-pressed="false">Keep it</button>
+              <button type="button" aria-pressed="false">It can go</button>
+            </div>
+            <div class="chat-replies" aria-live="polite">
+              <p class="chat-reply">Then it stays. Shall I clean the 6.2 GB that is safe?</p>
+              <div class="chat-reply">
+                <p>
+                  Run this in your own terminal<span class="on-wide">, where purgd asks you</span>:
+                </p>
+                <code><b>purgd clean ~/dev/old-app/target</b></code>
+              </div>
+            </div>
+          </div>
+          <div class="agent-guide">
+            <p class="on-wide">
+              With this guide, your agent cleans only what is safe, and asks you about the rest.
+            </p>
+            <button class="copy-guide" type="button" aria-live="polite">
+              Copy the guide for your agent
+            </button>
+            <a href="/docs/#agent">Where to save it</a>
+          </div>
+        </div>
+      </section>
+
       <section class="screen chapter safety" id="safety" tabindex="-1">
         <div class="inner">
           <h2 class="title">

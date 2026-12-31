@@ -8,6 +8,7 @@ export const SCREENS = [
   'verdicts',
   'how',
   'trash',
+  'agent',
   'safety',
   'install',
   'footer',

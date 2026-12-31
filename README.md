@@ -11,10 +11,10 @@ npm run dev       # the site with live reload
 npm run check     # types and formatting
 npm run format    # formats everything
 npm run build     # the finished site in dist/
-npm run changelog # gets the latest changelog of purgd for the What's new page
+npm run changelog # gets the latest changelog of purgd, and its guide for agents
 ```
 
-After a release of purgd: write its highlights in `build/versions.ts`. Every deploy gets the changelog by itself.
+After a release of purgd: write its highlights in `build/versions.ts`. Every deploy gets the changelog and the guide by itself.
 
 ## Credits
 

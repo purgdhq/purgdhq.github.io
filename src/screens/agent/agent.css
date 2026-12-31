@@ -1,0 +1,247 @@
+.chat {
+  --text: max(15px, 22 * var(--u));
+  --gap: max(10px, 24 * var(--u));
+
+  position: absolute;
+  top: max(84px, 118 * var(--u));
+  right: var(--edge);
+  bottom: calc(60 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--gap);
+  width: calc(640 * var(--u));
+  padding: 0 calc(40 * var(--u));
+  background: var(--panel);
+  font-size: var(--text);
+  line-height: 1.4;
+}
+
+/* Green is what the visitor says. */
+.chat-user,
+.chat-choices button {
+  padding: 0.5em 0.9em;
+  background: var(--green);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.chat-user,
+.chat-choices {
+  align-self: flex-end;
+}
+
+.chat-choices {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-choices button {
+  min-height: 40px;
+  border: 1.5px solid var(--green);
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chat-choices button:not([aria-pressed='true']) {
+  background: none;
+  color: var(--green);
+}
+
+.chat code {
+  display: block;
+  width: fit-content;
+  padding: 0.8em 1em;
+  background: var(--terminal);
+  color: var(--terminal-dim);
+  font: 500 max(12px, 17 * var(--u)) / 1.6 var(--mono);
+  white-space: nowrap;
+}
+
+.chat code b {
+  color: #e6e7ea;
+  font-weight: 500;
+}
+
+.chat code .safe {
+  color: var(--green);
+}
+
+.chat code .look {
+  margin-left: 1ch;
+  color: var(--amber);
+}
+
+/* The replies lie over each other, so that nothing moves when one appears. */
+.chat-replies {
+  display: grid;
+}
+
+.chat-reply {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.chat-reply.is-shown {
+  visibility: visible;
+  animation: appear 0.5s 0.4s backwards;
+}
+
+.chat-reply code {
+  margin-top: calc(var(--gap) / 2);
+}
+
+.agent-guide {
+  position: absolute;
+  bottom: calc(66 * var(--u));
+  left: var(--edge);
+  width: max(270px, 430 * var(--u));
+  color: var(--soft);
+  font-size: max(16px, 20 * var(--u));
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.copy-guide {
+  height: max(48px, 64 * var(--u));
+  min-width: max(270px, 330 * var(--u));
+  margin: calc(28 * var(--u)) 0 calc(16 * var(--u));
+  padding: 0 1.2em;
+  border: 0;
+  background: var(--green);
+  color: var(--ink);
+  font: inherit;
+  font-size: max(16px, 18 * var(--u));
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .copy-guide:hover {
+    background: var(--pale);
+  }
+}
+
+.agent-guide a {
+  color: var(--dim);
+  font-size: max(14px, 16 * var(--u));
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* One line after the other, and again after the screen has been away. */
+.reveals:not(.is-revealed) :is(.chat > *, .agent-guide) {
+  opacity: 0;
+}
+
+.is-revealed :is(.chat > *, .agent-guide) {
+  animation: appear 0.6s var(--at, 0.7s) backwards;
+}
+
+.chat > :nth-child(2) {
+  --at: 1.8s;
+}
+
+.chat > :nth-child(3) {
+  --at: 3.2s;
+}
+
+.chat > :nth-child(4) {
+  --at: 4.8s;
+}
+
+.chat > :nth-child(n + 5) {
+  --at: 6.6s;
+}
+
+/* Keys can reach the answers before they appear. */
+.is-revealed .chat-choices:focus-within {
+  animation: none;
+}
+
+@media (max-aspect-ratio: 11/10), (max-width: 600px) {
+  .agent .title {
+    font-size: calc(37 * var(--u));
+  }
+
+  .chat {
+    --text: max(15px, 16.5 * var(--u));
+    --gap: max(7px, 14 * var(--u));
+
+    position: static;
+    flex: 1;
+    width: auto;
+    min-height: 0;
+    margin: 0 var(--edge);
+    padding: 0;
+    background: none;
+  }
+
+  .chat code {
+    padding: calc(10 * var(--u)) 1em;
+    font-size: max(11.5px, 13 * var(--u));
+  }
+
+  .on-wide {
+    display: none;
+  }
+
+  /* The button to the top stands below it. */
+  .agent-guide {
+    position: static;
+    width: auto;
+    margin: 0 var(--edge) 64px;
+  }
+
+  .copy-guide {
+    width: 100%;
+    margin: 0 0 calc(8 * var(--u));
+  }
+
+  .agent-guide a {
+    display: block;
+    text-align: center;
+  }
+}
+
+@media (max-height: 500px) and (min-aspect-ratio: 11/10) {
+  .agent .title {
+    font-size: 28px;
+  }
+
+  .chat {
+    --text: 14px;
+    --gap: 7px;
+
+    top: 12px;
+    bottom: 12px;
+    width: 48vw;
+    padding: 0 16px;
+  }
+
+  .chat code {
+    padding: 0.5em 0.8em;
+    font-size: 11.5px;
+  }
+
+  .chat-choices button {
+    min-height: 34px;
+  }
+
+  .on-wide {
+    display: none;
+  }
+
+  .agent-guide {
+    bottom: 16px;
+  }
+}

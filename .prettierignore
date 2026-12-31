@@ -3,3 +3,4 @@ test-results
 package-lock.json
 public
 build/changelog.md
+build/guide.md

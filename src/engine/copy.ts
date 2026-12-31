@@ -33,15 +33,19 @@ function copyOnClick(button: HTMLElement, text: string, tell: (isCopied?: boolea
   });
 }
 
-/** A command in a box, with a button beside it. */
-export function setUpCopying(command: HTMLElement): void {
-  const button = command.querySelector('button')!;
-  const text = command.querySelector('code')!.textContent!.trim().replace(/\s+/g, ' ');
+/** A button with words, which say for a moment whether it worked. */
+export function setUpCopyButton(button: HTMLElement, text: string): void {
   const words = [...button.childNodes];
   copyOnClick(button, text, (isCopied) => {
     if (isCopied === undefined) button.replaceChildren(...words);
     else button.replaceChildren(isCopied ? 'Copied' : 'Not copied');
   });
+}
+
+/** A command in a box, with a button beside it. */
+export function setUpCopying(command: HTMLElement): void {
+  const text = command.querySelector('code')!.textContent!.trim().replace(/\s+/g, ' ');
+  setUpCopyButton(command.querySelector('button')!, text);
 }
 
 const icon = (paths: string) => `

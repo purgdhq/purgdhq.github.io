@@ -71,6 +71,7 @@ test.describe('with keys and a wheel', () => {
       'home',
       'verdicts',
       'trash',
+      'agent',
       'safety',
       'install',
       'footer',

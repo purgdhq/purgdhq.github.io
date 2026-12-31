@@ -1,0 +1,15 @@
+import guide from '../../../build/guide.md?raw';
+import { setUpCopyButton } from '../../engine/copy';
+
+/** A chat that waits for the visitor's answer. They can change it. */
+export function setUpAgent(screen: HTMLElement): void {
+  const choices = [...screen.querySelectorAll<HTMLElement>('.chat-choices button')];
+  const replies = screen.querySelectorAll<HTMLElement>('.chat-reply');
+  choices.forEach((choice, chosen) =>
+    choice.addEventListener('click', () => {
+      choices.forEach((other, i) => (other.ariaPressed = String(i === chosen)));
+      replies.forEach((reply, i) => reply.classList.toggle('is-shown', i === chosen));
+    }),
+  );
+  setUpCopyButton(screen.querySelector('.copy-guide')!, guide);
+}

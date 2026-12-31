@@ -88,12 +88,12 @@ main {
 }
 
 .highlights li,
-.answer:not(#keys, #commands) {
+.answer:not(#agent, #commands, #keys) {
   counter-increment: highlight answer;
 }
 
 .highlights li::before,
-.answer:not(#keys, #commands) h2::before,
+.answer:not(#agent, #commands, #keys) h2::before,
 .question b {
   flex: none;
   display: grid;
@@ -106,7 +106,7 @@ main {
 }
 
 .highlights li::before,
-.answer:not(#keys, #commands) h2::before {
+.answer:not(#agent, #commands, #keys) h2::before {
   border-color: var(--green);
   background: var(--green);
 }
@@ -115,7 +115,7 @@ main {
   content: counter(highlight);
 }
 
-.answer:not(#keys, #commands) h2::before {
+.answer:not(#agent, #commands, #keys) h2::before {
   content: counter(answer);
 }
 
@@ -487,6 +487,15 @@ kbd {
   font-size: var(--small);
   font-weight: 600;
   cursor: pointer;
+}
+
+.command:has(.copy-guide) {
+  background: none;
+}
+
+.command .copy-guide {
+  flex: 0 1 342px;
+  height: 50px;
 }
 
 pre {

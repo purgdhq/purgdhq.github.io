@@ -1,5 +1,6 @@
+import guide from '../../build/guide.md?raw';
 import { numberPicture } from '../art/number';
-import { addCopyButton, setUpCopying } from '../engine/copy';
+import { addCopyButton, setUpCopyButton, setUpCopying } from '../engine/copy';
 import { play } from '../engine/stage';
 import { setUpBar } from '../nav/bar';
 import { setUpMenu } from '../nav/menu';
@@ -21,7 +22,8 @@ const numbers = all<HTMLCanvasElement>('canvas[data-number]').map(async (canvas)
   return new ArtPicture(canvas, await numberPicture(canvas.dataset.number!), () => color, release);
 });
 
-all('.command').forEach(setUpCopying);
+all('.command:has(code)').forEach(setUpCopying);
+for (const button of all('.copy-guide')) setUpCopyButton(button, guide);
 for (const example of all('.example')) {
   addCopyButton(example, example.textContent!.trim() + '\n', 'these rules');
 }
