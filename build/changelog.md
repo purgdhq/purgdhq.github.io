@@ -2,6 +2,23 @@
 
 What changed in each version of purgd, the newest first.
 
+## [0.3.1] - 2026-12-31
+
+Caches that purgd missed. Thank you for the feedback.
+
+### Fixed
+
+- **Build output is found after its project moved or is gone.** Before, it was listed as Unknown.
+- **A whole project is never offered as a Python environment,** also after `python -m venv .` in it.
+- **Build output is checked again right before it moves,** like everything else.
+- The commands that purgd suggests work when a project has two build folders.
+
+### Added
+
+- **Build output of CMake and Meson,** and folders that are marked as a cache.
+- **Playwright's browsers** inside a project.
+- The question names git projects inside build output, as they would go too.
+
 ## [0.3.0] - 2026-12-31
 
 Remove apps, clean system files, find duplicates.
@@ -86,6 +103,7 @@ The first release.
 - **Clean** asks first and moves it to the Trash, and **trash** brings it back.
 - **Your own rules** protect a folder, or mark it as safe.
 
+[0.3.1]: https://github.com/purgdhq/purgd/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/purgdhq/purgd/compare/v0.2.6...v0.3.0
 [0.2.6]: https://github.com/purgdhq/purgd/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/purgdhq/purgd/compare/v0.2.0...v0.2.5

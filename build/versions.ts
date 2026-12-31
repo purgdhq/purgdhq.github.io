@@ -5,6 +5,16 @@ const CHANGELOG = 'build/changelog.md';
 
 /** What matters most in each version. Written by hand, as the changelog lists everything. */
 const HIGHLIGHTS: Record<string, { title: string; items: string[] }> = {
+  '0.3.1': {
+    title: 'Caches that purgd missed.',
+    items: [
+      'Finds build output after its project moved',
+      'Knows what CMake and Meson built',
+      'Finds folders that are marked as a cache',
+      'Never takes a project for a Python environment',
+      'Checks build output again before it moves',
+    ],
+  },
   '0.3.0': {
     title: 'Remove an app, and what it leaves.',
     items: [
