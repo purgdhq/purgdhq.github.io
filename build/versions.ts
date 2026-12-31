@@ -9,10 +9,10 @@ const HIGHLIGHTS: Record<string, { title: string; items: string[] }> = {
     title: 'Remove an app, and what it leaves.',
     items: [
       'Removes an app, and you choose what goes',
-      'Finds what apps left when you removed them',
+      'Cleans old kernels, logs and snap versions',
       'Finds duplicates, and always keeps one',
-      'Finds old versions of Node.js, Rust and Python',
-      'Tells you about updates, and installs them',
+      'Finds old versions of Node.js, Codex and more',
+      'Tells you about updates, and works with agents',
     ],
   },
   '0.2.6': {
