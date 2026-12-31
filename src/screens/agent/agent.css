@@ -1,3 +1,11 @@
+/* The title stands right above the guide. */
+.agent .inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: calc(66 * var(--u));
+}
+
 /* As Claude Code looks in a terminal. */
 .chat {
   --letter: max(12px, 17 * var(--u));
@@ -170,9 +178,7 @@
 }
 
 .agent-guide {
-  position: absolute;
-  bottom: calc(66 * var(--u));
-  left: var(--edge);
+  margin-top: calc(28 * var(--u));
   width: max(270px, 430 * var(--u));
   color: var(--soft);
   font-size: max(16px, 20 * var(--u));
@@ -245,8 +251,8 @@
 }
 
 @media (max-aspect-ratio: 11/10), (max-width: 600px) {
-  .agent .title {
-    font-size: calc(37 * var(--u));
+  .agent .inner {
+    padding-bottom: 0;
   }
 
   .chat {
@@ -277,7 +283,6 @@
 
   /* The button to the top stands below it. */
   .agent-guide {
-    position: static;
     width: auto;
     margin: 0 var(--edge) 64px;
   }
@@ -317,6 +322,10 @@
 }
 
 @media (max-height: 500px) and (min-aspect-ratio: 11/10) {
+  .agent .inner {
+    padding-bottom: 16px;
+  }
+
   .agent .title {
     font-size: 28px;
   }
@@ -343,9 +352,5 @@
 
   .on-wide {
     display: none;
-  }
-
-  .agent-guide {
-    bottom: 16px;
   }
 }
