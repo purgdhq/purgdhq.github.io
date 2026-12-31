@@ -48,16 +48,20 @@ test('the agent waits for an answer, and its guide can be copied', async ({ page
   });
   await open(page, 'agent');
   const choices = page.locator('.chat-choices');
-  await expect(choices).toHaveCSS('opacity', '1', { timeout: 10_000 });
+  await expect(page.locator('.chat-text', { has: choices })).toHaveCSS('opacity', '1', {
+    timeout: 12_000,
+  });
   const replies = page.locator('.chat-reply');
   await expect(replies.filter({ visible: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'It can go' }).click();
   await expect(replies.filter({ visible: true })).toContainText('purgd clean ~/dev/old-app/target');
   await page.getByRole('button', { name: 'Keep it' }).click();
-  await expect(replies.filter({ visible: true })).toContainText('Then it stays');
+  await expect(replies.filter({ visible: true })).toContainText('old-app stays');
   await page.locator('.copy-guide').click();
   await expect(page.locator('.copy-guide')).toHaveText('Copied');
   // They stay when the focus leaves them.
-  expect(await choices.evaluate((element) => getComputedStyle(element).opacity)).toBe('1');
+  await expect(page.locator('.chat-text', { has: choices })).toHaveCSS('opacity', '1', {
+    timeout: 100,
+  });
   await expect(page.locator('body')).toHaveAttribute('data-copied', /^---\nname: purgd\n/);
 });

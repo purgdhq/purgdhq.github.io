@@ -1,6 +1,7 @@
+/* As Claude Code looks in a terminal. */
 .chat {
-  --text: max(15px, 22 * var(--u));
-  --gap: max(10px, 24 * var(--u));
+  --letter: max(12px, 17 * var(--u));
+  --gap: max(9px, 20 * var(--u));
 
   position: absolute;
   top: max(84px, 118 * var(--u));
@@ -8,74 +9,110 @@
   bottom: calc(60 * var(--u));
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
   gap: var(--gap);
-  width: calc(640 * var(--u));
-  padding: 0 calc(40 * var(--u));
-  background: var(--panel);
-  font-size: var(--text);
-  line-height: 1.4;
+  width: calc(660 * var(--u));
+  padding: calc(26 * var(--u)) calc(28 * var(--u));
+  background: var(--terminal);
+  color: #e6e7ea;
+  font: 500 var(--letter) / 1.5 var(--mono);
 }
 
-/* Green is what the visitor says. */
-.chat-user,
-.chat-choices button {
-  padding: 0.5em 0.9em;
-  background: var(--green);
-  color: var(--ink);
-  font-weight: 500;
+.chat-name,
+.chat-tool pre {
+  color: var(--terminal-dim);
 }
 
-.chat-user,
+.chat-user::before,
+.chat-input::before {
+  content: '❯ ';
+  color: var(--terminal-dim);
+}
+
+.chat-tool,
+.chat-text {
+  position: relative;
+  padding-left: 2ch;
+}
+
+.chat-tool::before,
+.chat-text::before {
+  position: absolute;
+  left: 0;
+  content: '●';
+}
+
+.chat-tool::before,
+.chat .safe,
+.chat code {
+  color: var(--green);
+}
+
+.chat .look {
+  color: var(--amber);
+}
+
+.chat b {
+  font-weight: 700;
+}
+
+.chat pre {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  padding-left: 3ch;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.chat pre::before {
+  position: absolute;
+  left: 0;
+  content: '└';
+}
+
+.chat i {
+  font-style: normal;
+}
+
+.chat code {
+  font: inherit;
+}
+
 .chat-choices {
-  align-self: flex-end;
-}
-
-.chat-choices {
-  display: flex;
-  gap: 8px;
+  display: grid;
+  justify-items: start;
+  margin-top: calc(var(--gap) / 2);
+  counter-reset: choice;
 }
 
 .chat-choices button {
-  min-height: 40px;
-  border: 1.5px solid var(--green);
-  font-family: inherit;
-  font-size: inherit;
+  min-height: 32px;
+  padding: 0 1ch;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
+  counter-increment: choice;
   transition:
     background-color 0.2s,
     color 0.2s;
   -webkit-tap-highlight-color: transparent;
 }
 
-.chat-choices button:not([aria-pressed='true']) {
-  background: none;
-  color: var(--green);
+.chat-choices button::before {
+  content: counter(choice) '. ';
 }
 
-.chat code {
-  display: block;
-  width: fit-content;
-  padding: 0.8em 1em;
-  background: var(--terminal);
-  color: var(--terminal-dim);
-  font: 500 max(12px, 17 * var(--u)) / 1.6 var(--mono);
-  white-space: nowrap;
+.chat-choices button[aria-pressed='true'] {
+  background: var(--green);
+  color: var(--ink);
 }
 
-.chat code b {
-  color: #e6e7ea;
-  font-weight: 500;
-}
-
-.chat code .safe {
-  color: var(--green);
-}
-
-.chat code .look {
-  margin-left: 1ch;
-  color: var(--amber);
+@media (hover: hover) {
+  .chat-choices button:not([aria-pressed='true']):hover {
+    background: #262626;
+  }
 }
 
 /* The replies lie over each other, so that nothing moves when one appears. */
@@ -93,8 +130,43 @@
   animation: appear 0.5s 0.4s backwards;
 }
 
-.chat-reply code {
-  margin-top: calc(var(--gap) / 2);
+.chat > .chat-input {
+  display: flex;
+  margin-top: auto;
+  padding: 0.5em 0;
+  border-block: 1px solid #3a3d41;
+  white-space: pre;
+}
+
+.chat-input::after {
+  width: 1ch;
+  background: #e6e7ea;
+  content: '';
+}
+
+/* The first question is typed here, and then sent. */
+.chat-input span {
+  overflow: hidden;
+  width: 0;
+  visibility: hidden;
+}
+
+.is-revealed .chat-input span {
+  animation: type 2s 0.9s;
+}
+
+@keyframes type {
+  0% {
+    width: 0;
+    visibility: visible;
+    animation-timing-function: steps(29);
+  }
+
+  75%,
+  99% {
+    width: 29ch;
+    visibility: visible;
+  }
 }
 
 .agent-guide {
@@ -144,27 +216,31 @@
 }
 
 .is-revealed :is(.chat > *, .agent-guide) {
-  animation: appear 0.6s var(--at, 0.7s) backwards;
+  animation: appear 0.6s var(--at, 0.5s) backwards;
 }
 
-.chat > :nth-child(2) {
-  --at: 1.8s;
+.chat > .chat-user {
+  --at: 2.9s;
 }
 
 .chat > :nth-child(3) {
-  --at: 3.2s;
+  --at: 3.7s;
 }
 
 .chat > :nth-child(4) {
-  --at: 4.8s;
+  --at: 4.6s;
 }
 
-.chat > :nth-child(n + 5) {
-  --at: 6.6s;
+.chat > :nth-child(5) {
+  --at: 6s;
 }
 
-/* Keys can reach the answers before they appear. */
-.is-revealed .chat-choices:focus-within {
+.chat > :nth-child(6) {
+  --at: 7.4s;
+}
+
+/* Keys can reach the answers before they appear. Only the delay goes, so that nothing starts again. */
+.chat > :focus-within {
   --at: 0s;
 }
 
@@ -174,21 +250,25 @@
   }
 
   .chat {
-    --text: max(15px, 16.5 * var(--u));
-    --gap: max(7px, 14 * var(--u));
+    --letter: max(11px, 11.9 * var(--u));
+    --gap: max(7px, 12 * var(--u));
 
     position: static;
     flex: 1;
     width: auto;
     min-height: 0;
-    margin: 0 var(--edge);
-    padding: 0;
-    background: none;
+    margin: calc(20 * var(--u)) var(--edge);
+    padding: calc(14 * var(--u));
   }
 
-  .chat code {
-    padding: calc(10 * var(--u)) 1em;
-    font-size: max(11.5px, 13 * var(--u));
+  .chat-choices {
+    display: flex;
+    gap: 1ch;
+  }
+
+  .chat-choices button {
+    min-height: 40px;
+    border: 1px solid #3a3d41;
   }
 
   .on-wide {
@@ -213,28 +293,52 @@
   }
 }
 
+@media (max-height: 700px) and (max-width: 600px) {
+  .chat {
+    --gap: 7px;
+
+    margin-block: 12px;
+    padding-block: 10px;
+  }
+
+  .chat-name {
+    display: none;
+  }
+}
+
+@media (max-height: 620px) and (max-width: 600px) {
+  .chat {
+    --gap: 5px;
+  }
+
+  .chat > .chat-input {
+    display: none;
+  }
+}
+
 @media (max-height: 500px) and (min-aspect-ratio: 11/10) {
   .agent .title {
     font-size: 28px;
   }
 
   .chat {
-    --text: 14px;
-    --gap: 7px;
+    --letter: 11px;
+    --gap: 5px;
 
     top: 12px;
     bottom: 12px;
-    width: 48vw;
-    padding: 0 16px;
+    width: 50vw;
+    padding: 10px 14px;
   }
 
-  .chat code {
-    padding: 0.5em 0.8em;
-    font-size: 11.5px;
+  .chat-choices {
+    display: flex;
+    margin-top: 0;
   }
 
-  .chat-choices button {
-    min-height: 34px;
+  /* The button to the top stands beside it. */
+  .chat > .chat-input {
+    margin-right: 40px;
   }
 
   .on-wide {

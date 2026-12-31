@@ -205,35 +205,45 @@
             <span class="line"><span class="words">Your agent guesses.</span></span>
             <span class="line"><span class="words">purgd knows.</span></span>
           </h2>
-          <div class="chat" role="group" aria-label="A chat with an agent that has the guide">
+          <div
+            class="chat"
+            role="group"
+            aria-label="A session with Claude Code, which has the guide"
+          >
+            <p class="chat-name">Claude Code</p>
             <p class="chat-user">My disk is full. What can go?</p>
-            <code
-              ><b>$ purgd scan</b><br /><span class="safe">Safe</span> <b>6.2 GB</b>
-              <span class="look">Needs a look</span> <b>8.4 GB</b></code
-            >
-            <p>
+            <div class="chat-tool">
+              <b>Skill</b>(purgd)
+              <pre>Loaded skill</pre>
+            </div>
+            <div class="chat-tool">
+              <b>Bash</b>(purgd scan)
+              <pre><i class="safe">[✓]</i> 6.2 GB  Package caches
+<i class="look">[!]</i> 8.4 GB  Rust build output (old-app)</pre>
+            </div>
+            <p class="chat-text">
               6.2 GB is safe<span class="on-wide"
-                >: package caches, which come back by themselves</span
+                >: package caches, which are downloaded again when needed</span
               >.
             </p>
-            <p>
-              Only you know about the other 8.4 GB<span class="on-wide"
-                >, the build output of old-app</span
-              >. Do you still work on old-app?
-            </p>
-            <div class="chat-choices">
-              <button type="button" aria-pressed="false">Keep it</button>
-              <button type="button" aria-pressed="false">It can go</button>
-            </div>
-            <div class="chat-replies" aria-live="polite">
-              <p class="chat-reply">Then it stays. Shall I clean the 6.2 GB that is safe?</p>
-              <div class="chat-reply">
-                <p>
-                  Run this in your own terminal<span class="on-wide">, where purgd asks you</span>:
-                </p>
-                <code><b>purgd clean ~/dev/old-app/target</b></code>
+            <div class="chat-text">
+              8.4 GB is the build output of old-app. Do you still work on it?
+              <div class="chat-choices">
+                <button type="button" aria-pressed="false">Keep it</button>
+                <button type="button" aria-pressed="false">It can go</button>
               </div>
             </div>
+            <div class="chat-replies" aria-live="polite">
+              <p class="chat-text chat-reply">
+                Got it, old-app stays. Shall I move the 6.2 GB that is safe to the Trash?
+              </p>
+              <p class="chat-text chat-reply">
+                Run this in your own terminal. purgd asks you there:<br /><code
+                  >purgd clean ~/dev/old-app/target</code
+                >
+              </p>
+            </div>
+            <p class="chat-input" aria-hidden="true"><span>My disk is full. What can go?</span></p>
           </div>
           <div class="agent-guide">
             <p class="on-wide">
