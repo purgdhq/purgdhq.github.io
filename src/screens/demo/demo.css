@@ -201,6 +201,17 @@
   background: #f87171;
 }
 
+/* The row that the user is on. Dim text would be hard to read there. */
+.terminal .here {
+  display: inline-block;
+  height: 1lh;
+  background: #262626;
+}
+
+.terminal .here .d {
+  color: inherit;
+}
+
 .terminal .cursor {
   background: #e6e7ea;
 }

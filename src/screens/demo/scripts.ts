@@ -47,76 +47,147 @@ const BOX = {
   look: span('y', '[!]'),
   safe: span('g', `[${tick}]`),
   /** What purgd doesn't know has no colour. */
-  unknown: bold(`[${tick}]`),
+  unknown: dim('[!]'),
+  picked: bold(`[${tick}]`),
 };
 
-/** Before the name of a folder. U+FE0E keeps phones from drawing it as an emoji. */
-const OPENS = ` ${dim(span('sign', '▶\uFE0E'))} `;
+/** Before a name. U+FE0E keeps phones from drawing it as an emoji. */
+const OPENS = ` ${span('sign', '▶\uFE0E')} `;
+const IS_OPEN = ` ${span('sign', '▼\uFE0E')} `;
 
 interface Item {
   box: keyof typeof BOX;
   size: string;
   name: string;
-  when: string;
+  last?: string;
   opens?: boolean;
+  isOpen?: boolean;
+  isInside?: boolean;
 }
 
-/** The home that purgd was started in to write these screens down, the largest first. */
-const FOUND: Item[] = [
-  { box: 'free', size: '4.5 GB', name: 'Games', when: 'yesterday', opens: true },
-  { box: 'look', size: '1.6 GB', name: 'VirtualBox machines', when: '5 months ago' },
-  { box: 'none', size: '1.1 GB', name: 'Videos', when: '3 weeks ago', opens: true },
-  { box: 'safe', size: '650 MB', name: 'npm cache', when: 'today' },
-  { box: 'free', size: '480 MB', name: 'dev', when: 'today', opens: true },
-  { box: 'none', size: '310 MB', name: 'Downloads', when: 'last week', opens: true },
-  { box: 'none', size: '290 MB', name: 'Pictures', when: 'today', opens: true },
-  { box: 'safe', size: '210 MB', name: 'Cargo packages', when: 'today' },
-  { box: 'look', size: '170 MB', name: 'Rust build output', when: '12 months ago' },
-  { box: 'safe', size: '78 MB', name: 'Yarn cache', when: 'yesterday' },
-  { box: 'safe', size: '64 MB', name: 'uv cache', when: '5 days ago' },
-  { box: 'safe', size: '51 MB', name: 'pip cache', when: '3 weeks ago' },
-  { box: 'safe', size: '32 MB', name: 'Thumbnails', when: 'today' },
-  { box: 'safe', size: '29 MB', name: 'Go build cache', when: '3 days ago' },
-  { box: 'safe', size: '21 MB', name: 'Bun cache', when: '4 weeks ago' },
-  { box: 'look', size: '18 MB', name: 'Gradle cache', when: '5 months ago' },
+/** What purgd showed on a made-up computer, safest first. */
+const PACKAGES: Item = {
+  box: 'safe',
+  size: '1.1 GB',
+  name: 'Package caches',
+  last: 'today',
+  opens: true,
+};
+const IN_PACKAGES: Item[] = [
+  { box: 'safe', size: '650 MB', name: 'npm cache', last: 'today', isInside: true },
+  { box: 'safe', size: '210 MB', name: 'Cargo packages', last: 'today', isInside: true },
+  { box: 'safe', size: '78 MB', name: 'Yarn cache', last: 'yesterday', isInside: true },
+  { box: 'safe', size: '64 MB', name: 'uv cache', last: '5 days ago', isInside: true },
+  { box: 'safe', size: '51 MB', name: 'pip cache', last: '3 weeks ago', isInside: true },
 ];
-const SAFEST = [
-  ...FOUND.filter(({ box }) => box === 'safe'),
-  ...FOUND.filter(({ box }) => box === 'look'),
-  ...FOUND.filter(({ box }) => box === 'free' || box === 'none'),
+const FIREFOX: Item = { box: 'safe', size: '340 MB', name: 'Firefox cache', last: 'today' };
+const SMALL_SAFE: Item[] = [
+  { box: 'safe', size: '32 MB', name: 'Thumbnails', last: 'today' },
+  { box: 'safe', size: '29 MB', name: 'Go build cache', last: '3 days ago' },
 ];
+const MACHINES: Item = {
+  box: 'look',
+  size: '1.6 GB',
+  name: 'VirtualBox machines',
+  last: '5 months ago',
+};
+const RUST: Item = {
+  box: 'look',
+  size: '170 MB',
+  name: 'Rust build output (old-app)',
+  last: '12 months ago',
+};
+const GRADLE: Item = { box: 'look', size: '18 MB', name: 'Gradle cache', last: '5 months ago' };
+const GAMES: Item = {
+  box: 'unknown',
+  size: '4.5 GB',
+  name: 'Games',
+  last: 'yesterday',
+  opens: true,
+};
+const VIDEOS: Item = {
+  box: 'none',
+  size: '1.1 GB',
+  name: 'Videos',
+  last: '3 weeks ago',
+  opens: true,
+};
+const DOWNLOADS: Item = {
+  box: 'none',
+  size: '310 MB',
+  name: 'Downloads',
+  last: 'last week',
+  opens: true,
+};
+/** Always at the end. */
+const STAYS: Item[] = [
+  { box: 'none', size: '420 MB', name: 'In use', opens: true },
+  { box: 'none', size: '480 MB', name: 'Duplicates', last: 'purgd clean duplicates' },
+  { box: 'none', size: '416 MB', name: 'Kept by your apps', opens: true },
+];
+const BELOW_PACKAGES = [
+  FIREFOX,
+  ...SMALL_SAFE,
+  MACHINES,
+  RUST,
+  GRADLE,
+  GAMES,
+  VIDEOS,
+  DOWNLOADS,
+  ...STAYS,
+];
+const SAFEST = [PACKAGES, ...BELOW_PACKAGES];
+const OPENED = [{ ...PACKAGES, isOpen: true }, ...IN_PACKAGES, ...BELOW_PACKAGES];
+const BELOW_GAMES = [
+  MACHINES,
+  VIDEOS,
+  PACKAGES,
+  FIREFOX,
+  DOWNLOADS,
+  RUST,
+  ...SMALL_SAFE,
+  GRADLE,
+  ...STAYS,
+];
+const LARGEST = [GAMES, ...BELOW_GAMES];
+const TICKED: Item[] = [{ ...GAMES, box: 'picked' }, ...BELOW_GAMES];
+
 const MOVED = [
-  ['4.5 GB', 'Games'],
   ['650 MB', 'npm cache'],
+  ['340 MB', 'Firefox cache'],
   ['210 MB', 'Cargo packages'],
   ['78 MB', 'Yarn cache'],
   ['64 MB', 'uv cache'],
   ['51 MB', 'pip cache'],
   ['32 MB', 'Thumbnails'],
   ['29 MB', 'Go build cache'],
-  ['21 MB', 'Bun cache'],
 ];
 
 /**
- * The list as purgd draws it. A narrow window has no room for when things changed. ↓ at the end of
- * the last row says that there is more.
+ * The list as purgd draws it, with the row that the user is on in a shade. A narrow window has no
+ * room for the last column, and ↓ at its end says that there is more.
  */
 function table(
   items: Item[],
   current: number,
-  when: string,
+  titles: string,
+  lastTitle: string,
   isNarrow: boolean,
-  hasMore = false,
-  titles = 'Size ↓ Item',
+  most = items.length,
 ): string[] {
-  const last = (text: string) => (isNarrow ? '' : dim(text.padEnd(16)));
-  const rows = items.map(({ box, size, name, when, opens }, i) => {
-    const here = i === current ? bold('›') : ' ';
-    const more = hasMore && i === items.length - 1 ? dim('↓') : '';
-    const cells = `${size.padStart(8)}${opens ? OPENS : '   '}${name.padEnd(isNarrow ? 26 : 30)}`;
-    return ` ${here} ${BOX[box]}${cells}${last(when)}${more}`;
+  const lastWidth = Math.max(...items.map(({ last }) => last?.length ?? 0), 14);
+  const inLast = (text: string) => (isNarrow ? '' : dim(text.padEnd(lastWidth)));
+  const rows = items.slice(0, most).map((item, i) => {
+    const { box, size, name, last = '', opens, isOpen, isInside } = item;
+    const isHere = i === current;
+    const sign = isOpen ? IS_OPEN : opens ? OPENS : '   ';
+    const text = name.padEnd((isNarrow ? 29 : 30) - (isInside ? 2 : 0));
+    const cells = `${size.padStart(8)}${sign}${isInside ? dim('│ ') : ''}${isOpen ? bold(text) : text}`;
+    const row = `${isHere ? bold(' › ') : '   '}${BOX[box]}${cells}${inLast(last)}`;
+    const more = i === most - 1 && most < items.length ? dim(isNarrow ? '↓' : '  ↓') : '';
+    return isHere ? span('here', `${row}${isNarrow ? ' ' : '   '}`) : row + more;
   });
-  return [`${' '.repeat(10)}${dim(titles.padEnd(37))}${last(when)}`, ...rows];
+  return [`${' '.repeat(10)}${dim(titles.padEnd(37))}${inLast(lastTitle)}`, ...rows];
 }
 
 /** The keys come before the hint. A low window has no empty line between them. */
@@ -141,7 +212,11 @@ function clean(isNarrow: boolean): Script {
   const scanFrom = 200;
   const scanUntil = scanFrom + 2400;
   const listAt = scanUntil + 700;
-  const sortKey = listAt + 25 * LINE_MS + 1800;
+  const openKey = listAt + 25 * LINE_MS + 1800;
+  const openedAt = openKey + KEY_WORKS_MS;
+  const closeKey = openedAt + 2200;
+  const closedAt = closeKey + KEY_WORKS_MS;
+  const sortKey = closedAt + 700;
   const sortedAt = sortKey + KEY_WORKS_MS;
   const cardKey = sortedAt + 2200;
   const cardAt = cardKey + KEY_WORKS_MS;
@@ -151,46 +226,56 @@ function clean(isNarrow: boolean): Script {
   const askAt = cleanKey + KEY_WORKS_MS;
   const yesKey = askAt + 2600;
   const moveAt = yesKey + KEY_WORKS_MS;
-  const movedAt = moveAt + (MOVED.length + 1) * MOVE_MS;
+  const movedAt = moveAt + (MOVED.length + 2) * MOVE_MS;
 
   const scanning: Line = (now) => {
     const share = progress(now, scanFrom, scanUntil - scanFrom);
     const percent = `${Math.min(99, Math.floor(share * 100))}%`.padStart(3);
-    const gigabytes = 27.3 * share;
+    const gigabytes = 10.4 * share;
     const size =
       gigabytes < 1 ? `${Math.round(gigabytes * 1000)} MB` : `${gigabytes.toFixed(1)} GB`;
     const wide = isNarrow ? '' : `${bar(share, 28)}  `;
-    return `${spinner(now)}  Scanning  ${wide}${percent}  ${dim(`${size.padStart(7)} of 27.3 GB`)}`;
+    return `${spinner(now)}  Scanning  ${wide}${percent}  ${dim(`${size.padStart(7)} of 10.4 GB`)}`;
   };
   const explaining: Line = (now) => `${spinner(now)}  Explaining what was found`;
   const stop = dim('   Ctrl+C stops it.');
-  const scanned = `${done}  Scanned 27.3 GB in 2.4 s`;
+  const scanned = `${done}  Scanned 10.4 GB in 2.4 s`;
 
   const sums = [
-    `   ${span('g', 'Safe')} ${bold('1.1 GB')}   ${span('y', 'Needs a look')} ${bold('1.8 GB')}   Unknown ${bold('6.7 GB')}`,
+    `   ${span('g', 'Safe')} ${bold('1.5 GB')}   ${span('y', 'Needs a look')} ${bold('1.8 GB')}   Unknown ${bold('5.9 GB')}`,
     '',
   ];
   const keys = isNarrow
     ? ['↑↓ move, → opens, Space ticks,', 'Enter explains, s sorts, q leaves']
     : ['↑↓ move, → opens, Space ticks, Enter explains, s sorts, q leaves'];
-  const list = (items: Item[], cleans: string, titles?: string) => [
+  const list = (items: Item[], titles: string, about: string, cleans: string) => [
     '',
     scanned,
     '',
     ...(isNarrow ? [] : sums),
-    ...table(items.slice(0, isNarrow ? 13 : 14), 0, 'Last changed', isNarrow, true, titles),
+    ...table(items, 0, titles, 'Last changed', isNarrow, isNarrow ? 13 : 14),
     '',
-    dim(items[0].name === 'Games' ? '   ~/Games, → opens its 4 folders' : '   ~/.npm/_cacache'),
+    dim(`   ${about}`),
     ...aboutKeys(keys, isNarrow),
     hint(span('g b', `c cleans ${cleans}`)),
   ];
+  const safest = (items: Item[]) =>
+    list(
+      items,
+      'Size   Item, safest first',
+      isNarrow
+        ? 'npm cache, Cargo packages and 3 more'
+        : 'npm cache, Cargo packages, Yarn cache, uv cache and pip cache',
+      '8 items, 1.5 GB',
+    );
+  const largest = (items: Item[], cleans: string) => list(items, 'Size ↓ Item', '~/Games', cleans);
 
   const fact = (name: string, [text, ...more]: string[]) => [
     `   ${dim(name.padEnd(15))}${text}`,
     ...more.map((text) => ' '.repeat(18) + text),
   ];
   const inside = (size: string, name: string, when: string) =>
-    `${size.padStart(12)}   ${name.padEnd(isNarrow ? 15 : 18)}${dim(when)}`;
+    `${size.padStart(12)}   ${name.padEnd(18)}${dim(when)}`;
   const card = [
     '',
     scanned,
@@ -199,16 +284,16 @@ function clean(isNarrow: boolean): Script {
     '',
     ...fact(
       'What it is',
-      isNarrow ? ['A folder that purgd', "doesn't know."] : ["A folder that purgd doesn't know."],
+      isNarrow ? ["A folder that purgd doesn't", 'know.'] : ["A folder that purgd doesn't know."],
     ),
     ...fact(
       'If it goes',
       isNarrow
         ? [
-            'You can bring it back',
-            'until you empty the Trash.',
-            'If it is synced, it goes',
-            'on your other devices too.',
+            'You can bring it back until',
+            'you empty the Trash. If it is',
+            'synced, it goes on your other',
+            'devices too.',
           ]
         : [
             'You can bring it back until you empty the Trash. If it is',
@@ -220,68 +305,85 @@ function clean(isNarrow: boolean): Script {
     '',
     dim(inside('Size', 'Inside', 'Last changed')),
     inside('2.4 GB', 'Witcher 3', '2 years ago'),
-    inside('1.1 GB', isNarrow ? 'Baldu…Gate 3' : "Baldur's Gate 3", 'yesterday'),
+    inside('1.1 GB', "Baldur's Gate 3", 'yesterday'),
     inside('710 MB', 'Hades', '8 months ago'),
     dim('      260 MB   1 more'),
     '',
     dim('   Space ticks it, Esc goes back, q leaves'),
   ];
 
+  // The largest moves first.
+  const row = (i: number, size: string, name: string, before = '   '): Line => {
+    const movesAt = moveAt + (i + 1) * MOVE_MS;
+    return (now) => `   ${now >= movesAt ? ` ${done} ` : before}${size.padStart(8)}   ${name}`;
+  };
+  const moving = MOVED.map(([size, name], i) => row(i + 1, size, name));
+  const games = row(0, '4.5 GB', '~/Games', span('y', ' ! '));
+  const warning = isNarrow
+    ? ["   purgd doesn't know this one, so make sure", '   you check it:']
+    : ["   purgd doesn't know this one, so make sure you check it:"];
   const going = (below: Line[]): Line[] => [
     '',
     scanned,
     '',
-    ...MOVED.map(([size, name], i): Line => {
-      const movesAt = moveAt + (i + 1) * MOVE_MS;
-      const sign = (now: number) => (now >= movesAt ? ` ${done} ` : '   ');
-      return (now) => `   ${sign(now)}${size.padStart(8)}   ${name}`;
-    }),
+    ...moving,
+    '',
+    ...warning,
+    games,
     '',
     ...below,
   ];
-  const moving: Line = (now) => {
-    const count = Math.min(MOVED.length, Math.floor((now - moveAt) / MOVE_MS));
-    const text = dim(`${String(count).padStart(2)} of ${MOVED.length}`);
-    const wide = isNarrow ? '' : `  ${bar(count / MOVED.length, 20)}`;
-    return `${spinner(now)}  ${bold('Moving to the Trash')}  ${text}${wide}`;
+  const progressing: Line = (now) => {
+    const all = MOVED.length + 1;
+    const count = Math.min(all, Math.floor((now - moveAt) / MOVE_MS));
+    const wide = isNarrow ? '' : `  ${bar(count / all, 20)}`;
+    return `${spinner(now)}  ${bold('Moving to the Trash')}  ${dim(`${count} of ${all}`)}${wide}`;
   };
   const next = 'To free the space, empty the Trash with';
   const command = bold('purgd trash');
-
-  const ticked = FOUND.map((item, i): Item => (i === 0 ? { ...item, box: 'unknown' } : item));
   return {
     command: 'purgd scan',
     rows: play(
       [
         { at: scanFrom, lines: ['', scanning, '', stop] },
         { at: scanUntil, lines: ['', explaining, '', stop] },
-        { at: listAt, lines: list(SAFEST, '8 items, 1.1 GB', 'Size   Item, safest first') },
-        { at: sortedAt, lines: list(FOUND, '8 items, 1.1 GB') },
+        { at: listAt, lines: safest(SAFEST) },
+        { at: openedAt, lines: safest(OPENED) },
+        { at: closedAt, lines: safest(SAFEST) },
+        { at: sortedAt, lines: largest(LARGEST, '8 items, 1.5 GB') },
         { at: cardAt, lines: card },
-        { at: tickedAt, lines: list(ticked, '9 items, 5.6 GB') },
+        { at: tickedAt, lines: largest(TICKED, '9 items, 5.9 GB') },
         {
           at: askAt,
           lines: going([
-            `${bold('?')}  Move ${bold('9 items, 5.6 GB')} to the Trash?`,
+            `${bold('?')}  Move ${bold('9 items, 5.9 GB')} to the Trash?`,
             `  ${span('r v', '[ Move to Trash ]')}    Cancel`,
-            '',
+            ...(isNarrow ? [] : ['']),
             dim('   Enter confirms, Esc edits the list'),
           ]),
         },
-        { at: moveAt, lines: going([moving]) },
+        { at: moveAt, lines: going([progressing]) },
         {
           at: movedAt,
-          lines: going([
-            `${done}  ${bold('Moved 5.6 GB, 9 items to the Trash')}`,
+          lines: [
+            '',
+            scanned,
+            '',
+            ...moving,
+            games,
+            '',
+            `${done}  ${bold('Moved 5.9 GB, 9 items to the Trash')}`,
             '',
             ...(isNarrow ? [hint(next), hint(command)] : [hint(`${next} ${command}`)]),
-          ]),
+          ],
         },
       ],
       listAt,
       4,
     ),
     keys: [
+      { at: openKey, name: '→' },
+      { at: closeKey, name: '←' },
       { at: sortKey, name: 's' },
       { at: cardKey, name: 'Enter' },
       { at: tickKey, name: 'Space' },
@@ -294,7 +396,11 @@ function clean(isNarrow: boolean): Script {
 
 function trash(isNarrow: boolean): Script {
   const listAt = 250;
-  const downKey = listAt + 20 * LINE_MS + 1800;
+  const cardKey = listAt + 20 * LINE_MS + 1800;
+  const cardAt = cardKey + KEY_WORKS_MS;
+  const backKey = cardAt + 3000;
+  const backAt = backKey + KEY_WORKS_MS;
+  const downKey = backAt + 900;
   const downAt = downKey + KEY_WORKS_MS;
   const tickKey = downAt + 1400;
   const tickedAt = tickKey + KEY_WORKS_MS;
@@ -307,22 +413,35 @@ function trash(isNarrow: boolean): Script {
     return ['', `${title('Trash')}  ${bold(size)}${note}`, ''];
   };
   const keys = isNarrow
-    ? ['↑↓ move, → opens, Space ticks,', 'r restores, d deletes for good, s sorts,', 'q leaves']
+    ? ['↑↓ move, → opens, Space ticks, r restores,', 'd deletes for good, s sorts, q leaves']
     : ['↑↓ move, → opens, Space ticks, r restores, d deletes for good, s sorts,', 'q leaves'];
-  const list = (current: number, tickedRow: number, place: string, next = '') => {
-    const items = MOVED.map(([size, name], i): Item => {
-      return { box: i === tickedRow ? 'unknown' : 'free', size, name, when: 'today', opens: true };
+  const list = (current: number, isTicked = false) => {
+    const items = [['4.5 GB', 'Games'], ...MOVED].map(([size, name], i): Item => {
+      const box = isTicked && i === current ? 'picked' : 'free';
+      return { box, size, name, last: 'today', opens: i === 0 };
     });
+    const titles = isNarrow ? 'Size   Item, newest first' : 'Size   Item';
     return [
-      ...head('5.6 GB'),
-      ...table(items, current, 'Moved', isNarrow),
+      ...head('5.9 GB'),
+      ...table(items, current, titles, 'Moved ↓', isNarrow),
       '',
-      dim(`   Was at ${place}`),
+      dim(`   ${current === 0 ? '~/Games' : '~/.npm/_cacache'}`),
       ...aboutKeys(keys, isNarrow),
-      next,
+      isTicked ? hint(span('g b', 'r restores or d deletes 1 item, 650 MB')) : '',
     ];
   };
-  const restores = hint(span('g b', 'r restores 1 item, 650 MB'));
+  const card = [
+    ...head('5.9 GB'),
+    `${title('Games')}  ${span('sign', '●')}  In the Trash${bold('4.5 GB'.padStart(isNarrow ? 20 : 52))}`,
+    '',
+    `   ${dim('Path'.padEnd(15))}~/Games`,
+    `   ${dim('Moved'.padEnd(15))}today, by purgd`,
+    '',
+    ...(isNarrow
+      ? ['r restores it, d deletes it for good,', 'Esc goes back']
+      : ['r restores it, d deletes it for good, Esc goes back']
+    ).map((text) => dim(`   ${text}`)),
+  ];
   const npm = '  650 MB   ~/.npm/_cacache';
   const restoring: Line = (now) =>
     `${spinner(now)}  ${bold('Restoring')}  ${dim('0 of 1')}  ${bar(0, 20)}`;
@@ -331,14 +450,16 @@ function trash(isNarrow: boolean): Script {
     command: 'purgd trash',
     rows: play(
       [
-        { at: listAt, lines: list(0, -1, '~/Games') },
-        { at: downAt, lines: list(1, -1, '~/.npm/_cacache') },
-        { at: tickedAt, lines: list(1, 1, '~/.npm/_cacache', restores) },
-        { at: restoreAt, lines: [...head('5.6 GB'), `      ${npm}`, '', restoring] },
+        { at: listAt, lines: list(0) },
+        { at: cardAt, lines: card },
+        { at: backAt, lines: list(0) },
+        { at: downAt, lines: list(1) },
+        { at: tickedAt, lines: list(1, true) },
+        { at: restoreAt, lines: [...head('5.9 GB'), `      ${npm}`, '', restoring] },
         {
           at: restoredAt,
           lines: [
-            ...head('5.0 GB'),
+            ...head('5.3 GB'),
             `    ${done} ${npm}`,
             '',
             `${done}  ${bold('Restored 650 MB, 1 item')}`,
@@ -348,6 +469,8 @@ function trash(isNarrow: boolean): Script {
       listAt,
     ),
     keys: [
+      { at: cardKey, name: 'Enter' },
+      { at: backKey, name: 'Esc' },
       { at: downKey, name: '↓' },
       { at: tickKey, name: 'Space' },
       { at: restoreKey, name: 'r' },

@@ -27,7 +27,7 @@ test('nothing moves while the terminal plays', async ({ page }) => {
     );
   await expect(terminal).toContainText('npm cache');
   const before = await places();
-  await expect(terminal).toContainText('Moved 5.6 GB, 9 items to the Trash', { timeout: 40_000 });
+  await expect(terminal).toContainText('Moved 5.9 GB, 9 items to the Trash', { timeout: 40_000 });
   expect(await places()).toEqual(before);
 });
 
