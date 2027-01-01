@@ -150,6 +150,8 @@ const BELOW_GAMES = [
   ...STAYS,
 ];
 const LARGEST = [GAMES, ...BELOW_GAMES];
+/** What is left after everything ticked has moved. */
+const LEFT = [MACHINES, VIDEOS, DOWNLOADS, RUST, GRADLE, ...STAYS];
 const TICKED: Item[] = [{ ...GAMES, box: 'picked' }, ...BELOW_GAMES];
 
 const MOVED = [
@@ -339,8 +341,19 @@ function clean(isNarrow: boolean): Script {
     const wide = isNarrow ? '' : `  ${bar(count / all, 20)}`;
     return `${spinner(now)}  ${bold('Moving to the Trash')}  ${dim(`${count} of ${all}`)}${wide}`;
   };
-  const next = 'To free the space, empty the Trash with';
-  const command = bold('purgd trash');
+  const moved = `${done}  ${bold('Moved 9 items, 5.9 GB, to the Trash')}`;
+  const left = [
+    '',
+    isNarrow ? scanned : `${scanned}   ${dim('5.9 GB is in the Trash: purgd trash')}`,
+    ...(isNarrow
+      ? []
+      : ['', `   ${span('y', 'Needs a look')} ${bold('1.8 GB')}   Unknown ${bold('1.4 GB')}`]),
+    moved,
+    ...table(LEFT, 0, 'Size ↓ Item', 'Last changed', isNarrow),
+    '',
+    dim('   ~/VirtualBox VMs'),
+    ...aboutKeys(keys, isNarrow),
+  ];
   return {
     command: 'purgd scan',
     rows: play(
@@ -363,20 +376,7 @@ function clean(isNarrow: boolean): Script {
           ]),
         },
         { at: moveAt, lines: going([progressing]) },
-        {
-          at: movedAt,
-          lines: [
-            '',
-            scanned,
-            '',
-            ...moving,
-            games,
-            '',
-            `${done}  ${bold('Moved 5.9 GB, 9 items to the Trash')}`,
-            '',
-            ...(isNarrow ? [hint(next), hint(command)] : [hint(`${next} ${command}`)]),
-          ],
-        },
+        { at: movedAt, lines: left },
       ],
       listAt,
       4,
@@ -415,17 +415,22 @@ function trash(isNarrow: boolean): Script {
   const keys = isNarrow
     ? ['↑↓ move, → opens, Space ticks, r restores,', 'd deletes for good, s sorts, q leaves']
     : ['↑↓ move, → opens, Space ticks, r restores, d deletes for good, s sorts,', 'q leaves'];
-  const list = (current: number, isTicked = false) => {
-    const items = [['4.5 GB', 'Games'], ...MOVED].map(([size, name], i): Item => {
+  const list = (current: number, isTicked = false, isRestored = false) => {
+    const trashed = [['4.5 GB', 'Games'], ...(isRestored ? MOVED.slice(1) : MOVED)];
+    const items = trashed.map(([size, name], i): Item => {
       const box = isTicked && i === current ? 'picked' : 'free';
       return { box, size, name, last: 'today', opens: i === 0 };
     });
     const titles = isNarrow ? 'Size   Item, newest first' : 'Size   Item';
     return [
-      ...head('5.9 GB'),
+      ...(isRestored
+        ? [...head('5.3 GB').slice(0, -1), `${done}  ${bold('Restored npm cache, 650 MB')}`]
+        : head('5.9 GB')),
       ...table(items, current, titles, 'Moved ↓', isNarrow),
       '',
-      dim(`   ${current === 0 ? '~/Games' : '~/.npm/_cacache'}`),
+      dim(
+        `   ${isRestored ? '~/.cache/mozilla/firefox' : current === 0 ? '~/Games' : '~/.npm/_cacache'}`,
+      ),
       ...aboutKeys(keys, isNarrow),
       isTicked ? hint(span('g b', 'r restores or d deletes 1 item, 650 MB')) : '',
     ];
@@ -456,15 +461,7 @@ function trash(isNarrow: boolean): Script {
         { at: downAt, lines: list(1) },
         { at: tickedAt, lines: list(1, true) },
         { at: restoreAt, lines: [...head('5.9 GB'), `      ${npm}`, '', restoring] },
-        {
-          at: restoredAt,
-          lines: [
-            ...head('5.3 GB'),
-            `    ${done} ${npm}`,
-            '',
-            `${done}  ${bold('Restored 650 MB, 1 item')}`,
-          ],
-        },
+        { at: restoredAt, lines: list(1, false, true) },
       ],
       listAt,
     ),

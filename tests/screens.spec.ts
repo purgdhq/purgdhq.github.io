@@ -27,7 +27,7 @@ test('nothing moves while the terminal plays', async ({ page }) => {
     );
   await expect(terminal).toContainText('npm cache');
   const before = await places();
-  await expect(terminal).toContainText('Moved 5.9 GB, 9 items to the Trash', { timeout: 40_000 });
+  await expect(terminal).toContainText('Moved 9 items, 5.9 GB, to the Trash', { timeout: 40_000 });
   expect(await places()).toEqual(before);
 });
 
@@ -35,7 +35,7 @@ test('the terminal shows its result at once without animations', async ({ page }
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'trash');
   await page.locator('.demo-tab').nth(1).click();
-  await expect(page.locator('.terminal')).toContainText('Restored 650 MB, 1 item', {
+  await expect(page.locator('.terminal')).toContainText('Restored npm cache, 650 MB', {
     timeout: 500,
   });
 });
