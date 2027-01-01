@@ -2,6 +2,15 @@
 
 What changed in each version of purgd, the newest first.
 
+## [0.3.3] - 2027-01-01
+
+Calmer scans, faster news.
+
+### Changed
+
+- A scan uses a quarter of the computer's cores, so that other programs stay fast.
+- purgd asks for its newest version with each command, not once a day. It only says something if there is a new one.
+
 ## [0.3.2] - 2027-01-01
 
 The list stays open.
@@ -117,6 +126,7 @@ The first release.
 - **Clean** asks first and moves it to the Trash, and **trash** brings it back.
 - **Your own rules** protect a folder, or mark it as safe.
 
+[0.3.3]: https://github.com/purgdhq/purgd/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/purgdhq/purgd/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/purgdhq/purgd/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/purgdhq/purgd/compare/v0.2.6...v0.3.0

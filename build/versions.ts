@@ -5,6 +5,14 @@ const CHANGELOG = 'build/changelog.md';
 
 /** What matters most in each version. Written by hand, as the changelog lists everything. */
 const HIGHLIGHTS: Record<string, { title: string; items: string[] }> = {
+  '0.3.3': {
+    title: 'Calmer scans, faster news.',
+    items: [
+      'A scan uses about a quarter of your processor',
+      'Your other programs stay fast meanwhile',
+      'Hear about a new version with your next command',
+    ],
+  },
   '0.3.2': {
     title: 'The list stays open.',
     items: [
