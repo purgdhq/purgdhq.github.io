@@ -5,6 +5,16 @@ const CHANGELOG = 'build/changelog.md';
 
 /** What matters most in each version. Written by hand, as the changelog lists everything. */
 const HIGHLIGHTS: Record<string, { title: string; items: string[] }> = {
+  '0.3.2': {
+    title: 'The list stays open.',
+    items: [
+      'Clean something, and go on in the same list',
+      'The Trash stays open too',
+      'You keep your place, and the numbers fit',
+      'What could not go stays, and says why',
+      'One line sums it all up when you leave',
+    ],
+  },
   '0.3.1': {
     title: 'Caches that purgd missed.',
     items: [

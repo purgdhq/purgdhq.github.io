@@ -2,6 +2,20 @@
 
 What changed in each version of purgd, the newest first.
 
+## [0.3.2] - 2027-01-01
+
+The list stays open.
+
+### Changed
+
+- **The list stays open** after you clean, restore or delete something, until you leave or it is empty. That counts for `purgd scan`, `purgd clean`, `purgd clean duplicates` and `purgd trash`.
+- What could not go stays in the list. Enter on it says why.
+- One line sums up what you did when you leave.
+
+### Fixed
+
+- A key that needs a tick says so if nothing is ticked.
+
 ## [0.3.1] - 2026-12-31
 
 Caches that purgd missed. Thank you for the feedback.
@@ -103,6 +117,7 @@ The first release.
 - **Clean** asks first and moves it to the Trash, and **trash** brings it back.
 - **Your own rules** protect a folder, or mark it as safe.
 
+[0.3.2]: https://github.com/purgdhq/purgd/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/purgdhq/purgd/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/purgdhq/purgd/compare/v0.2.6...v0.3.0
 [0.2.6]: https://github.com/purgdhq/purgd/compare/v0.2.5...v0.2.6
